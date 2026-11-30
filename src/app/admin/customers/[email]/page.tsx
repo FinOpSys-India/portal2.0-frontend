@@ -30,7 +30,7 @@ export default async function CustomerDetailPage({
         <InitialsAvatar
           name={customer.name}
           src={customer.avatarUrl}
-          className="size-11 text-sm"
+          className="size-11 text-sm ring-2 ring-card"
         />
         <h1 className="text-2xl font-bold tracking-tight">{customer.name}</h1>
         <RoleBadge role={customer.role} />
