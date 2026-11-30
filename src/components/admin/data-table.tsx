@@ -569,10 +569,15 @@ export function DataTable<T>({
 
   return (
     <div className="space-y-4">
-      {title ? (
-        <PageHeader title={title} action={controls} />
+      {/* Tabs sit closer to the heading (8px) than the card sits to them. */}
+      {title || tabs ? (
+        <div className="space-y-2">
+          {title ? (
+            <PageHeader title={title} action={controls} />
+          ) : null}
+          {tabs}
+        </div>
       ) : null}
-      {tabs}
 
       <div className="overflow-hidden rounded-xl border border-border bg-card">
         {applied}
