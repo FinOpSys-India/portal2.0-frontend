@@ -6,11 +6,14 @@ import { useRouter } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
   CalendarDays,
+  CirclePause,
   FolderKanban,
+  Lock,
   Pencil,
   Snowflake,
   Trash2,
   TriangleAlert,
+  Undo2,
 } from "lucide-react";
 import { useForm } from "react-hook-form";
 
@@ -98,6 +101,20 @@ function failure(err: unknown, fallback: string): string {
   return err instanceof Error && err.message ? err.message : fallback;
 }
 
+/** The Active / Inactive pill under each side of the switch popup. */
+function StatusPill({ active }: { active: boolean }) {
+  return (
+    <span
+      className={`mt-1.5 inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-medium ${
+        active ? "bg-[#dcfce7] text-[#15803d]" : "bg-[#e5e7eb] text-[#4b5563]"
+      }`}
+    >
+      <span aria-hidden className="size-1.5 rounded-full bg-current" />
+      {active ? "Active" : "Inactive"}
+    </span>
+  );
+}
+
 /**
  * An Active switch on a company or project page. Off asks once, with
  * `warning` saying what Inactive does; on is immediate. Nothing is deleted
@@ -113,7 +130,8 @@ function ActiveSwitch({
 }: {
   name: string;
   inactive: boolean;
-  warning: string;
+  /** A sentence, centered; or a laid-out note, shown as it is. */
+  warning: React.ReactNode;
   onSave: (active: boolean) => Promise<void>;
   /** A table row's icon button instead of the labeled switch. */
   compact?: boolean;
@@ -186,7 +204,7 @@ function ActiveSwitch({
             from={
               <Side avatar={<Face name={name} />}>
                 <span className="text-sm font-medium">{name}</span>
-                <span className="text-xs text-success">Active</span>
+                <StatusPill active />
               </Side>
             }
             to={
@@ -198,12 +216,16 @@ function ActiveSwitch({
                 }
               >
                 <span className="text-sm font-medium text-muted-foreground">{name}</span>
-                <span className="text-xs text-muted-foreground">Inactive</span>
+                <StatusPill active={false} />
               </Side>
             }
           />
-          <DialogDescription className="text-center">{warning}</DialogDescription>
-          <DialogFooter>
+          {typeof warning === "string" ? (
+            <DialogDescription className="text-center">{warning}</DialogDescription>
+          ) : (
+            warning
+          )}
+          <DialogFooter className="sm:grid sm:grid-cols-2">
             <Button
               variant="outline"
               autoFocus
@@ -279,9 +301,34 @@ export function CompanyActiveSwitch({
       inactive={inactive}
       compact={compact}
       leaveTo={leaveTo}
-      warning="Its projects, tasks, documents and chat are frozen: nobody — the customer’s team, the accounting manager or specialists — can open or download anything until it is active again. Its billing is paused. Nothing is deleted."
+      warning={<CompanyInactiveNote />}
       onSave={(active) => setCompanyActive(companyId, active)}
     />
+  );
+}
+
+/** What a company's Inactive does, one line each, under "While inactive". */
+function CompanyInactiveNote() {
+  const lines = [
+    {
+      icon: Lock,
+      text: "Projects, tasks, documents and chat are frozen. No one can open or download them, including the customer’s team.",
+    },
+    { icon: CirclePause, text: "Billing is paused." },
+    { icon: Undo2, text: "Nothing is deleted. You can make it active again anytime." },
+  ];
+  return (
+    <div className="space-y-3 rounded-xl border border-border bg-muted p-4 text-sm">
+      <p className="text-muted-foreground">While inactive</p>
+      <ul className="space-y-2.5">
+        {lines.map(({ icon: Icon, text }) => (
+          <li key={text} className="flex gap-3">
+            <Icon aria-hidden className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
+            {text}
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }
 
