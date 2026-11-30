@@ -33,6 +33,7 @@ import { toast } from "@/components/ui/toast";
 import { cn } from "@/lib/utils";
 import { customerApi, type Workspace } from "@/lib/customer";
 import {
+  NAME_MAX,
   inviteTeammateSchema,
   type InviteTeammateValues,
 } from "@/lib/schemas";
@@ -157,6 +158,7 @@ export function InviteTeammate({
               <TextField
                 control={form.control}
                 name="firstName"
+                maxLength={NAME_MAX}
                 label="First Name"
                 icon={User}
                 required
@@ -165,6 +167,7 @@ export function InviteTeammate({
               <TextField
                 control={form.control}
                 name="lastName"
+                maxLength={NAME_MAX}
                 label="Last Name"
                 icon={User}
                 required

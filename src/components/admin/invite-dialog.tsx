@@ -20,7 +20,7 @@ import {
 import { Form } from "@/components/ui/form";
 import { toast } from "@/components/ui/toast";
 import type { InviteInput, InviteResult } from "@/lib/admin";
-import { personName } from "@/lib/schemas";
+import { NAME_MAX, personName } from "@/lib/schemas";
 
 const baseSchema = z.object({
   email: z
@@ -152,6 +152,7 @@ export function InviteDialog({
               <TextField
                 control={form.control}
                 name="firstName"
+                maxLength={NAME_MAX}
                 label="First Name"
                 icon={User}
                 required
@@ -160,6 +161,7 @@ export function InviteDialog({
               <TextField
                 control={form.control}
                 name="lastName"
+                maxLength={NAME_MAX}
                 label="Last Name"
                 icon={User}
                 required

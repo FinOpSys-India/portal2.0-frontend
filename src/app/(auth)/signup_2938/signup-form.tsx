@@ -17,7 +17,7 @@ import { AuthHeading } from "@/components/auth/auth-shell";
 import { FormAlert } from "@/components/auth/form-alert";
 import { Form } from "@/components/ui/form";
 import { api, landingPathFor } from "@/lib/api";
-import { signupSchema, type SignupValues } from "@/lib/schemas";
+import { NAME_MAX, signupSchema, type SignupValues } from "@/lib/schemas";
 import { cn } from "@/lib/utils";
 
 /**
@@ -152,6 +152,7 @@ export function SignupForm({ invite }: { invite: Invite }) {
                 <TextField
                   control={form.control}
                   name="firstName"
+                  maxLength={NAME_MAX}
                   label="First Name"
                   icon={User}
                   required
@@ -160,6 +161,7 @@ export function SignupForm({ invite }: { invite: Invite }) {
                 <TextField
                   control={form.control}
                   name="lastName"
+                  maxLength={NAME_MAX}
                   label="Last Name"
                   required
                   autoComplete="family-name"
