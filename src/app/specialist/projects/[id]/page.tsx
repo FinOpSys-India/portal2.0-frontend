@@ -167,7 +167,7 @@ export default async function SpecialistProjectPage({
           <section className="rounded-xl border border-border bg-card p-6 lg:self-start">
             <h2 className="mb-4 text-sm font-semibold">Documents</h2>
 
-            <div className="mb-4 flex gap-2">
+            <div className="mb-4 flex flex-wrap items-center gap-2">
               {/*
                * Upload was disabled behind "the backend does not have file
                * storage yet". It does — GET /api/health reports
