@@ -7,7 +7,6 @@ import {
   Folder,
   MessageSquare,
   Plus,
-  TriangleAlert,
 } from "lucide-react";
 
 import {
@@ -287,49 +286,23 @@ export function AssignManager({
           />
 
           {replacing ? (
-            <>
-              <div className="space-y-3 rounded-xl border border-border bg-muted p-4 text-sm">
-                <p className="text-muted-foreground">After reassigning</p>
-                <ul className="space-y-2.5">
-                  <li className="flex gap-3">
-                    <Folder aria-hidden className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
-                    The company’s projects, specialists and documents move to the
-                    new manager.
-                  </li>
-                  <li className="flex gap-3">
-                    <MessageSquare
-                      aria-hidden
-                      className="mt-0.5 size-4 shrink-0 text-muted-foreground"
-                    />
-                    The customer starts a new chat with the new manager.
-                  </li>
-                </ul>
-              </div>
-              {/* Tinted by urgency (Nov 17): red when the manager is Inactive
-                  and the company has nobody, amber when an active one is
-                  swapped. */}
-              <p
-                role="note"
-                className={`flex gap-3 rounded-xl p-4 text-sm text-foreground ${
-                  current?.inactive
-                    ? "bg-destructive/10"
-                    : "bg-amber-50 dark:bg-amber-950/40"
-                }`}
-              >
-                <TriangleAlert
-                  aria-hidden
-                  className={`mt-0.5 size-4 shrink-0 ${
-                    current?.inactive ? "text-destructive" : "text-amber-700"
-                  }`}
-                />
-                <span>
-                  <strong className="font-semibold">
-                    Upcoming meetings set up by the current manager are canceled.
-                  </strong>{" "}
-                  Everyone invited is told by email.
-                </span>
-              </p>
-            </>
+            <div className="space-y-3 rounded-xl border border-border bg-muted p-4 text-sm">
+              <p className="text-muted-foreground">After reassigning</p>
+              <ul className="space-y-2.5">
+                <li className="flex gap-3">
+                  <Folder aria-hidden className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
+                  The company’s projects, specialists and documents move to the
+                  new manager.
+                </li>
+                <li className="flex gap-3">
+                  <MessageSquare
+                    aria-hidden
+                    className="mt-0.5 size-4 shrink-0 text-muted-foreground"
+                  />
+                  The customer starts a new chat with the new manager.
+                </li>
+              </ul>
+            </div>
           ) : null}
 
           {failure ? (
