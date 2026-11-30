@@ -10,6 +10,8 @@ import {
 import { AvatarStack, PersonCell } from "@/components/admin/initials-avatar";
 import { StatusTabs } from "@/components/admin/status-tabs";
 import { CompanyRowActions } from "@/components/portal/record-controls";
+import { planCatalog } from "@/lib/billing";
+import { CustomOffer } from "./custom-offer";
 import { NeedsReassignment } from "@/components/portal/reassignment";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -57,7 +59,10 @@ export default async function CompaniesPage({
   const filters = parseFilters(f);
   // The assignable managers come back with the rows — same request, so the
   // dropdown cannot list someone the table does not know about.
-  const { rows: all, managers } = await everyRow(adminApi.companies);
+  const [{ rows: all, managers }, catalog] = await Promise.all([
+    everyRow(adminApi.companies),
+    planCatalog(),
+  ]);
   const inTab = all.filter((c) => c.inactive === (tab === "inactive"));
   // Only the page on screen needs its teammates, unless a filter or sort has
   // to see the whole tab first. Handed exactly one page, the table does not
@@ -80,7 +85,8 @@ export default async function CompaniesPage({
    */
   const companies = await withTeammates(rows);
 
-  // No create action: companies arrive through customer signup.
+  // Companies arrive through customer signup; the action here prices one a
+  // custom plan.
   return (
     <DataTable<Company>
       title="Companies"
@@ -96,6 +102,14 @@ export default async function CompaniesPage({
           rows={all}
           path="/admin/companies"
           label="Company status"
+        />
+      }
+      action={
+        <CustomOffer
+          catalog={catalog}
+          companies={all
+            .filter((c) => !c.inactive)
+            .map((c) => ({ id: c.id, name: c.name, owner: c.owner }))}
         />
       }
       rows={companies}

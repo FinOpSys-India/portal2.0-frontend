@@ -18,7 +18,9 @@ import {
 import { Table, TableBody, TableCell, TableRow } from "@/components/ui/table";
 import { adminApi, type CompanyPlan } from "@/lib/admin";
 import { countryLabel, formatEin } from "@/lib/company";
+import { planCatalog } from "@/lib/billing";
 import { AssignManager } from "../assign-manager";
+import { CustomOffer } from "../custom-offer";
 
 const PLAN_COLUMNS: SortableColumn<CompanyPlan>[] = [
   { header: "Service", sortValue: (plan) => plan.service },
@@ -48,7 +50,10 @@ export default async function CompanyDetailPage({
   searchParams: Promise<{ sort?: string; dir?: string }>;
 }) {
   const [{ id }, { sort, dir }] = await Promise.all([params, searchParams]);
-  const company = await adminApi.company(decodeURIComponent(id));
+  const [company, catalog] = await Promise.all([
+    adminApi.company(decodeURIComponent(id)),
+    planCatalog(),
+  ]);
 
   if (!company) notFound();
 
@@ -141,7 +146,19 @@ export default async function CompanyDetailPage({
         </DetailSection>
 
         <section className="rounded-xl border border-border bg-card p-6">
-          <h2 className="mb-4 text-sm font-semibold">Current Plans</h2>
+          <div className="mb-4 flex items-center justify-between gap-4">
+            <h2 className="text-sm font-semibold">Current Plans</h2>
+            {company.inactive ? null : (
+              <CustomOffer
+                size="sm"
+                catalog={catalog}
+                companyId={company.id}
+                companies={[
+                  { id: company.id, name: company.name, owner: company.owner },
+                ]}
+              />
+            )}
+          </div>
           <div className="overflow-hidden rounded-lg border border-border">
             <Table>
               <SortableHeadRow columns={PLAN_COLUMNS} sort={sort} dir={dir} />

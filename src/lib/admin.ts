@@ -272,6 +272,36 @@ export interface InviteResult {
   emailSent: boolean;
 }
 
+/** The six services a custom offer can carry, by the backend's own keys. */
+export type OfferService =
+  | "bookkeeping"
+  | "payroll"
+  | "taxes"
+  | "accountsPayable"
+  | "accountsReceivable"
+  | "analytics";
+
+/**
+ * One line of a custom offer. Payroll is priced from its head counts; every
+ * other service by a dollar amount ("249" or "249.50"). An amount that matches
+ * a catalog price reuses it, any other becomes a new Stripe price.
+ */
+export type OfferItem =
+  | { service: "payroll"; employeeCount: number; contractorCount: number }
+  | { service: Exclude<OfferService, "payroll">; amount: string };
+
+export interface CustomOffer {
+  /** "673.00", already in dollars. */
+  total: string;
+  currency: string;
+  /** Where the customer pays. A backend URL that leads to checkout. */
+  link: string;
+  expiresAt: string;
+  /** False when the offer was made but the email didn't go out. */
+  emailed: boolean;
+  emailedTo: string[];
+}
+
 /* ------------------------------------------------------------- adapters -- */
 
 /**
@@ -873,6 +903,26 @@ export const adminApi = {
    * one step. Replacing cancels the upcoming meetings the previous manager set
    * up on the company; how many comes back for the toast.
    */
+  /**
+   * Price a company's custom plan and email the owner a link to pay it. Any
+   * offer still open for the company is closed by the new one.
+   */
+  async createCustomOffer(companyId: string, items: OfferItem[]): Promise<CustomOffer> {
+    const data = await post<Partial<CustomOffer>>(
+      `/admin/companies/${encodeURIComponent(companyId)}/custom-offer`,
+      // Monthly only, until the backend says it takes "year" too.
+      { interval: "month", items },
+    );
+    return {
+      total: data.total ?? "",
+      currency: data.currency ?? "USD",
+      link: data.link ?? "",
+      expiresAt: data.expiresAt ?? "",
+      emailed: data.emailed ?? false,
+      emailedTo: data.emailedTo ?? [],
+    };
+  },
+
   async assignManager(
     companyId: string,
     managerUserId: number,
