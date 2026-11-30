@@ -57,7 +57,9 @@ const CONTROL = [
   "h-11 rounded-lg border border-input bg-card px-3.5 text-sm shadow-none",
   "transition-[border-color,background-color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)]",
   "hover:border-primary/35",
-  "focus-visible:border-primary focus-visible:ring-1 focus-visible:ring-ring",
+  // Inset, so the 2px focus edge stays inside the border and the corner keeps
+  // the same radius as at rest — an outside ring rounded it past the selects'.
+  "focus-visible:border-primary focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-ring",
   "aria-invalid:border-destructive aria-invalid:ring-0",
   "disabled:cursor-not-allowed disabled:bg-disabled-bg disabled:text-disabled-fg disabled:opacity-100",
 ].join(" ");
@@ -562,8 +564,10 @@ export function SelectField<T extends FieldValues>({
                   className={cn(
                     "h-11 w-full rounded-lg border-input bg-card px-3.5 text-sm shadow-none",
                     "transition-[border-color,background-color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)]",
-                    "hover:border-primary/35 data-[state=open]:border-primary",
-                    "focus-visible:border-primary focus-visible:ring-1 focus-visible:ring-ring",
+                    "hover:border-primary/35",
+                    // Open or focused, the same inset edge as a text field.
+                    "data-[state=open]:border-primary data-[state=open]:ring-1 data-[state=open]:ring-inset data-[state=open]:ring-ring",
+                    "focus-visible:border-primary focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-ring",
                     "aria-invalid:border-destructive aria-invalid:ring-0",
                     "data-[size=default]:h-11",
                     icon && "pl-10",
