@@ -18,7 +18,6 @@ import {
   managerApi,
   openConversation,
   openThread,
-  sendChatAttachment,
   serviceOptions,
   type ChatMessage,
   type ClientCompanyDetail,
@@ -554,19 +553,9 @@ export const customerApi = {
     return openThread(workspaceId);
   },
 
-  async messages(workspaceId: string): Promise<ChatMessage[]> {
-    const conversation = await openConversation(workspaceId);
-    return managerApi.messages(String(conversation.id));
-  },
-
   async sendMessage(workspaceId: string, body: string): Promise<ChatMessage> {
     const conversation = await openConversation(workspaceId);
     return managerApi.sendMessage(String(conversation.id), body);
-  },
-
-  async sendAttachment(workspaceId: string, file: File): Promise<ChatMessage> {
-    const conversation = await openConversation(workspaceId);
-    return sendChatAttachment(String(conversation.id), file);
   },
 };
 

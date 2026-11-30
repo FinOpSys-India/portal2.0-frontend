@@ -93,8 +93,8 @@ export function LiveBell({
               id: t.conversationId,
               href:
                 hrefFor === "customer"
-                  ? `/customer/${encodeURIComponent(t.companyId)}/connect/chat`
-                  : `/specialist/connect/chat?company=${encodeURIComponent(t.companyId)}`,
+                  ? `/customer/${encodeURIComponent(t.companyId)}/connect/chat?conversation=${t.conversationId}`
+                  : `/specialist/connect/chat?company=${encodeURIComponent(t.companyId)}&conversation=${t.conversationId}`,
               company: t.company,
               contact: t.contact,
               preview: t.preview,

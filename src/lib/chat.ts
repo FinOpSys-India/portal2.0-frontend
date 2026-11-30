@@ -15,7 +15,9 @@
  */
 
 import { del, get, post, put } from "@/lib/http";
+import { isInactive } from "@/lib/directory";
 import {
+  cannotSendText,
   personAvatarUrl,
   personName,
   toChatMessage,
@@ -55,6 +57,8 @@ export interface ChatContact {
   lastMessage: string;
   lastMessageAt: string;
   unread: number;
+  /** Set when the admin made them Inactive: the thread opens to read, not to send. */
+  readOnly: string | null;
 }
 
 interface BackendContact {
@@ -80,6 +84,8 @@ interface BackendContact {
   lastMessageAt: string | null;
   lastMessage: BackendMessage | null;
   unreadCount: number;
+  /** `projectDto.toPerson` sends it; `HIBERNATED` is Inactive. */
+  status?: string | null;
 }
 
 export function toContact(c: BackendContact): ChatContact {
@@ -95,6 +101,9 @@ export function toContact(c: BackendContact): ChatContact {
     lastMessage: previewText(c.lastMessage?.body ?? ""),
     lastMessageAt: c.lastMessageAt ?? "",
     unread: c.unreadCount ?? 0,
+    // Contacts carry no send state, but a staffed person on this company can
+    // only be unsendable one way: switched off.
+    readOnly: isInactive(c) ? cannotSendText("PARTICIPANT_INACTIVE") : null,
   };
 }
 
@@ -181,6 +190,36 @@ export const chatApi = {
       `/chat/contacts/${kind === "specialist" ? "specialists" : "customers"}?${scope}`,
     );
     return data.contacts.map(toContact);
+  },
+
+  /**
+   * A customer's or specialist's threads on one company, one row per
+   * accounting manager they have talked to — the current one first, then any
+   * previous ones, read-only once they were made Inactive or replaced.
+   *
+   * Call after `openThread`, which creates the current manager's thread when it
+   * is new; this list returns only threads that exist.
+   */
+  async threads(companyId: string): Promise<ChatContact[]> {
+    const data = await get<{ conversations: BackendConversation[] }>(
+      `/chat/conversations?companyId=${encodeURIComponent(companyId)}`,
+    );
+    return data.conversations
+      .map((row) => ({
+        userId: row.counterpart?.id ?? row.counterpart?.userId ?? row.id,
+        name: personName(row.counterpart),
+        avatarUrl: personAvatarUrl(row.counterpart),
+        email: row.counterpart?.email ?? null,
+        roleLabel: "Accounting Manager",
+        conversationId: String(row.id),
+        lastMessage: previewText(row.lastMessage?.body ?? ""),
+        lastMessageAt: row.lastMessageAt ?? "",
+        unread: row.unreadCount ?? 0,
+        readOnly:
+          row.canSend === false ? cannotSendText(row.cannotSendReason) : null,
+      }))
+      // Stable, so each half keeps the server's newest-first order.
+      .sort((a, b) => Number(!!a.readOnly) - Number(!!b.readOnly));
   },
 
   /**

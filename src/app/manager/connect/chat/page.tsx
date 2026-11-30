@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { chatApi } from "@/lib/chat";
 import { companyScope, scoped, type Party } from "@/lib/manager";
 
-import { ChatInbox } from "./chat-inbox";
+import { ManagerInbox } from "./manager-inbox";
 
 export const metadata: Metadata = { title: "Chat" };
 
@@ -35,7 +35,7 @@ export default async function ManagerChatPage({
   const contacts = companyId ? await chatApi.contacts(companyId, forParty) : [];
 
   return (
-    <ChatInbox
+    <ManagerInbox
       /*
        * REMOUNT ON A COMPANY SWITCH. The roster arrives as a prop but lives in
        * state from there on — rows gain a conversation id the moment one is

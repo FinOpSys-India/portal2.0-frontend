@@ -5,14 +5,12 @@
  * every list here is the shared endpoint narrowed to one person by the session.
  */
 
+import { chatApi, type ChatContact } from "@/lib/chat";
 import {
   listDocuments,
   managerApi,
-  openConversation,
   openThread,
-  sendChatAttachment,
   uploadCompanyDocument,
-  type ChatMessage,
   type ClientCompany,
   type ClientCompanyDetail,
   type ManagedProject,
@@ -310,22 +308,10 @@ export const specialistApi = {
     return openThread(id);
   },
 
-  async messages(companyId?: string): Promise<ChatMessage[]> {
-    const id = await threadId(companyId);
-    if (!id) return [];
-    return managerApi.messages(id);
-  },
-
-  async sendMessage(body: string, companyId?: string): Promise<ChatMessage> {
-    const id = await threadId(companyId);
-    if (!id) throw new Error("No company to message about.");
-    return managerApi.sendMessage(id, body);
-  },
-
-  async sendAttachment(file: File, companyId?: string): Promise<ChatMessage> {
-    const id = await threadId(companyId);
-    if (!id) throw new Error("No company to message about.");
-    return sendChatAttachment(id, file);
+  /** `chatApi.threads` on the scoped company; none on a frozen one, like `thread`. */
+  async threads(companyId?: string): Promise<ChatContact[]> {
+    const [id] = await scopeIds(companyId);
+    return id ? chatApi.threads(id) : [];
   },
 };
 
@@ -337,8 +323,3 @@ const SPECIALITY: Record<string, string> = {
   SPECIALIST_4: "FP&A Specialist",
 };
 
-async function threadId(companyId?: string): Promise<string | null> {
-  const [id] = await scopeIds(companyId);
-  if (!id) return null;
-  return String((await openConversation(id)).id);
-}

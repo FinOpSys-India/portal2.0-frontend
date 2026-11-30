@@ -2,45 +2,58 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { CalendarPlus, ChevronLeft } from "lucide-react";
+import { ChevronLeft } from "lucide-react";
 
 import { InitialsAvatar } from "@/components/admin/initials-avatar";
 import { ChatThread } from "@/components/portal/chat-thread";
-import { MeetingNote, useChatMeetings } from "@/components/portal/meeting-card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import type { ChatContact } from "@/lib/chat";
-import { managerApi, type Party } from "@/lib/manager";
-import { meetingsEnabled, parseMeetingNote } from "@/lib/meetings";
+import { managerApi, type ChatMessage } from "@/lib/manager";
 import { cn } from "@/lib/utils";
 
 /**
- * The manager's inbox.
+ * A chat inbox: people on the left, the open thread on the right. Every portal
+ * uses it — the accounting manager over everyone on a company, a customer or
+ * specialist over each accounting manager they have talked to there.
  *
- * BUILT FROM PEOPLE, NOT FROM THREADS, and that is the fix. It used to render
- * `GET /chat/conversations`, which returns only threads that already exist — so
- * everyone who had never been written to was missing from the list, and there
- * was no way to start a first conversation with them at all. `GET
+ * BUILT FROM PEOPLE, NOT FROM THREADS, for the manager. Their inbox used to
+ * render `GET /chat/conversations`, which returns only threads that already
+ * exist — so everyone who had never been written to was missing from the list,
+ * and there was no way to start a first conversation with them at all. `GET
  * /chat/contacts/...` returns every person on the company, with
  * `conversationId: null` for the ones nobody has messaged yet.
  *
  * Opening such a row calls `POST /chat/conversations`, which is open-or-return.
  * The id it hands back is stored against that contact, so the thread behaves
  * like any other from the moment it exists.
+ *
+ * A row with `readOnly` set — the person was made Inactive, or the manager was
+ * replaced — is marked Closed and opens to read, with no composer.
  */
 export function ChatInbox({
   contacts,
-  party,
+  role,
   companyId,
   openConversationId,
   backHref,
+  action,
+  renderNote,
 }: {
   contacts: ChatContact[];
-  party: Party;
+  /** The badge beside the open thread's name when its row names no role. */
+  role: string;
   companyId?: string;
   /** A thread to open on arrival — the header bell links in with one. */
   openConversationId?: string;
   backHref: string;
+  /** A header button for the open thread, e.g. Schedule a Meeting. Not shown on a closed one. */
+  action?: (contact: ChatContact) => React.ReactNode;
+  /** See `ChatThread`'s `renderNote`; the meeting cards use it. */
+  renderNote?: (
+    contact: ChatContact,
+    message: ChatMessage,
+  ) => React.ReactNode | null;
 }) {
   const [rows, setRows] = React.useState(contacts);
   /*
@@ -57,11 +70,6 @@ export function ChatInbox({
   const [opening, setOpening] = React.useState(false);
 
   const open = rows.find((c) => c.userId === openUserId) ?? null;
-
-  // Meetings are between the manager and the customer side only (the API
-  // refuses specialists), so the specialist inbox never reads them.
-  const meetingsOn = meetingsEnabled() && party === "customer" && !!companyId;
-  const meetings = useChatMeetings(meetingsOn ? companyId : undefined);
 
   async function select(contact: ChatContact) {
     setOpenUserId(contact.userId);
@@ -107,40 +115,20 @@ export function ChatInbox({
           contactAvatarUrl={open.avatarUrl}
           badge={
             <Badge variant="secondary" className="capitalize">
-              {open.roleLabel || party}
+              {open.roleLabel || role}
             </Badge>
           }
           conversationId={open.conversationId}
+          readOnly={open.readOnly}
           onRead={() => clearBadge(open.userId)}
           load={() => managerApi.messages(open.conversationId!)}
           send={(body) => managerApi.sendMessage(open.conversationId!, body)}
           sendFile={(file) =>
             managerApi.sendAttachment(open.conversationId!, file)
           }
-          action={
-            meetingsOn ? (
-              <Button asChild variant="outline" size="sm">
-                <Link
-                  href={`/manager/meetings/new?company=${encodeURIComponent(companyId!)}&with=${open.userId}`}
-                >
-                  <CalendarPlus aria-hidden />
-                  Schedule a Meeting
-                </Link>
-              </Button>
-            ) : undefined
-          }
+          action={action && !open.readOnly ? action(open) : undefined}
           renderNote={
-            meetingsOn
-              ? (message) =>
-                  !message.deleted && parseMeetingNote(message.body) ? (
-                    <MeetingNote
-                      message={message}
-                      viewer="manager"
-                      otherName={open.name}
-                      meetings={meetings}
-                    />
-                  ) : null
-              : undefined
+            renderNote ? (message) => renderNote(open, message) : undefined
           }
         />
       ) : (
@@ -178,7 +166,7 @@ function ContactList({
         </Button>
         <div>
           <h1 className="font-semibold">Chat</h1>
-          {/* 1.0 prints "N Chat found" at every count. Pluralised here. */}
+          {/* 1.0 prints "N Chat found" at every count. Pluralized here. */}
           <p className="text-sm text-muted-foreground">
             {contacts.length} {contacts.length === 1 ? "chat" : "chats"} found
           </p>
@@ -199,8 +187,15 @@ function ContactList({
             >
               <InitialsAvatar name={contact.name} src={contact.avatarUrl} />
               <span className="min-w-0 flex-1">
-                <span className="block truncate text-sm font-medium">
-                  {contact.name}
+                <span className="flex items-center gap-2">
+                  <span className="truncate text-sm font-medium">
+                    {contact.name}
+                  </span>
+                  {contact.readOnly ? (
+                    <Badge variant="outline" className="shrink-0">
+                      Closed
+                    </Badge>
+                  ) : null}
                 </span>
                 {/* Someone never messaged has no last line to show. Saying so
                     is what makes the row read as "startable" rather than as a

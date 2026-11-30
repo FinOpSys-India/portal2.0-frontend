@@ -9,6 +9,7 @@
 import assert from "node:assert/strict";
 
 import {
+  cannotSendText,
   inactiveSpecialists,
   billingDate,
   isOpenProject,
@@ -768,4 +769,19 @@ assert.deepEqual(
     "1 company needs a new specialist.",
   );
   assert.deepEqual(reassignmentNotifications([], "specialist"), []);
+}
+
+// Chat send state (Nov 30): every code the backend's chatService sends as
+// `cannotSendReason` has a line for the read-only footer; anything else is
+// sendable, so a code it adds later never hides the composer by accident.
+{
+  for (const code of [
+    "CONVERSATION_ARCHIVED",
+    "ACCOUNTING_MANAGER_INACTIVE",
+    "PARTICIPANT_INACTIVE",
+  ]) {
+    assert.ok(cannotSendText(code), code);
+  }
+  assert.equal(cannotSendText(null), null);
+  assert.equal(cannotSendText("NO_ACCOUNTING_MANAGER"), null);
 }

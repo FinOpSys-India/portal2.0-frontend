@@ -712,7 +712,28 @@ export interface BackendConversation {
   lastMessageAt: string | null;
   lastMessage: BackendMessage | null;
   unreadCount: number;
+  /** False when one side is Inactive or the thread was reassigned. Absent on an older API: sendable. */
+  canSend?: boolean;
+  cannotSendReason?: string | null;
 }
+
+/**
+ * Why a thread is read-only, keyed by the code the backend sends as
+ * `cannotSendReason` and as the 409 on a send. Worded as `CANNOT_SEND` in the
+ * backend's chatService, so the banner and a refused send say the same thing.
+ */
+const CANNOT_SEND: Record<string, string> = {
+  CONVERSATION_ARCHIVED:
+    "This conversation is read-only because the account has been reassigned.",
+  ACCOUNTING_MANAGER_INACTIVE:
+    "Your accounting manager is currently unavailable. Messages can't be sent until a new manager is assigned.",
+  PARTICIPANT_INACTIVE:
+    "This person's account is inactive. Messages can't be sent to them.",
+};
+
+/** The read-only reason for a code, or null when the code is not one. */
+export const cannotSendText = (code: string | null | undefined): string | null =>
+  (code && CANNOT_SEND[code]) || null;
 
 /** The flat list's rows belonging to one file, for a backend that does not nest them. */
 function onFile(m: BackendMessage, attachmentId: number): BackendReaction[] {

@@ -26,6 +26,7 @@ import {
 } from "@/components/ui/popover";
 import { Spinner } from "@/components/ui/spinner";
 import { chatApi } from "@/lib/chat";
+import { ApiError } from "@/lib/http";
 import { splitLinks } from "@/lib/links";
 import {
   keepTombstones,
@@ -42,6 +43,7 @@ import {
   type ChatAttachment,
   type ChatMessage,
 } from "@/lib/manager";
+import { cannotSendText } from "@/lib/portal";
 import {
   clearLocal,
   COMPOSER_EMOJI,
@@ -71,6 +73,7 @@ export function ChatThread({
   onRead,
   action,
   renderNote,
+  readOnly = null,
 }: {
   /** The counterparty. Drives the avatar and the composer's label. */
   contact: string;
@@ -98,6 +101,12 @@ export function ChatThread({
    * meeting cards use it: a meeting note is a card, everything else is text.
    */
   renderNote?: (message: ChatMessage) => React.ReactNode | null;
+  /**
+   * Why nothing can be sent here — the other side is Inactive, or the thread
+   * was reassigned. Set, the composer gives way to this line: the history stays
+   * readable, but there is no field to type into a message that would bounce.
+   */
+  readOnly?: string | null;
 }) {
   const [messages, setMessages] = React.useState<ChatMessage[] | null>(null);
   /**
@@ -112,6 +121,11 @@ export function ChatThread({
   const [draft, setDraft] = React.useState("");
   const [sending, setSending] = React.useState(false);
   const [failure, setFailure] = React.useState<string | null>(null);
+  /*
+   * Starts from the prop, and also flips on a refused send: someone made
+   * Inactive while this pane was open is only learned from the 409.
+   */
+  const [blocked, setBlocked] = React.useState(readOnly);
   const endRef = React.useRef<HTMLDivElement>(null);
   const fileRef = React.useRef<HTMLInputElement>(null);
 
@@ -312,6 +326,7 @@ export function ChatThread({
       merge(await send(body));
       setDraft("");
     } catch (err) {
+      if (refused(err)) return;
       setFailure(err instanceof Error ? err.message : "Could not send.");
     } finally {
       setSending(false);
@@ -430,10 +445,18 @@ export function ChatThread({
     try {
       merge(await sendFile(file));
     } catch (err) {
+      if (refused(err)) return;
       setFailure(err instanceof Error ? err.message : "Could not send that file.");
     } finally {
       setSending(false);
     }
+  }
+
+  /** True, and the composer gone, when the server says this thread cannot send. */
+  function refused(err: unknown) {
+    const reason = err instanceof ApiError ? cannotSendText(err.code) : null;
+    if (reason) setBlocked(reason);
+    return reason !== null;
   }
 
   return (
@@ -483,74 +506,88 @@ export function ChatThread({
         <div ref={endRef} />
       </div>
 
-      <form onSubmit={submit} className="shrink-0 border-t border-border p-3">
-        {/* One control, not three sitting next to each other: the border and
+      {blocked ? (
+        <div className="shrink-0 border-t border-border p-3">
+          <p className="rounded-lg bg-muted px-3 py-2.5 text-center text-sm text-muted-foreground">
+            {blocked}
+          </p>
+          {/* A delete or a reaction can still fail on a read-only thread. */}
+          {failure ? (
+            <p role="alert" className="mt-2 text-sm text-destructive">
+              {failure}
+            </p>
+          ) : null}
+        </div>
+      ) : (
+        <form onSubmit={submit} className="shrink-0 border-t border-border p-3">
+          {/* One control, not three sitting next to each other: the border and
             the focus ring live on the group, so tabbing to the attach button
             or the field lights the whole composer. */}
-        <div className="flex items-center gap-1 rounded-lg border border-input bg-card pr-1 pl-1 transition-[border-color] duration-150 focus-within:border-primary focus-within:ring-1 focus-within:ring-ring">
-          {sendFile ? (
-            <>
-              <Hint label="Attach file">
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon-sm"
-                  disabled={sending}
-                  onClick={() => fileRef.current?.click()}
-                >
-                  <Paperclip aria-hidden />
-                  <span className="sr-only">Attach a file</span>
-                </Button>
-              </Hint>
-              <input
-                ref={fileRef}
-                type="file"
-                className="sr-only"
-                onChange={(event) => {
-                  const picked = event.target.files?.[0];
-                  // Cleared first: picking the same file twice in a row fires
-                  // no change event otherwise, and the second send is lost.
-                  event.target.value = "";
-                  if (picked) attach(picked);
-                }}
-              />
-            </>
-          ) : null}
+          <div className="flex items-center gap-1 rounded-lg border border-input bg-card pr-1 pl-1 transition-[border-color] duration-150 focus-within:border-primary focus-within:ring-1 focus-within:ring-ring">
+            {sendFile ? (
+              <>
+                <Hint label="Attach file">
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon-sm"
+                    disabled={sending}
+                    onClick={() => fileRef.current?.click()}
+                  >
+                    <Paperclip aria-hidden />
+                    <span className="sr-only">Attach a file</span>
+                  </Button>
+                </Hint>
+                <input
+                  ref={fileRef}
+                  type="file"
+                  className="sr-only"
+                  onChange={(event) => {
+                    const picked = event.target.files?.[0];
+                    // Cleared first: picking the same file twice in a row fires
+                    // no change event otherwise, and the second send is lost.
+                    event.target.value = "";
+                    if (picked) attach(picked);
+                  }}
+                />
+              </>
+            ) : null}
 
-          {/* Beside the paperclip rather than inside the field: both add
+            {/* Beside the paperclip rather than inside the field: both add
               something to the message that typing cannot, and a control that
               overlays the text would cover what is being written. */}
-          <EmojiPicker
-            disabled={sending}
-            onPick={(emoji) => setDraft((text) => text + emoji)}
-          />
+            <EmojiPicker
+              disabled={sending}
+              onPick={(emoji) => setDraft((text) => text + emoji)}
+            />
 
-          <Input
-            value={draft}
-            onChange={(event) => setDraft(event.target.value)}
-            placeholder="Type a message…"
-            aria-label={`Message ${contact}`}
-            className="h-10 border-0 bg-transparent shadow-none focus-visible:border-0 focus-visible:ring-0"
-          />
+            <Input
+              value={draft}
+              onChange={(event) => setDraft(event.target.value)}
+              placeholder="Type a message…"
+              aria-label={`Message ${contact}`}
+              className="h-10 border-0 bg-transparent shadow-none focus-visible:border-0 focus-visible:ring-0"
+            />
 
-          <Hint label="Send">
-            <Button
-              type="submit"
-              size="icon-sm"
-              disabled={!draft.trim() || sending}
-            >
-              <SendHorizontal aria-hidden />
-              <span className="sr-only">Send</span>
-            </Button>
-          </Hint>
-        </div>
+            <Hint label="Send">
+              <Button
+                type="submit"
+                size="icon-sm"
+                disabled={!draft.trim() || sending}
+              >
+                <SendHorizontal aria-hidden />
+                <span className="sr-only">Send</span>
+              </Button>
+            </Hint>
+          </div>
 
-        {failure ? (
-          <p role="alert" className="mt-2 text-sm text-destructive">
-            {failure}
-          </p>
-        ) : null}
-      </form>
+          {failure ? (
+            <p role="alert" className="mt-2 text-sm text-destructive">
+              {failure}
+            </p>
+          ) : null}
+        </form>
+      )}
     </div>
   );
 }
