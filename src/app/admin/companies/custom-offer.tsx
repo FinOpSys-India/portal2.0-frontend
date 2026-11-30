@@ -3,7 +3,7 @@
 import * as React from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Building2, DollarSign, Plus, Users } from "lucide-react";
-import { useForm, useWatch, type UseFormRegister } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { z } from "zod";
 
 import { CopyText } from "@/components/admin/copy-text";
@@ -309,9 +309,11 @@ export function CustomOffer({
                           </label>
                           {l.on ? (
                             <IntervalToggle
-                              name={`lines.${key}.interval`}
                               label={label}
-                              register={form.register}
+                              yearly={l.interval === "year"}
+                              onChange={(yearly) =>
+                                form.setValue(`lines.${key}.interval`, yearly ? "year" : "month")
+                              }
                             />
                           ) : null}
                         </div>
@@ -415,32 +417,40 @@ export function CustomOffer({
   );
 }
 
-/** Monthly / Yearly for one service, as two radio buttons drawn as a switch. */
+/** Monthly ◯ Yearly for one service: off is monthly, on is yearly. */
 function IntervalToggle({
-  name,
   label,
-  register,
+  yearly,
+  onChange,
 }: {
-  name: `lines.${OfferService}.interval`;
   label: string;
-  register: UseFormRegister<Values>;
+  yearly: boolean;
+  onChange: (yearly: boolean) => void;
 }) {
   return (
-    <div
-      role="radiogroup"
-      aria-label={`${label} billing`}
-      className="grid grid-cols-2 gap-0.5 rounded-md bg-muted p-0.5"
-    >
-      {(["month", "year"] as const).map((value) => (
-        <label
-          key={value}
-          className="flex h-7 cursor-pointer items-center justify-center rounded px-2.5 text-xs font-medium text-muted-foreground transition-colors has-checked:bg-card has-checked:text-foreground has-checked:shadow-xs has-focus-visible:ring-2 has-focus-visible:ring-ring"
-        >
-          <input type="radio" value={value} {...register(name)} className="sr-only" />
-          {value === "month" ? "Monthly" : "Yearly"}
-        </label>
-      ))}
-    </div>
+    <span className="flex items-center gap-2 text-xs font-medium">
+      <span aria-hidden className={yearly ? "text-muted-foreground" : "text-foreground"}>
+        Monthly
+      </span>
+      <button
+        type="button"
+        role="switch"
+        aria-checked={yearly}
+        aria-label={`Bill ${label} yearly`}
+        onClick={() => onChange(!yearly)}
+        className="relative h-5 w-9 shrink-0 rounded-full bg-primary outline-none focus-visible:ring-[3px] focus-visible:ring-ring/40"
+      >
+        <span
+          aria-hidden
+          className={`absolute top-0.5 left-0.5 size-4 rounded-full bg-white shadow transition-transform duration-150 ${
+            yearly ? "translate-x-4" : ""
+          }`}
+        />
+      </button>
+      <span aria-hidden className={yearly ? "text-foreground" : "text-muted-foreground"}>
+        Yearly
+      </span>
+    </span>
   );
 }
 
