@@ -64,7 +64,6 @@ export default async function CompanyDetailPage({
     <>
       <PageHeader
         title={company.name}
-        description={company.email}
         action={
           <span className="flex flex-wrap items-center gap-4">
             <CompanyActiveSwitch
