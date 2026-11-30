@@ -474,7 +474,7 @@ function CompanyDeleteWarning() {
           </li>
         ))}
       </ul>
-      <p className="pt-1">
+      <p className="rounded-lg border border-destructive/30 bg-destructive/5 px-3 py-2">
         It’s gone for everyone on it, including the accounting manager and
         specialist.{" "}
         <strong className="font-medium text-foreground">This can’t be undone.</strong>

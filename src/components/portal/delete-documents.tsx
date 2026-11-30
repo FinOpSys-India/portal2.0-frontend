@@ -433,7 +433,7 @@ export function HoldToDelete({
       }}
       onBlur={stop}
     >
-      <span className="flex items-center gap-2">
+      <span className="flex items-center justify-center gap-2">
         {pending ? <Spinner className="size-4" /> : null}
         {text}
         {holding ? (
@@ -533,7 +533,7 @@ export function HoldDeleteDialog({
           }
         />
         <div className="space-y-2 text-center text-sm text-muted-foreground">{children}</div>
-        <DialogFooter>
+        <DialogFooter className="sm:*:flex-1">
           <Button
             variant="outline"
             // Focused on open, so a stray Enter cancels rather than deletes.
