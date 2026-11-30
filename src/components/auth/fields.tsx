@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Eye, EyeOff, type LucideIcon } from "lucide-react";
+import { Check, ChevronDown, Eye, EyeOff, Search, type LucideIcon } from "lucide-react";
 import {
   useWatch,
   type Control,
@@ -588,6 +588,165 @@ export function SelectField<T extends FieldValues>({
           <FormMessage />
         </FormItem>
       )}
+    />
+  );
+}
+
+/**
+ * A select with a search box, for a list too long to scroll — every company,
+ * say. Matches on the label and on `detail` (a company's owner), so either
+ * name finds it. Arrows move, Enter picks, Escape closes and hands focus back.
+ */
+export function SearchSelectField<T extends FieldValues>({
+  control,
+  name,
+  label,
+  icon,
+  required,
+  placeholder,
+  searchPlaceholder,
+  options,
+  disabled,
+}: BaseProps<T> & {
+  placeholder?: string;
+  searchPlaceholder?: string;
+  options: readonly { value: string; label: string; detail?: string }[];
+  disabled?: boolean;
+}) {
+  const [open, setOpen] = React.useState(false);
+  const [query, setQuery] = React.useState("");
+  const [active, setActive] = React.useState(0);
+  const listId = React.useId();
+
+  const q = query.trim().toLowerCase();
+  const shown = q
+    ? options.filter((o) => `${o.label} ${o.detail ?? ""}`.toLowerCase().includes(q))
+    : options;
+
+  React.useEffect(() => {
+    if (open) document.getElementById(`${listId}-${active}`)?.scrollIntoView({ block: "nearest" });
+  }, [open, active, listId]);
+
+  return (
+    <FormField
+      control={control}
+      name={name}
+      render={({ field }) => {
+        const picked = options.find((o) => o.value === field.value);
+        const pick = (value: string) => {
+          field.onChange(value);
+          setOpen(false);
+        };
+        return (
+          <FormItem>
+            <FormLabel>
+              <LabelText required={required}>{label}</LabelText>
+            </FormLabel>
+            <Popover
+              open={open}
+              onOpenChange={(next) => {
+                setOpen(next);
+                if (next) {
+                  setQuery("");
+                  setActive(Math.max(0, options.findIndex((o) => o.value === field.value)));
+                }
+              }}
+            >
+              <div className="relative">
+                {icon ? <LeadingIcon icon={icon} /> : null}
+                <PopoverTrigger asChild>
+                  <FormControl>
+                    <button
+                      type="button"
+                      ref={field.ref}
+                      disabled={disabled}
+                      aria-haspopup="listbox"
+                      className={cn(
+                        CONTROL,
+                        "flex w-full items-center justify-between gap-2 text-left",
+                        "aria-expanded:border-primary aria-expanded:ring-1 aria-expanded:ring-inset aria-expanded:ring-ring",
+                        icon && "pl-10",
+                      )}
+                    >
+                      <span className={cn("truncate", !picked && "text-muted-foreground")}>
+                        {picked?.label ?? placeholder}
+                      </span>
+                      <ChevronDown aria-hidden className="size-4 shrink-0 text-muted-foreground" />
+                    </button>
+                  </FormControl>
+                </PopoverTrigger>
+              </div>
+              <PopoverContent align="start" className="w-(--radix-popover-trigger-width) p-0">
+                <div className="relative border-b border-border">
+                  <Search
+                    aria-hidden
+                    className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
+                  />
+                  <input
+                    role="combobox"
+                    aria-expanded
+                    aria-controls={listId}
+                    aria-activedescendant={shown[active] ? `${listId}-${active}` : undefined}
+                    aria-label={searchPlaceholder ?? `Search ${label.toLowerCase()}`}
+                    autoFocus
+                    value={query}
+                    placeholder={searchPlaceholder}
+                    onChange={(e) => {
+                      setQuery(e.target.value);
+                      setActive(0);
+                    }}
+                    onKeyDown={(e) => {
+                      if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+                        e.preventDefault();
+                        const step = e.key === "ArrowDown" ? 1 : -1;
+                        setActive((i) => Math.min(Math.max(i + step, 0), shown.length - 1));
+                      } else if (e.key === "Enter") {
+                        e.preventDefault();
+                        if (shown[active]) pick(shown[active].value);
+                      }
+                    }}
+                    className="h-10 w-full bg-transparent pr-3 pl-9 text-sm outline-none placeholder:text-muted-foreground"
+                  />
+                </div>
+                {shown.length === 0 ? (
+                  <p className="px-3 py-3 text-sm text-muted-foreground">No matches.</p>
+                ) : null}
+                <ul id={listId} role="listbox" aria-label={label} className="max-h-64 overflow-y-auto p-1">
+                  {shown.map((o, i) => (
+                    <li
+                      key={o.value}
+                      id={`${listId}-${i}`}
+                      role="option"
+                      aria-selected={o.value === field.value}
+                      onMouseMove={() => setActive(i)}
+                      // Keeps focus in the search box, so the click still lands.
+                      onMouseDown={(e) => e.preventDefault()}
+                      onClick={() => pick(o.value)}
+                      className={cn(
+                        "flex cursor-pointer items-center gap-2 rounded-md px-3 py-2 text-sm",
+                        i === active && "bg-accent",
+                      )}
+                    >
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate font-medium">{o.label}</span>
+                        {o.detail ? (
+                          <span className="block truncate text-xs text-muted-foreground">
+                            {o.detail}
+                          </span>
+                        ) : null}
+                      </span>
+                      {o.value === field.value ? (
+                        <Check aria-hidden className="size-4 shrink-0 text-primary" />
+                      ) : null}
+                    </li>
+                  ))}
+                </ul>
+              </PopoverContent>
+            </Popover>
+            <FormMessage />
+          </FormItem>
+        );
+      }}
     />
   );
 }

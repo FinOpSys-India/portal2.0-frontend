@@ -7,7 +7,12 @@ import { useForm, useWatch } from "react-hook-form";
 import { z } from "zod";
 
 import { CopyText } from "@/components/admin/copy-text";
-import { SelectField, SubmitButton, TextField } from "@/components/auth/fields";
+import {
+  SearchSelectField,
+  SelectField,
+  SubmitButton,
+  TextField,
+} from "@/components/auth/fields";
 import { FormAlert } from "@/components/auth/form-alert";
 import { Button } from "@/components/ui/button";
 import {
@@ -242,17 +247,19 @@ export function CustomOffer({
         ) : (
           <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)} noValidate className="space-y-4">
-              <SelectField
+              <SearchSelectField
                 control={form.control}
                 name="companyId"
                 label="Company"
                 icon={Building2}
                 required
                 placeholder="Select a company"
+                searchPlaceholder="Search by company or customer name"
                 disabled={Boolean(companyId)}
                 options={companies.map((c) => ({
                   value: c.id,
-                  label: c.owner ? `${c.name} · ${c.owner}` : c.name,
+                  label: c.name,
+                  detail: c.owner || undefined,
                 }))}
               />
 
