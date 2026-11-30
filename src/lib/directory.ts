@@ -30,13 +30,6 @@ export interface DirectoryUser {
   avatarUrl?: string | null;
 }
 
-/** A company as it appears nested inside a directory row. */
-export interface NestedCompany {
-  companyId: number;
-  companyName: string;
-  status?: string;
-}
-
 /**
  * An accounting manager or specialist the admin has made Inactive (Nov 17).
  * Staff are never deleted (Sir, Q17): the backend's `HIBERNATED` keeps the

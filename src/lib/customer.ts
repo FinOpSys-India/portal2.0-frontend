@@ -23,7 +23,6 @@ import {
   type ClientCompanyDetail,
   type ManagerProfile,
   type ManagerThread,
-  type ProjectTask,
 } from "@/lib/manager";
 import { fullName, roleIds } from "@/lib/directory";
 import {
@@ -38,14 +37,13 @@ import {
   teammatePeople,
   toClientCompanyDetail,
   toProjectStatus,
-  toProjectTask,
+  projectTasks,
   usDate,
   type BackendCompany,
   type BackendPerson,
   type PortalPerson,
   type BackendDocument,
   type BackendProject,
-  type BackendTask,
   type BackendTeammate,
   serviceGroups,
   type ServiceTab,
@@ -330,18 +328,8 @@ export const customerApi = {
     return toProject(row);
   },
 
-  /**
-   * The project's task list, read-only. Same route the manager and specialist
-   * read; the task board is company-wide by design, so the customer sees what
-   * is outstanding on their own account.
-   */
-  async tasks(projectId: string): Promise<ProjectTask[]> {
-    // ponytail: 100 is the task list's maxLimit, one page for the whole panel.
-    const data = await get<{ tasks: BackendTask[] }>(
-      `/projects/${encodeURIComponent(projectId)}/tasks?limit=100`,
-    );
-    return data.tasks.map(toProjectTask);
-  },
+  /** The project's task list, read-only. */
+  tasks: projectTasks,
 
   /** `archived` reads the customer's own archive instead of Documents. */
   async files(

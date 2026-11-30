@@ -322,8 +322,6 @@ export const requestMeetingSchema = z.object({
   startAt: z.string().min(1, "Choose a time."),
 });
 
-export type ScheduleMeetingValues = z.infer<typeof scheduleMeetingSchema>;
-export type RequestMeetingValues = z.infer<typeof requestMeetingSchema>;
 
 /** The AI document finder (backend list #10). Both caps are the ones we asked for. */
 export const assistantQuestionSchema = z

@@ -297,6 +297,20 @@ export function toSpecialistTask(t: BackendTask): SpecialistTask {
   return { ...toProjectTask(t), project: t.project?.projectName ?? "" };
 }
 
+/**
+ * One project's tasks, the same route for all three portals: the task board is
+ * company-wide by design.
+ *
+ * ponytail: 100 is the task list's maxLimit, one page for the whole panel.
+ * Page it past that.
+ */
+export async function projectTasks(projectId: string): Promise<ProjectTask[]> {
+  const data = await get<{ tasks: BackendTask[] }>(
+    `/projects/${encodeURIComponent(projectId)}/tasks?limit=100`,
+  );
+  return data.tasks.map(toProjectTask);
+}
+
 /* ------------------------------------------------------------- documents -- */
 
 export interface BackendDocument {

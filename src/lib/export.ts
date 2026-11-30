@@ -1,17 +1,14 @@
 /**
  * CSV exports, which are downloads rather than reads.
  *
- * Two endpoints, one shape: `GET .../export` answers with a file, so nothing
- * here returns data — each function hands the bytes to the browser and resolves
- * when the save has been started. See `downloadFile` in lib/http.ts for why
- * these cannot go through the normal `get()` path.
+ * Two endpoints, one shape: `GET .../export` answers with a file. These build
+ * the path and the fallback filename; `ExportCsv` hands them to `downloadFile`
+ * in lib/http.ts, which explains why they cannot go through `get()`.
  *
  * SHARED BY THREE PORTALS. The manager, the specialist and the customer all
  * export the same two things against the same routes; what differs is only
  * which company they are scoped to, and that arrives as an argument.
  */
-
-import { downloadFile } from "@/lib/http";
 
 /**
  * A filename safe to hand a filesystem, out of something a user typed.
@@ -59,16 +56,6 @@ export function projectsExportFilename(
   return safeFilename(scope ? `${base} (${scope})` : base, "projects") + ".csv";
 }
 
-export function exportCompanyProjects(
-  companyId: string,
-  companyName?: string,
-): Promise<void> {
-  return downloadFile(
-    companyProjectsExportPath(companyId),
-    projectsExportFilename(companyName),
-  );
-}
-
 export function projectExportPath(projectId: string): string {
   return `/projects/${encodeURIComponent(projectId)}/export`;
 }
@@ -80,16 +67,5 @@ export function projectExportFilename(
   return (
     safeFilename(projectName ?? `project-${projectId}`, `project-${projectId}`) +
     ".csv"
-  );
-}
-
-/** One project and its tasks, as a CSV. */
-export function exportProject(
-  projectId: string,
-  projectName?: string,
-): Promise<void> {
-  return downloadFile(
-    projectExportPath(projectId),
-    projectExportFilename(projectId, projectName),
   );
 }

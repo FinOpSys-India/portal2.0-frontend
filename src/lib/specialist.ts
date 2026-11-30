@@ -17,7 +17,6 @@ import {
   type ManagerDocument,
   type ManagerProfile,
   type ManagerThread,
-  type ProjectTask,
   type SpecialistDetail,
   type SpecialistTask,
   type TaskStatus,
@@ -33,7 +32,7 @@ import {
   toClientCompany,
   toClientCompanyDetail,
   toManagedProject,
-  toProjectTask,
+  projectTasks,
   toSpecialistTask,
   type BackendCompany,
   type BackendProject,
@@ -214,13 +213,7 @@ export const specialistApi = {
     return row ? toManagedProject(row) : null;
   },
 
-  async tasks(projectId: string): Promise<ProjectTask[]> {
-    // ponytail: 100 is the task list's maxLimit, one page for the whole panel.
-    const data = await get<{ tasks: BackendTask[] }>(
-      `/projects/${encodeURIComponent(projectId)}/tasks?limit=100`,
-    );
-    return data.tasks.map(toProjectTask);
-  },
+  tasks: projectTasks,
 
   /**
    * Every task across every project they hold. The Tasks page.

@@ -39,7 +39,7 @@ import {
   toClientCompanyDetail,
   toManagedProject,
   toManagerDocument,
-  toProjectTask,
+  projectTasks,
   toSpecialistTask,
   type BackendCompany,
   type BackendConversation,
@@ -866,14 +866,7 @@ export const managerApi = {
     return toManagerCustomer({ ...row, ...detail.customer });
   },
 
-  async tasks(projectId: string): Promise<ProjectTask[]> {
-    // ponytail: 100 is the task list's maxLimit, fetched in one page so the
-    // panel can render the whole breakdown. Page it past that.
-    const data = await get<{ tasks: BackendTask[] }>(
-      `/projects/${encodeURIComponent(projectId)}/tasks?limit=100`,
-    );
-    return data.tasks.map(toProjectTask);
-  },
+  tasks: projectTasks,
 
   /**
    * `POST /tasks`, not a nested project route, and the project id travels in
@@ -905,9 +898,7 @@ export const managerApi = {
   },
 
   /** Every project across the companies this manager holds. */
-  async projects(companyId?: string): Promise<ManagedProject[]> {
-    return fetchProjects(companyId);
-  },
+  projects: fetchProjects,
 
   async project(id: string): Promise<ManagedProject | null> {
     const row = await get<BackendProject>(
