@@ -13,7 +13,7 @@
  */
 import assert from "node:assert/strict";
 
-import { SPECIALIST_ROLES, serviceAmounts } from "./admin";
+import { serviceAmounts } from "./admin";
 import type { Subscription, SubscriptionLine } from "./billing";
 import { resolveRoleIds, type RoleCatalog } from "./directory";
 
@@ -50,22 +50,10 @@ const CATALOG: RoleCatalog[] = [
   },
 ];
 
-/* --------------------------------------------------- catalog agreement -- */
+/* ------------------------------------------------------- resolution ----- */
 
 const specialist = CATALOG.find((r) => r.code === "SPECIALIST");
 assert.ok(specialist, "the catalog has a SPECIALIST role");
-
-// Every label the invite form offers must exist in the catalog. This is the
-// check that fails if the seed renames a role — or if someone reintroduces
-// 1.0's "Bookkeping".
-for (const name of SPECIALIST_ROLES) {
-  assert.ok(
-    specialist.specificRoles.some((s) => s.name === name),
-    `"${name}" is a real specific role`,
-  );
-}
-
-/* ------------------------------------------------------- resolution ----- */
 
 const bookkeeping = resolveRoleIds(CATALOG, "SPECIALIST", "Bookkeeping Specialist");
 const payroll = resolveRoleIds(CATALOG, "SPECIALIST", "Payroll Specialist");

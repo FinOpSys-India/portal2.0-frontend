@@ -1,15 +1,16 @@
 "use client";
 
 import { InviteDialog } from "@/components/admin/invite-dialog";
-import { SPECIALIST_ROLES, adminApi } from "@/lib/admin";
+import { adminApi } from "@/lib/admin";
 
-export function InviteSpecialist() {
+/** `roles` are the `SPECIALIST` specific-role names from `GET /roles`. */
+export function InviteSpecialist({ roles }: { roles: string[] }) {
   return (
     <InviteDialog
       trigger="Invite Specialist"
       title="Invite a Specialist"
       staff
-      roles={SPECIALIST_ROLES}
+      roles={roles}
       onInvite={adminApi.inviteSpecialist}
     />
   );

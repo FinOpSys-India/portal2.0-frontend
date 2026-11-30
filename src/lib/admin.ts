@@ -172,23 +172,6 @@ export interface CompanyPage extends Page<Company> {
   managers: ManagerOption[];
 }
 
-/**
- * Specialist roles, as `specific_roles` seeds them — NOT as 1.0's invite modal
- * spelled them.
- *
- * 1.0 offered three, one of them misspelled ("Bookkeping"). These strings are
- * matched against the role catalog by name to resolve a `specificRoleId`, so
- * the misspelled one matched nothing and every bookkeeping invite was silently
- * created as the catalog's first entry — a Payroll Specialist. FP&A was missing
- * from the list entirely and could not be invited at all.
- */
-export const SPECIALIST_ROLES = [
-  "Payroll Specialist",
-  "Tax Specialist",
-  "Bookkeeping Specialist",
-  "FP&A Specialist",
-] as const;
-
 export const PAGE_SIZE = 10;
 
 /**
