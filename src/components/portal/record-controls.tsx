@@ -463,12 +463,25 @@ export function DeleteCompany({
 function CompanyDeleteWarning() {
   return (
     <>
-      <p>
-        This permanently deletes the company with all of its projects, tasks,
-        documents and chat, for everyone on it, including the accounting manager
-        and specialist. It can’t be undone.
+      <p>The company is deleted along with all of its:</p>
+      <ul className="flex flex-wrap justify-center gap-1.5">
+        {["Projects", "Tasks", "Documents", "Chat"].map((item) => (
+          <li
+            key={item}
+            className="rounded-md border border-border bg-muted px-2 py-0.5 text-xs font-medium text-foreground"
+          >
+            {item}
+          </li>
+        ))}
+      </ul>
+      <p className="pt-1">
+        It’s gone for everyone on it, including the accounting manager and
+        specialist.{" "}
+        <strong className="font-medium text-foreground">This can’t be undone.</strong>
       </p>
-      <p>To keep the records instead, make the company Inactive.</p>
+      <p className="rounded-lg border border-border bg-muted px-3 py-2">
+        To keep the records instead, make the company Inactive.
+      </p>
     </>
   );
 }
