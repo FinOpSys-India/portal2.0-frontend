@@ -59,6 +59,7 @@ export function ManagerShell(
       {...props}
       home="/manager/projects"
       nav={NAV}
+      sections={[{ href: "/manager/meetings", label: "Meetings" }]}
       profileHref="/manager/profile"
     />
   );

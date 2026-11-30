@@ -199,6 +199,7 @@ export function CustomerShell({
       home={`/customer/${workspace.id}/projects`}
       groupLabel="Workspace"
       nav={nav}
+      sections={[{ href: `${root}/meetings`, label: "Meetings" }]}
       headerRight={
         <>
           {/* Ask AI (feature 6): not on a frozen company, where nothing opens.

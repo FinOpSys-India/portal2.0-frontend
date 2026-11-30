@@ -51,6 +51,8 @@ export type ScopedShellProps = {
   notifications?: React.ReactNode;
   /** The Meetings icon, beside the bell; a node for the same reason. */
   meetings?: React.ReactNode;
+  /** See `PortalShell`: top-bar sections whose inner pages get the Back pill. */
+  sections?: { href: string; label: string }[];
   children: React.ReactNode;
 };
 
@@ -83,6 +85,7 @@ function Shell({
   companies,
   notifications,
   meetings,
+  sections,
   company,
   children,
 }: ScopedShellProps & { company: string }) {
@@ -93,6 +96,7 @@ function Shell({
       home={`${home}${query}`}
       groupLabel={groupLabel}
       nav={nav.map((item) => ({ ...item, href: `${item.href}${query}` }))}
+      sections={sections}
       headerRight={
         <>
           <CompanySwitcher companies={companies} />

@@ -240,6 +240,7 @@ export function PortalShell({
   home,
   groupLabel,
   nav,
+  sections = [],
   headerRight,
   children,
 }: {
@@ -248,6 +249,11 @@ export function PortalShell({
   /** Heading above the nav. Omit for a bare menu. */
   groupLabel?: string;
   nav: NavItem[];
+  /**
+   * Sections reached from the top bar rather than the sidebar (Meetings).
+   * Not drawn: listed so the pages under them get the same Back pill.
+   */
+  sections?: NavLink[];
   /** Controls pinned to the right of the top bar. */
   headerRight?: React.ReactNode;
   children: React.ReactNode;
@@ -307,7 +313,7 @@ export function PortalShell({
                 once it closes. Desktop keeps the trigger in the menu. */}
             <SidebarTrigger className="-ml-1 md:hidden" />
             <React.Suspense>
-              <BackSlot nav={nav} />
+              <BackSlot nav={[...nav, ...sections]} />
             </React.Suspense>
             <div className="ml-auto flex items-center gap-3">{headerRight}</div>
           </header>
@@ -401,7 +407,7 @@ function LogoutButton() {
  * match wins; sections carry ?company= that the link has to keep. A row with
  * pages under it stands aside for them: the page is what was left.
  */
-function BackSlot({ nav }: { nav: NavItem[] }) {
+function BackSlot({ nav }: { nav: (NavLink & { children?: NavLink[] })[] }) {
   const onRow = useOnRow();
   const back = nav
     .flatMap((item): NavLink[] => item.children ?? [item])

@@ -1,12 +1,9 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ChevronLeft } from "lucide-react";
 
 import { BookingView } from "@/components/portal/booking-view";
 import { NoManagerYet } from "@/components/portal/no-manager-yet";
 import { PageHeader } from "@/components/portal/portal-shell";
-import { Button } from "@/components/ui/button";
 import { customerApi } from "@/lib/customer";
 import { meetingsEnabled } from "@/lib/meetings";
 
@@ -30,12 +27,6 @@ export default async function RequestMeetingPage({
 
   return (
     <div className="grid gap-4">
-      <Button asChild variant="ghost" size="sm" className="w-fit">
-        <Link href={`/customer/${workspace}/meetings`}>
-          <ChevronLeft aria-hidden />
-          Back to Meetings
-        </Link>
-      </Button>
       <PageHeader
         title="Request a Meeting"
         description={`Pick a day and one of the free times. ${manager.name} confirms it.`}

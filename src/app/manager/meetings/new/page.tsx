@@ -1,11 +1,8 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ChevronLeft } from "lucide-react";
 
 import { BookingView, type Invitee } from "@/components/portal/booking-view";
 import { PageHeader } from "@/components/portal/portal-shell";
-import { Button } from "@/components/ui/button";
 import { chatApi } from "@/lib/chat";
 import { managerApi } from "@/lib/manager";
 import { meetingsApi, meetingsEnabled } from "@/lib/meetings";
@@ -61,12 +58,6 @@ export default async function ScheduleMeetingPage({
 
   return (
     <div className="grid gap-4">
-      <Button asChild variant="ghost" size="sm" className="w-fit">
-        <Link href="/manager/meetings">
-          <ChevronLeft aria-hidden />
-          Back to Meetings
-        </Link>
-      </Button>
       <PageHeader
         title="Schedule a Meeting"
         description="Choose who, then a day and a time. They get the invitation by email and a meeting card in chat."
