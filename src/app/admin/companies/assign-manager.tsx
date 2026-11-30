@@ -11,7 +11,6 @@ import {
 } from "lucide-react";
 
 import {
-  CHOOSE_TRIGGER,
   EmptyFace,
   Face,
   Handover,
@@ -39,6 +38,10 @@ import {
 } from "@/components/ui/select";
 import { toast } from "@/components/ui/toast";
 import { adminApi, type ManagerOption } from "@/lib/admin";
+
+/** Both names in the popup — the current one and the picker — as matching chips. */
+const NAME_CHIP =
+  "inline-flex h-8 max-w-full items-center rounded-full border border-border px-3 text-sm font-medium";
 
 /**
  * Assign the accounting manager on a company, or Reassign it (`replacing`).
@@ -194,7 +197,7 @@ export function AssignManager({
             ready={Boolean(manager)}
             from={
               <Side
-                label={replacing ? "Current Accounting Manager" : undefined}
+                label={replacing ? "Current AM" : undefined}
                 avatar={
                   current ? (
                     <Face
@@ -207,8 +210,12 @@ export function AssignManager({
                   )
                 }
               >
-                <span className="text-sm font-medium">
-                  {current?.name ?? "No accounting manager"}
+                {/* A chip the same height as the picker opposite, so the two
+                    names sit on one line. */}
+                <span className={`${NAME_CHIP} bg-muted`}>
+                  <span className="truncate">
+                    {current?.name ?? "No accounting manager"}
+                  </span>
                 </span>
                 {current?.inactive ? (
                   <span className="text-xs text-muted-foreground">(inactive)</span>
@@ -217,7 +224,7 @@ export function AssignManager({
             }
             to={
               <Side
-                label={replacing ? "New Accounting Manager" : undefined}
+                label={replacing ? "New AM" : undefined}
                 avatar={
                   // Keyed by person, so each one browsed to settles in fresh.
                   <Settle key={shown?.userId ?? "nobody"}>
@@ -243,7 +250,7 @@ export function AssignManager({
                 >
                   <SelectTrigger
                     aria-label="New accounting manager"
-                    className={CHOOSE_TRIGGER}
+                    className={`${NAME_CHIP} bg-card shadow-none hover:bg-accent data-placeholder:font-normal`}
                   >
                     <SelectValue placeholder="Choose" />
                   </SelectTrigger>
