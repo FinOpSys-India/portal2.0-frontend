@@ -10,6 +10,7 @@ import {
   Pencil,
   Snowflake,
   Trash2,
+  TriangleAlert,
 } from "lucide-react";
 import { useForm } from "react-hook-form";
 
@@ -475,6 +476,10 @@ function CompanyDeleteWarning() {
         ))}
       </ul>
       <p className="rounded-lg border border-destructive/30 bg-destructive/5 px-3 py-2">
+        <TriangleAlert
+          aria-hidden
+          className="mr-1.5 inline size-4 -translate-y-px align-middle text-destructive"
+        />
         It’s gone for everyone on it, including the accounting manager and
         specialist.{" "}
         <strong className="font-medium text-foreground">This can’t be undone.</strong>
