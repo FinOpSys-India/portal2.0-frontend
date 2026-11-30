@@ -434,15 +434,18 @@ export function PageHeader({
   title,
   description,
   action,
+  className,
 }: {
   title: string;
   description?: string;
   action?: React.ReactNode;
+  /** Overrides the bottom margin, e.g. `mb-2` above a tab strip. */
+  className?: string;
 }) {
   return (
     // items-center, not items-start: with no subheading the title is a single
     // line, so the action should sit level with it.
-    <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
+    <div className={cn("mb-6 flex flex-wrap items-center justify-between gap-4", className)}>
       <div>
         <h1 className="text-2xl font-bold tracking-tight">{title}</h1>
         {description ? (

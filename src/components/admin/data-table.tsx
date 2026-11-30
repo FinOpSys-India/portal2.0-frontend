@@ -569,15 +569,12 @@ export function DataTable<T>({
 
   return (
     <div className="space-y-4">
-      {/* Tabs sit closer to the heading (8px) than the card sits to them. */}
-      {title || tabs ? (
-        <div className="space-y-2">
-          {title ? (
-            <PageHeader title={title} action={controls} />
-          ) : null}
-          {tabs}
-        </div>
+      {title ? (
+        // mb-2, not space-y: Tailwind v4's space-y has zero specificity, so
+        // PageHeader's own mb-6 would win and hold the tabs 24px away.
+        <PageHeader title={title} action={controls} className={tabs ? "mb-2" : undefined} />
       ) : null}
+      {tabs}
 
       <div className="overflow-hidden rounded-xl border border-border bg-card">
         {applied}
