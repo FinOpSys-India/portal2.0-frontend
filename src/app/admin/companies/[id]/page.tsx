@@ -79,6 +79,7 @@ export default async function CompanyDetailPage({
               name={company.name}
               services={company.activeServices.length}
               billingDate={company.billingDate}
+              counts={company.counts}
               after="/admin/companies"
             />
           </span>

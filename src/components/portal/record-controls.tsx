@@ -36,7 +36,7 @@ import {
 import { Spinner } from "@/components/ui/spinner";
 import { toast } from "@/components/ui/toast";
 import { isoDate, tomorrow } from "@/lib/dates";
-import { adminApi } from "@/lib/admin";
+import { adminApi, type CompanyCounts } from "@/lib/admin";
 import { ApiError } from "@/lib/http";
 import { editProject, type ProjectStatus } from "@/lib/manager";
 import { editProjectSchema, type EditProjectValues } from "@/lib/schemas";
@@ -432,6 +432,7 @@ export function DeleteCompany({
   name,
   services,
   billingDate,
+  counts,
   after,
 }: {
   companyId: string;
@@ -439,6 +440,7 @@ export function DeleteCompany({
   /** How many services are active, for the popup's summary line. */
   services: number;
   billingDate: string | null;
+  counts: CompanyCounts | null;
   /** Where to go once it's gone. */
   after: string;
 }) {
@@ -463,7 +465,7 @@ export function DeleteCompany({
           <CompanySubject name={name} services={services} billingDate={billingDate} />
         }
       >
-        <CompanyDeleteWarning services={services} />
+        <CompanyDeleteWarning services={services} counts={counts} />
       </HoldDeleteDialog>
     </>
   );
@@ -499,23 +501,36 @@ function CompanySubject({
 }
 
 /**
- * What Delete Company takes.
+ * What Delete Company takes, counted once the company row carries counts.
  *
- * "All", not counts: an admin cannot read a company's projects, tasks or
- * documents (projectService.assertReadAccess), not even as numbers.
+ * Until then each tile says "All": an admin cannot read a company's projects,
+ * tasks or documents (projectService.assertReadAccess), so the portal has no
+ * other way to count them. Chat is always "All" — there is no count to ask for.
  */
-function CompanyDeleteWarning({ services }: { services: number }) {
+function CompanyDeleteWarning({
+  services,
+  counts,
+}: {
+  services: number;
+  counts: CompanyCounts | null;
+}) {
+  const tiles: [string, number | undefined][] = [
+    ["Projects", counts?.projects],
+    ["Tasks", counts?.tasks],
+    ["Documents", counts?.documents],
+    ["Chat history", undefined],
+  ];
   return (
     <>
       <div className="space-y-3 rounded-xl border border-border bg-muted p-4">
         <p>This permanently deletes</p>
         <ul className="grid grid-cols-2 gap-2">
-          {["Projects", "Tasks", "Documents", "Chat history"].map((item) => (
+          {tiles.map(([item, count]) => (
             <li
               key={item}
               className="flex items-baseline gap-2 rounded-lg bg-card px-3 py-2 text-foreground"
             >
-              <span className="font-semibold">All</span>
+              <span className="font-semibold tabular-nums">{count ?? "All"}</span>
               {item}
             </li>
           ))}
@@ -550,6 +565,7 @@ export function CompanyRowActions({
     inactive: boolean;
     activeServices: string[];
     billingDate: string | null;
+    counts: CompanyCounts | null;
   };
   /** Actions that lead the row's own, e.g. admin's Reassign Accounting Manager. Delete stays last. */
   children?: React.ReactNode;
@@ -587,7 +603,10 @@ export function CompanyRowActions({
           />
         }
       >
-        <CompanyDeleteWarning services={company.activeServices.length} />
+        <CompanyDeleteWarning
+          services={company.activeServices.length}
+          counts={company.counts}
+        />
       </HoldDeleteDialog>
     </span>
   );

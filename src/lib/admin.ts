@@ -112,6 +112,8 @@ export interface Company {
   activeServices: string[];
   /** Absent until a subscription starts. */
   billingDate: string | null;
+  /** What Delete Company would take. Null until the backend sends it (backend list #19). */
+  counts: CompanyCounts | null;
   teamMembers: PortalPerson[];
   accountingManager: string | null;
   /** Its accounting manager was made Inactive: Needs Reassignment. */
@@ -132,6 +134,12 @@ export interface Company {
  * landed.
  */
 export type CompanyStatus = "Active" | "Onboarded" | "Inactive";
+
+export interface CompanyCounts {
+  projects: number;
+  tasks: number;
+  documents: number;
+}
 
 export interface CompanyPlan {
   service: string;
@@ -327,6 +335,8 @@ interface AccountRow {
     planName: string | null;
   }[];
   billing: { currentPeriodEnd: string | null } | null;
+  /** Asked for, not yet sent (backend list #19). */
+  counts?: CompanyCounts | null;
   /** `ONBOARDING` | `ACTIVE` | `SUSPENDED` | `ARCHIVED`, from the company row. */
   status?: string;
   teamMembers: {
@@ -456,6 +466,7 @@ function toCompany(row: AccountRow): Company {
     billingDate: row.billing?.currentPeriodEnd
       ? usDate(row.billing.currentPeriodEnd)
       : null,
+    counts: row.counts ?? null,
     teamMembers: [
       team?.owner,
       team?.accountingManager,
