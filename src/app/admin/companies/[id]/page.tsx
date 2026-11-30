@@ -77,6 +77,8 @@ export default async function CompanyDetailPage({
             <DeleteCompany
               companyId={company.id}
               name={company.name}
+              services={company.activeServices.length}
+              billingDate={company.billingDate}
               after="/admin/companies"
             />
           </span>

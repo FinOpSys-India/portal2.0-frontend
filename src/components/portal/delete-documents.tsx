@@ -16,6 +16,7 @@ import {
 import { Spinner } from "@/components/ui/spinner";
 import { toast } from "@/components/ui/toast";
 import { formatFileSize } from "@/lib/manager";
+import { cn } from "@/lib/utils";
 import {
   archiveDocument,
   deleteDocument,
@@ -412,7 +413,7 @@ export function HoldToDelete({
     <button
       type="button"
       disabled={pending}
-      className="relative h-10 overflow-hidden rounded-lg bg-destructive/10 px-4 text-sm font-medium whitespace-nowrap text-destructive outline-none select-none focus-visible:ring-3 focus-visible:ring-destructive/30 disabled:cursor-wait"
+      className="relative h-10 overflow-hidden rounded-lg bg-destructive px-4 text-sm font-semibold whitespace-nowrap text-white outline-none select-none focus-visible:ring-3 focus-visible:ring-destructive/30 disabled:cursor-wait"
       onPointerDown={(e) => {
         e.currentTarget.setPointerCapture(e.pointerId);
         start();
@@ -433,24 +434,22 @@ export function HoldToDelete({
       }}
       onBlur={stop}
     >
-      <span className="flex items-center justify-center gap-2">
-        {pending ? <Spinner className="size-4" /> : null}
-        {text}
-        {holding ? (
-          <span className="hidden tabular-nums motion-reduce:inline">({left})</span>
-        ) : null}
-      </span>
       <span
         aria-hidden
-        className="absolute inset-0 flex items-center justify-center bg-destructive px-4 text-white motion-reduce:hidden"
+        className="absolute inset-0 bg-black/25 motion-reduce:hidden"
         style={{
           clipPath: holding ? "inset(0 0 0 0)" : "inset(0 100% 0 0)",
           transition: holding
             ? `clip-path ${HOLD_MS}ms linear`
             : "clip-path 200ms ease-out",
         }}
-      >
+      />
+      <span className="relative flex items-center justify-center gap-2">
+        {pending ? <Spinner className="size-4" /> : <Trash2 aria-hidden className="size-4" />}
         {text}
+        {holding ? (
+          <span className="hidden tabular-nums motion-reduce:inline">({left})</span>
+        ) : null}
       </span>
     </button>
   );
@@ -470,6 +469,7 @@ export function HoldDeleteDialog({
   onOpenChange,
   after,
   onDelete,
+  subject,
   children,
 }: {
   name: string;
@@ -477,6 +477,8 @@ export function HoldDeleteDialog({
   onOpenChange: (open: boolean) => void;
   after?: string;
   onDelete: () => Promise<void>;
+  /** The record named in full, in place of the there-then-gone animation. */
+  subject?: React.ReactNode;
   children: React.ReactNode;
 }) {
   const router = useRouter();
@@ -512,28 +514,41 @@ export function HoldDeleteDialog({
           <DialogTitle>Delete {name}?</DialogTitle>
         </DialogHeader>
         {/* Before → after (Nov 17): there, then gone. */}
-        <Handover
-          ready
-          tone="destructive"
-          from={
-            <Side avatar={<Face name={name} />}>
-              <span className="text-sm font-medium">{name}</span>
-            </Side>
-          }
-          to={
-            <Side
-              avatar={
-                <Settle delay>
-                  <EmptyFace icon={Trash2} tone="destructive" />
-                </Settle>
-              }
-            >
-              <span className="text-sm font-medium text-destructive">Deleted for Good</span>
-            </Side>
-          }
-        />
-        <div className="space-y-2 text-center text-sm text-muted-foreground">{children}</div>
+        {subject ?? (
+          <Handover
+            ready
+            tone="destructive"
+            from={
+              <Side avatar={<Face name={name} />}>
+                <span className="text-sm font-medium">{name}</span>
+              </Side>
+            }
+            to={
+              <Side
+                avatar={
+                  <Settle delay>
+                    <EmptyFace icon={Trash2} tone="destructive" />
+                  </Settle>
+                }
+              >
+                <span className="text-sm font-medium text-destructive">Deleted for Good</span>
+              </Side>
+            }
+          />
+        )}
+        <div
+          className={cn(
+            "text-sm text-muted-foreground",
+            subject ? "space-y-3" : "space-y-2 text-center",
+          )}
+        >
+          {children}
+        </div>
         <DialogFooter className="sm:grid sm:grid-cols-2">
+          {/* First in the DOM so the reversed phone stack puts it under the buttons. */}
+          <p className="text-right text-xs text-muted-foreground sm:order-last sm:col-span-2">
+            Press and hold for 2 seconds, or hold Space.
+          </p>
           <Button
             variant="outline"
             // Focused on open, so a stray Enter cancels rather than deletes.

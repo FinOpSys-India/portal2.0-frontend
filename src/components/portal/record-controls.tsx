@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { useForm } from "react-hook-form";
 
+import { InitialsAvatar } from "@/components/admin/initials-avatar";
 import { DateField, SubmitButton, TextField } from "@/components/auth/fields";
 import { FormAlert } from "@/components/auth/form-alert";
 import {
@@ -429,10 +430,15 @@ export function ProjectCompletion({
 export function DeleteCompany({
   companyId,
   name,
+  services,
+  billingDate,
   after,
 }: {
   companyId: string;
   name: string;
+  /** How many services are active, for the popup's summary line. */
+  services: number;
+  billingDate: string | null;
   /** Where to go once it's gone. */
   after: string;
 }) {
@@ -453,41 +459,77 @@ export function DeleteCompany({
         onOpenChange={setOpen}
         after={after}
         onDelete={() => deleteCompany(companyId)}
+        subject={
+          <CompanySubject name={name} services={services} billingDate={billingDate} />
+        }
       >
-        <CompanyDeleteWarning />
+        <CompanyDeleteWarning services={services} />
       </HoldDeleteDialog>
     </>
   );
 }
 
-/** What Delete Company takes. The admin can switch it off instead. */
-function CompanyDeleteWarning() {
+/** The company named at the top of its delete popup, with what it pays for. */
+function CompanySubject({
+  name,
+  services,
+  billingDate,
+}: {
+  name: string;
+  services: number;
+  billingDate: string | null;
+}) {
+  const summary = [
+    services === 0
+      ? "No active services"
+      : `${services} active service${services === 1 ? "" : "s"}`,
+    billingDate ? `Next billing ${billingDate}` : null,
+  ]
+    .filter(Boolean)
+    .join(" · ");
   return (
-    <div className="space-y-3 rounded-lg border border-border bg-muted px-4 py-3">
-      <div className="space-y-2">
-        <p>The company is deleted along with all of its:</p>
-        <ul className="flex flex-wrap justify-center gap-1.5">
-          {["Projects", "Tasks", "Documents", "Chat"].map((item) => (
+    <div className="flex items-center gap-3">
+      <InitialsAvatar name={name} className="size-11 rounded-xl text-sm" />
+      <div className="min-w-0">
+        <p className="truncate font-semibold">{name}</p>
+        <p className="text-sm text-muted-foreground">{summary}</p>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * What Delete Company takes.
+ *
+ * "All", not counts: an admin cannot read a company's projects, tasks or
+ * documents (projectService.assertReadAccess), not even as numbers.
+ */
+function CompanyDeleteWarning({ services }: { services: number }) {
+  return (
+    <>
+      <div className="space-y-3 rounded-xl border border-border bg-muted p-4">
+        <p>This permanently deletes</p>
+        <ul className="grid grid-cols-2 gap-2">
+          {["Projects", "Tasks", "Documents", "Chat history"].map((item) => (
             <li
               key={item}
-              className="rounded-md border border-border bg-card px-2 py-0.5 text-xs font-medium text-foreground"
+              className="flex items-baseline gap-2 rounded-lg bg-card px-3 py-2 text-foreground"
             >
+              <span className="font-semibold">All</span>
               {item}
             </li>
           ))}
         </ul>
+        {services > 0 ? <p>Active services end and billing stops.</p> : null}
       </div>
-      <p>
-        <TriangleAlert
-          aria-hidden
-          className="mr-1.5 inline size-4 -translate-y-px align-middle text-destructive"
-        />
-        It’s gone for everyone on it, including the accounting manager and
-        specialist.{" "}
-        <strong className="font-medium text-foreground">This can’t be undone.</strong>
+      <p className="flex gap-3 rounded-xl bg-destructive/10 p-4 text-foreground">
+        <TriangleAlert aria-hidden className="mt-0.5 size-4 shrink-0 text-destructive" />
+        <span>
+          Everyone loses access, including the accounting manager and
+          specialist. <strong className="font-semibold">This can’t be undone.</strong>
+        </span>
       </p>
-      <p>To keep the records instead, make the company Inactive.</p>
-    </div>
+    </>
   );
 }
 
@@ -502,7 +544,13 @@ export function CompanyRowActions({
   company,
   children,
 }: {
-  company: { id: string; name: string; inactive: boolean };
+  company: {
+    id: string;
+    name: string;
+    inactive: boolean;
+    activeServices: string[];
+    billingDate: string | null;
+  };
   /** Actions that lead the row's own, e.g. admin's Reassign Accounting Manager. Delete stays last. */
   children?: React.ReactNode;
 }) {
@@ -531,8 +579,15 @@ export function CompanyRowActions({
         open={deleting}
         onOpenChange={setDeleting}
         onDelete={() => deleteCompany(company.id)}
+        subject={
+          <CompanySubject
+            name={company.name}
+            services={company.activeServices.length}
+            billingDate={company.billingDate}
+          />
+        }
       >
-        <CompanyDeleteWarning />
+        <CompanyDeleteWarning services={company.activeServices.length} />
       </HoldDeleteDialog>
     </span>
   );
