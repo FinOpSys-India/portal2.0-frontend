@@ -12,9 +12,8 @@ import {
  * and no financial data go to the model (Sir, Q24); that is the backend's rule
  * to keep, and the window says it.
  *
- * Wired to Pratibha's `/ai-assistant` routes (list #10, samples shared Nov 27,
- * not deployed yet). Behind `NEXT_PUBLIC_ASSISTANT=on` until they are: see
- * `assistantEnabled`.
+ * Wired to Pratibha's `/ai-assistant` routes (list #10, on `vercel-preprod`
+ * since Nov 30). Behind `NEXT_PUBLIC_ASSISTANT=on`: see `assistantEnabled`.
  *
  * Asking and listing name the company; a chat's own routes go by its id, and
  * the backend answers only with the caller's own chats and documents the
@@ -44,7 +43,10 @@ export interface AssistantMessage {
   text: string;
   /** The files the reply points at; empty on the customer's own messages. */
   documents: AssistantDocument[];
-  /** How many documents matched; can exceed `documents` when the reply shows a batch. */
+  /**
+   * How many documents matched; can exceed `documents` when the reply shows a
+   * batch. A project-status answer counts projects here, with no documents.
+   */
   found: number | null;
 }
 
@@ -98,7 +100,8 @@ const toAssistantDocument = (d: BackendAssistantDocument): AssistantDocument => 
   name: d.fileName,
   project: d.project?.projectName ?? null,
   service: d.project?.service ?? null,
-  // No uploader on these rows yet (asked under #10); the card leaves it out.
+  // The assistant never names the uploader (by design), so this stays empty
+  // and the card leaves it out.
   owner: personName(d.uploadedBy),
   uploadedAt: usDate(d.createdAt),
   size: d.sizeBytes,
@@ -120,12 +123,11 @@ const one = (id: string) =>
 export const assistantApi = {
   /** The caller's chats on this company, newest first. */
   async list(companyId: string): Promise<Conversation[]> {
-    // ponytail: first 20 chats only (her sample's page); page with `offset` once people have more.
-    const data = await get<
-      BackendConversation[] | { conversations: BackendConversation[] }
-    >(`/ai-assistant/conversations?companyId=${encodeURIComponent(companyId)}&limit=20&offset=0`);
-    // The list's shape wasn't in the samples; take either an array or a wrapper.
-    return (Array.isArray(data) ? data : data.conversations).map(toConversation);
+    // ponytail: newest 100 chats (the API's page cap); page with `offset` if anyone has more.
+    const data = await get<{ conversations: BackendConversation[] }>(
+      `/ai-assistant/conversations?companyId=${encodeURIComponent(companyId)}&limit=100&offset=0`,
+    );
+    return data.conversations.map(toConversation);
   },
 
   /** The chat's messages, oldest first. */

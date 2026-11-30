@@ -675,7 +675,7 @@ function Reply({ message }: { message: AssistantMessage }) {
     <div className="flex items-start gap-2">
       <BotMark className="mt-0.5 size-6 rounded-lg" />
       <div className="grid min-w-0 flex-1 gap-2">
-        {message.found ? (
+        {message.found && message.documents.length ? (
           <p className="flex items-center gap-1 text-xs text-muted-foreground">
             <Check className="size-3.5 text-success" aria-hidden />
             Found {message.found} {message.found === 1 ? "document" : "documents"}
