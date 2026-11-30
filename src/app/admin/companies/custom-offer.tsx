@@ -59,6 +59,7 @@ const SERVICES: { key: OfferService; label: string }[] = [
 const schema = z
   .object({
     companyId: z.string().min(1, "Select a company."),
+    interval: z.enum(["month", "year"]),
     lines: z.object(
       Object.fromEntries(SERVICES.map(({ key }) => [key, line])) as Record<
         OfferService,
@@ -111,6 +112,7 @@ const EMPTY: Line = { on: false, plan: "", amount: "", employees: "0", contracto
 function blank(companyId = ""): Values {
   return {
     companyId,
+    interval: "month",
     lines: Object.fromEntries(SERVICES.map(({ key }) => [key, EMPTY])) as Values["lines"],
   };
 }
@@ -146,6 +148,11 @@ export function CustomOffer({
     reValidateMode: "onChange",
   });
   const lines = useWatch({ control: form.control, name: "lines" });
+  const interval = useWatch({ control: form.control, name: "interval" });
+  // Catalog prices are monthly. A yearly offer quotes them twelve times over;
+  // any discount agreed for paying yearly goes in as a custom amount.
+  const months = interval === "year" ? 12 : 1;
+  const per = interval === "year" ? "Year" : "Month";
 
   const plans = {
     bookkeeping: catalog.bookkeeping,
@@ -156,11 +163,12 @@ export function CustomOffer({
   function cents(key: OfferService, l: Line): number | null {
     if (key === "payroll") {
       return COUNT.test(l.employees) && COUNT.test(l.contractors)
-        ? payrollTotal(Number(l.employees), Number(l.contractors), catalog.payroll)
+        ? payrollTotal(Number(l.employees), Number(l.contractors), catalog.payroll) * months
         : null;
     }
     if (planned(key) && l.plan && l.plan !== CUSTOM) {
-      return plans[key].find((t) => t.optionId === l.plan)?.priceMinor ?? null;
+      const tier = plans[key].find((t) => t.optionId === l.plan);
+      return tier ? tier.priceMinor * months : null;
     }
     return DOLLARS.test(l.amount) ? Math.round(Number(l.amount) * 100) : null;
   }
@@ -191,7 +199,7 @@ export function CustomOffer({
       },
     );
     try {
-      setSent(await adminApi.createCustomOffer(values.companyId, items));
+      setSent(await adminApi.createCustomOffer(values.companyId, values.interval, items));
     } catch (err) {
       setFailure(err instanceof Error ? err.message : "Couldn't create the offer. Try again.");
     }
@@ -247,6 +255,26 @@ export function CustomOffer({
                   label: c.owner ? `${c.name} · ${c.owner}` : c.name,
                 }))}
               />
+
+              <fieldset>
+                <legend className="mb-2 text-sm font-medium">Billing</legend>
+                <div className="grid grid-cols-2 gap-1 rounded-lg bg-muted p-1">
+                  {(["month", "year"] as const).map((value) => (
+                    <label
+                      key={value}
+                      className="flex h-9 cursor-pointer items-center justify-center rounded-md text-sm font-medium text-muted-foreground transition-colors has-checked:bg-card has-checked:text-foreground has-checked:shadow-xs has-focus-visible:ring-2 has-focus-visible:ring-ring"
+                    >
+                      <input
+                        type="radio"
+                        value={value}
+                        {...form.register("interval")}
+                        className="sr-only"
+                      />
+                      {value === "month" ? "Monthly" : "Yearly"}
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
 
               <fieldset
                 className="space-y-2"
@@ -313,7 +341,7 @@ export function CustomOffer({
                                   options={[
                                     ...plans[key].map((t) => ({
                                       value: t.optionId,
-                                      label: `${t.name} · ${formatMoney(t.priceMinor)}`,
+                                      label: `${t.name} · ${formatMoney(t.priceMinor * months)}`,
                                     })),
                                     { value: CUSTOM, label: "Custom amount" },
                                   ]}
@@ -323,7 +351,7 @@ export function CustomOffer({
                                 <TextField
                                   control={form.control}
                                   name={`lines.${key}.amount`}
-                                  label="Amount per Month"
+                                  label={`Amount per ${per}`}
                                   icon={DollarSign}
                                   required
                                   inputMode="decimal"
@@ -340,7 +368,9 @@ export function CustomOffer({
               </fieldset>
 
               <p className="flex items-baseline justify-between border-t border-border pt-3 text-sm">
-                <span className="text-muted-foreground">Monthly total</span>
+                <span className="text-muted-foreground">
+                  {interval === "year" ? "Yearly" : "Monthly"} total
+                </span>
                 <span className="text-base font-semibold tabular-nums">{formatMoney(total)}</span>
               </p>
 
@@ -371,9 +401,9 @@ function Sent({
     <>
       <div className="space-y-3 rounded-xl border border-border bg-muted p-4 text-sm">
         <p className="flex items-baseline justify-between">
-          <span className="text-muted-foreground">{company ?? "Monthly total"}</span>
+          <span className="text-muted-foreground">{company ?? "Total"}</span>
           <span className="text-base font-semibold tabular-nums">
-            ${offer.total} {offer.currency}/month
+            ${offer.total} {offer.currency}/{offer.interval}
           </span>
         </p>
         {offer.emailed ? (

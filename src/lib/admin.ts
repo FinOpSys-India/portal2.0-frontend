@@ -290,7 +290,10 @@ export type OfferItem =
   | { service: "payroll"; employeeCount: number; contractorCount: number }
   | { service: Exclude<OfferService, "payroll">; amount: string };
 
+export type OfferInterval = "month" | "year";
+
 export interface CustomOffer {
+  interval: OfferInterval;
   /** "673.00", already in dollars. */
   total: string;
   currency: string;
@@ -907,13 +910,17 @@ export const adminApi = {
    * Price a company's custom plan and email the owner a link to pay it. Any
    * offer still open for the company is closed by the new one.
    */
-  async createCustomOffer(companyId: string, items: OfferItem[]): Promise<CustomOffer> {
+  async createCustomOffer(
+    companyId: string,
+    interval: OfferInterval,
+    items: OfferItem[],
+  ): Promise<CustomOffer> {
     const data = await post<Partial<CustomOffer>>(
       `/admin/companies/${encodeURIComponent(companyId)}/custom-offer`,
-      // Monthly only, until the backend says it takes "year" too.
-      { interval: "month", items },
+      { interval, items },
     );
     return {
+      interval: data.interval ?? interval,
       total: data.total ?? "",
       currency: data.currency ?? "USD",
       link: data.link ?? "",
