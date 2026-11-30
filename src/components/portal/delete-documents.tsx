@@ -533,7 +533,7 @@ export function HoldDeleteDialog({
           }
         />
         <div className="space-y-2 text-center text-sm text-muted-foreground">{children}</div>
-        <DialogFooter className="sm:*:flex-1">
+        <DialogFooter className="sm:grid sm:grid-cols-2">
           <Button
             variant="outline"
             // Focused on open, so a stray Enter cancels rather than deletes.
