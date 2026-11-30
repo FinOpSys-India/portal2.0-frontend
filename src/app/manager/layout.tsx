@@ -31,9 +31,11 @@ async function UnreadBell() {
    * whose own project, task and document reads had all returned 200. A list
    * nobody can read is worth zero, so it renders empty.
    */
-  const [conversations, pending] = await Promise.all([
+  const [conversations, pending, projects] = await Promise.all([
     managerApi.conversations().catch(() => []),
     managerApi.reassignments().catch(() => []),
+    // The same cached sweep the Projects page reads, so no extra request there.
+    managerApi.projects().catch(() => []),
   ]);
 
   return (
@@ -41,6 +43,23 @@ async function UnreadBell() {
       items={[
         // Needs Reassignment first (Nov 17): it is work, not a message.
         ...reassignmentNotifications(pending, "specialist"),
+        /*
+         * A project is In review once a specialist sends a task for approval
+         * (Nov 25). One row per project, linked to it, where Approve and Send
+         * Back are; it leaves the bell when the manager answers. Nothing to
+         * mark read: the state is the notification.
+         */
+        ...projects
+          .filter((p) => p.status === "In review" && !p.inactive)
+          .map((p) => ({
+            id: `review-${p.id}`,
+            href: `/manager/projects/${encodeURIComponent(p.id)}?company=${encodeURIComponent(p.companyId)}`,
+            company: p.company,
+            contact: "Ready for Review",
+            preview: `${p.name} has work waiting for your approval.`,
+            unread: 1,
+            when: "",
+          })),
         ...unreadConversations(conversations).map((c) => ({
           id: c.id,
           /*
