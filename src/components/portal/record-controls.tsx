@@ -463,19 +463,21 @@ export function DeleteCompany({
 /** What Delete Company takes. The admin can switch it off instead. */
 function CompanyDeleteWarning() {
   return (
-    <>
-      <p>The company is deleted along with all of its:</p>
-      <ul className="flex flex-wrap justify-center gap-1.5">
-        {["Projects", "Tasks", "Documents", "Chat"].map((item) => (
-          <li
-            key={item}
-            className="rounded-md border border-border bg-muted px-2 py-0.5 text-xs font-medium text-foreground"
-          >
-            {item}
-          </li>
-        ))}
-      </ul>
-      <p className="rounded-lg border border-destructive/30 bg-destructive/5 px-3 py-2">
+    <div className="space-y-3 rounded-lg border border-border bg-muted px-4 py-3">
+      <div className="space-y-2">
+        <p>The company is deleted along with all of its:</p>
+        <ul className="flex flex-wrap justify-center gap-1.5">
+          {["Projects", "Tasks", "Documents", "Chat"].map((item) => (
+            <li
+              key={item}
+              className="rounded-md border border-border bg-card px-2 py-0.5 text-xs font-medium text-foreground"
+            >
+              {item}
+            </li>
+          ))}
+        </ul>
+      </div>
+      <p>
         <TriangleAlert
           aria-hidden
           className="mr-1.5 inline size-4 -translate-y-px align-middle text-destructive"
@@ -484,10 +486,8 @@ function CompanyDeleteWarning() {
         specialist.{" "}
         <strong className="font-medium text-foreground">This can’t be undone.</strong>
       </p>
-      <p className="rounded-lg border border-border bg-muted px-3 py-2">
-        To keep the records instead, make the company Inactive.
-      </p>
-    </>
+      <p>To keep the records instead, make the company Inactive.</p>
+    </div>
   );
 }
 
