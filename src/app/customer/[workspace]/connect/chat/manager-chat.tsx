@@ -12,7 +12,7 @@ import { meetingsEnabled, parseMeetingNote } from "@/lib/meetings";
 /**
  * The customer's chat: the same inbox as the manager's, over each accounting
  * manager this company has had. The current one is open to write to; one made
- * Inactive or replaced stays listed as Closed, to read back.
+ * Inactive or replaced stays listed as Inactive, to read back.
  *
  * The workspace comes down as a prop rather than being read off the api: the
  * threads belong to the company, and the same customer in two companies is

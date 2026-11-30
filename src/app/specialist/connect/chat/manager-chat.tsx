@@ -7,7 +7,7 @@ import { scoped } from "@/lib/manager";
 /**
  * The specialist's chat: the same inbox as the manager's, over each accounting
  * manager they have worked with on this company. The current one is open to
- * write to; one made Inactive or replaced stays listed as Closed.
+ * write to; one made Inactive or replaced stays listed as Inactive.
  */
 export function ManagerChat({
   contacts,

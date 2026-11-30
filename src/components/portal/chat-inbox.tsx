@@ -6,6 +6,7 @@ import { ChevronLeft } from "lucide-react";
 
 import { InitialsAvatar } from "@/components/admin/initials-avatar";
 import { ChatThread } from "@/components/portal/chat-thread";
+import { splitInactive } from "@/components/portal/handover";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import type { ChatContact } from "@/lib/chat";
@@ -29,7 +30,7 @@ import { cn } from "@/lib/utils";
  * like any other from the moment it exists.
  *
  * A row with `readOnly` set — the person was made Inactive, or the manager was
- * replaced — is marked Closed and opens to read, with no composer.
+ * replaced — is marked Inactive and opens to read, with no composer.
  */
 export function ChatInbox({
   contacts,
@@ -188,12 +189,15 @@ function ContactList({
               <InitialsAvatar name={contact.name} src={contact.avatarUrl} />
               <span className="min-w-0 flex-1">
                 <span className="flex items-center gap-2">
+                  {/* The badge says it, so the name drops its " (inactive)". */}
                   <span className="truncate text-sm font-medium">
-                    {contact.name}
+                    {contact.readOnly
+                      ? splitInactive(contact.name).name
+                      : contact.name}
                   </span>
                   {contact.readOnly ? (
                     <Badge variant="outline" className="shrink-0">
-                      Closed
+                      Inactive
                     </Badge>
                   ) : null}
                 </span>
