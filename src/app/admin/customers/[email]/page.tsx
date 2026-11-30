@@ -26,22 +26,13 @@ export default async function CustomerDetailPage({
 
   return (
     <>
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
-        <div className="flex items-center gap-2.5">
-          <InitialsAvatar
-            name={customer.name}
-            src={customer.avatarUrl}
-            className="size-11 text-sm"
-          />
-          <div>
-            <h1 className="text-2xl font-bold tracking-tight">
-              {customer.name}
-            </h1>
-            <p className="mt-0.5 text-sm text-muted-foreground">
-              {customer.email}
-            </p>
-          </div>
-        </div>
+      <div className="mb-6 flex flex-wrap items-center gap-2.5">
+        <InitialsAvatar
+          name={customer.name}
+          src={customer.avatarUrl}
+          className="size-11 text-sm"
+        />
+        <h1 className="text-2xl font-bold tracking-tight">{customer.name}</h1>
         <RoleBadge role={customer.role} />
       </div>
 
