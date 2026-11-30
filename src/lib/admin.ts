@@ -281,21 +281,22 @@ export type OfferService =
   | "accountsReceivable"
   | "analytics";
 
-/**
- * One line of a custom offer. Payroll is priced from its head counts; every
- * other service by a dollar amount ("249" or "249.50"). An amount that matches
- * a catalog price reuses it, any other becomes a new Stripe price.
- */
-export type OfferItem =
-  | { service: "payroll"; employeeCount: number; contractorCount: number }
-  | { service: Exclude<OfferService, "payroll">; amount: string };
-
 export type OfferInterval = "month" | "year";
 
+/**
+ * One line of a custom offer, billed on its own interval: one offer can mix
+ * monthly and yearly services. Payroll is priced from its head counts; every
+ * other service by a dollar amount per interval ("249" or "249.50"). An amount
+ * that matches a catalog price reuses it, any other becomes a new Stripe price.
+ */
+export type OfferItem = { interval: OfferInterval } & (
+  | { service: "payroll"; employeeCount: number; contractorCount: number }
+  | { service: Exclude<OfferService, "payroll">; amount: string }
+);
+
 export interface CustomOffer {
-  interval: OfferInterval;
-  /** "673.00", already in dollars. */
-  total: string;
+  /** What the backend priced, line by line: "Payroll (5 W-2 employees, …)". */
+  items: { name: string; amount: string; interval: OfferInterval }[];
   currency: string;
   /** Where the customer pays. A backend URL that leads to checkout. */
   link: string;
@@ -910,18 +911,20 @@ export const adminApi = {
    * Price a company's custom plan and email the owner a link to pay it. Any
    * offer still open for the company is closed by the new one.
    */
-  async createCustomOffer(
-    companyId: string,
-    interval: OfferInterval,
-    items: OfferItem[],
-  ): Promise<CustomOffer> {
-    const data = await post<Partial<CustomOffer>>(
-      `/admin/companies/${encodeURIComponent(companyId)}/custom-offer`,
-      { interval, items },
-    );
+  async createCustomOffer(companyId: string, items: OfferItem[]): Promise<CustomOffer> {
+    const data = await post<
+      Omit<Partial<CustomOffer>, "items"> & {
+        interval?: OfferInterval;
+        items?: { name?: string; amount?: string; interval?: OfferInterval }[];
+      }
+    >(`/admin/companies/${encodeURIComponent(companyId)}/custom-offer`, { items });
     return {
-      interval: data.interval ?? interval,
-      total: data.total ?? "",
+      // Each line's own interval, or the offer's when the line doesn't say.
+      items: (data.items ?? []).map((item, i) => ({
+        name: item.name ?? "",
+        amount: item.amount ?? "",
+        interval: item.interval ?? data.interval ?? items[i]?.interval ?? "month",
+      })),
       currency: data.currency ?? "USD",
       link: data.link ?? "",
       expiresAt: data.expiresAt ?? "",

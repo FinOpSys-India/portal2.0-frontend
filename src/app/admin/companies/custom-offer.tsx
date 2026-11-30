@@ -3,7 +3,7 @@
 import * as React from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Building2, DollarSign, Plus, Users } from "lucide-react";
-import { useForm, useWatch } from "react-hook-form";
+import { useForm, useWatch, type UseFormRegister } from "react-hook-form";
 import { z } from "zod";
 
 import { CopyText } from "@/components/admin/copy-text";
@@ -27,12 +27,14 @@ import { Form } from "@/components/ui/form";
 import {
   adminApi,
   type CustomOffer as Offer,
+  type OfferInterval,
   type OfferItem,
   type OfferService,
 } from "@/lib/admin";
 import type { PlanCatalog } from "@/lib/billing";
 import { formatMoney, payrollTotal } from "@/lib/plans";
 import { usDate } from "@/lib/portal";
+import { cn } from "@/lib/utils";
 
 /** Picked from the plan list when the agreed price is none of the catalog's. */
 const CUSTOM = "custom";
@@ -44,6 +46,7 @@ const COUNT = /^\d{1,4}$/;
 
 const line = z.object({
   on: z.boolean(),
+  interval: z.enum(["month", "year"]),
   plan: z.string(),
   amount: z.string(),
   employees: z.string(),
@@ -64,7 +67,6 @@ const SERVICES: { key: OfferService; label: string }[] = [
 const schema = z
   .object({
     companyId: z.string().min(1, "Select a company."),
-    interval: z.enum(["month", "year"]),
     lines: z.object(
       Object.fromEntries(SERVICES.map(({ key }) => [key, line])) as Record<
         OfferService,
@@ -112,23 +114,32 @@ function planned(key: OfferService): key is "bookkeeping" | "taxes" {
   return key === "bookkeeping" || key === "taxes";
 }
 
-const EMPTY: Line = { on: false, plan: "", amount: "", employees: "0", contractors: "0" };
+const EMPTY: Line = {
+  on: false,
+  interval: "month",
+  plan: "",
+  amount: "",
+  employees: "0",
+  contractors: "0",
+};
 
 function blank(companyId = ""): Values {
   return {
     companyId,
-    interval: "month",
     lines: Object.fromEntries(SERVICES.map(({ key }) => [key, EMPTY])) as Values["lines"],
   };
 }
+
+const PER: Record<OfferInterval, string> = { month: "Month", year: "Year" };
 
 /**
  * Create Custom Offer (Nov 30).
  *
  * The customer asks for a custom plan from the plan step, the price is agreed
  * outside the portal, and the admin records it here: the company, then each
- * service with a catalog plan or any dollar amount. The backend emails the
- * owner a link that leads to checkout, and paying it activates the company.
+ * service with a catalog plan or any dollar amount, each billed monthly or
+ * yearly on its own. The backend emails the owner a link that leads to
+ * checkout, and paying it activates the company.
  */
 export function CustomOffer({
   companies,
@@ -153,19 +164,19 @@ export function CustomOffer({
     reValidateMode: "onChange",
   });
   const lines = useWatch({ control: form.control, name: "lines" });
-  const interval = useWatch({ control: form.control, name: "interval" });
-  // Catalog prices are monthly. A yearly offer quotes them twelve times over;
-  // any discount agreed for paying yearly goes in as a custom amount.
-  const months = interval === "year" ? 12 : 1;
-  const per = interval === "year" ? "Year" : "Month";
 
   const plans = {
     bookkeeping: catalog.bookkeeping,
     taxes: catalog.taxes,
   };
 
-  /** A line's price in cents, or null while it's incomplete. */
+  /**
+   * A line's price in cents per its own interval, or null while incomplete.
+   * Catalog prices are monthly, so a yearly line quotes them twelve times
+   * over; a discount for paying yearly goes in as a custom amount.
+   */
   function cents(key: OfferService, l: Line): number | null {
+    const months = l.interval === "year" ? 12 : 1;
     if (key === "payroll") {
       return COUNT.test(l.employees) && COUNT.test(l.contractors)
         ? payrollTotal(Number(l.employees), Number(l.contractors), catalog.payroll) * months
@@ -178,33 +189,33 @@ export function CustomOffer({
     return DOLLARS.test(l.amount) ? Math.round(Number(l.amount) * 100) : null;
   }
 
-  const total = SERVICES.filter(({ key }) => lines[key].on).reduce(
-    (sum, { key }) => sum + (cents(key, lines[key]) ?? 0),
-    0,
-  );
+  const totals = { month: 0, year: 0 };
+  for (const { key } of SERVICES) {
+    if (lines[key].on) totals[lines[key].interval] += cents(key, lines[key]) ?? 0;
+  }
+  const picked = SERVICES.filter(({ key }) => lines[key].on);
 
   async function onSubmit(values: Values) {
     setFailure(null);
-    const items: OfferItem[] = SERVICES.filter(({ key }) => values.lines[key].on).map(
+    const items = SERVICES.filter(({ key }) => values.lines[key].on).map(
       ({ key }): OfferItem => {
         const l = values.lines[key];
         if (key === "payroll") {
           return {
             service: key,
+            interval: l.interval,
             employeeCount: Number(l.employees),
             contractorCount: Number(l.contractors),
           };
         }
         // A catalog plan goes as its own price, so the backend reuses it.
         const amount =
-          planned(key) && l.plan !== CUSTOM
-            ? String((cents(key, l) ?? 0) / 100)
-            : l.amount;
-        return { service: key, amount };
+          planned(key) && l.plan !== CUSTOM ? String((cents(key, l) ?? 0) / 100) : l.amount;
+        return { service: key, interval: l.interval, amount };
       },
     );
     try {
-      setSent(await adminApi.createCustomOffer(values.companyId, values.interval, items));
+      setSent(await adminApi.createCustomOffer(values.companyId, items));
     } catch (err) {
       setFailure(err instanceof Error ? err.message : "Couldn't create the offer. Try again.");
     }
@@ -237,7 +248,7 @@ export function CustomOffer({
         </Button>
       </DialogTrigger>
 
-      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
+      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-3xl">
         <DialogHeader>
           <DialogTitle>{sent ? "Custom Offer Sent" : "Create Custom Offer"}</DialogTitle>
         </DialogHeader>
@@ -263,28 +274,7 @@ export function CustomOffer({
                 }))}
               />
 
-              <fieldset>
-                <legend className="mb-2 text-sm font-medium">Billing</legend>
-                <div className="grid grid-cols-2 gap-1 rounded-lg bg-muted p-1">
-                  {(["month", "year"] as const).map((value) => (
-                    <label
-                      key={value}
-                      className="flex h-9 cursor-pointer items-center justify-center rounded-md text-sm font-medium text-muted-foreground transition-colors has-checked:bg-card has-checked:text-foreground has-checked:shadow-xs has-focus-visible:ring-2 has-focus-visible:ring-ring"
-                    >
-                      <input
-                        type="radio"
-                        value={value}
-                        {...form.register("interval")}
-                        className="sr-only"
-                      />
-                      {value === "month" ? "Monthly" : "Yearly"}
-                    </label>
-                  ))}
-                </div>
-              </fieldset>
-
               <fieldset
-                className="space-y-2"
                 aria-invalid={noService ? true : undefined}
                 aria-describedby={noService ? "offer-services-error" : undefined}
               >
@@ -292,94 +282,127 @@ export function CustomOffer({
                   Services <span className="text-destructive">*</span>
                 </legend>
                 {noService ? (
-                  <p id="offer-services-error" role="alert" className="text-sm text-destructive">
+                  <p id="offer-services-error" role="alert" className="mb-2 text-sm text-destructive">
                     {noService}
                   </p>
                 ) : null}
-                {SERVICES.map(({ key, label }) => {
-                  const l = lines[key];
-                  const price = l.on ? cents(key, l) : null;
-                  return (
-                    <div key={key} className="rounded-xl border border-border p-3">
-                      <label className="flex cursor-pointer items-center gap-3 text-sm font-medium">
-                        <input
-                          type="checkbox"
-                          {...form.register(`lines.${key}.on`)}
-                          className="size-4 accent-primary"
-                        />
-                        <span className="flex-1">{label}</span>
-                        {price !== null ? (
-                          <span className="tabular-nums text-muted-foreground">
-                            {formatMoney(price)}
-                          </span>
-                        ) : null}
-                      </label>
+                <div className="grid items-start gap-3 sm:grid-cols-2">
+                  {SERVICES.map(({ key, label }) => {
+                    const l = lines[key];
+                    const price = l.on ? cents(key, l) : null;
+                    return (
+                      <div
+                        key={key}
+                        className={cn(
+                          "rounded-xl border p-3 transition-colors",
+                          l.on ? "border-primary/40 bg-primary/[0.03]" : "border-border",
+                        )}
+                      >
+                        <div className="flex items-center gap-3">
+                          <label className="flex flex-1 cursor-pointer items-center gap-3 text-sm font-medium">
+                            <input
+                              type="checkbox"
+                              {...form.register(`lines.${key}.on`)}
+                              className="size-4 accent-primary"
+                            />
+                            {label}
+                          </label>
+                          {l.on ? (
+                            <IntervalToggle
+                              name={`lines.${key}.interval`}
+                              label={label}
+                              register={form.register}
+                            />
+                          ) : null}
+                        </div>
 
-                      {l.on ? (
-                        <div className="mt-3 grid gap-3 sm:grid-cols-2">
-                          {key === "payroll" ? (
-                            <>
-                              <TextField
-                                control={form.control}
-                                name={`lines.${key}.employees`}
-                                label="W-2 Employees"
-                                icon={Users}
-                                required
-                                inputMode="numeric"
-                              />
-                              <TextField
-                                control={form.control}
-                                name={`lines.${key}.contractors`}
-                                label="1099 Contractors"
-                                icon={Users}
-                                required
-                                inputMode="numeric"
-                              />
-                            </>
-                          ) : (
-                            <>
-                              {planned(key) ? (
-                                <SelectField
-                                  control={form.control}
-                                  name={`lines.${key}.plan`}
-                                  label="Plan"
-                                  required
-                                  placeholder="Select a plan"
-                                  options={[
-                                    ...plans[key].map((t) => ({
-                                      value: t.optionId,
-                                      label: `${t.name} · ${formatMoney(t.priceMinor * months)}`,
-                                    })),
-                                    { value: CUSTOM, label: "Custom amount" },
-                                  ]}
-                                />
-                              ) : null}
-                              {!planned(key) || l.plan === CUSTOM ? (
+                        {l.on ? (
+                          <div className="mt-3 space-y-3">
+                            {key === "payroll" ? (
+                              <div className="grid grid-cols-2 gap-3">
                                 <TextField
                                   control={form.control}
-                                  name={`lines.${key}.amount`}
-                                  label={`Amount per ${per}`}
-                                  icon={DollarSign}
+                                  name={`lines.${key}.employees`}
+                                  label="W-2 Employees"
+                                  icon={Users}
                                   required
-                                  inputMode="decimal"
-                                  placeholder="249"
+                                  inputMode="numeric"
                                 />
-                              ) : null}
-                            </>
-                          )}
-                        </div>
-                      ) : null}
-                    </div>
-                  );
-                })}
+                                <TextField
+                                  control={form.control}
+                                  name={`lines.${key}.contractors`}
+                                  label="1099 Contractors"
+                                  icon={Users}
+                                  required
+                                  inputMode="numeric"
+                                />
+                              </div>
+                            ) : (
+                              <>
+                                {planned(key) ? (
+                                  <SelectField
+                                    control={form.control}
+                                    name={`lines.${key}.plan`}
+                                    label="Plan"
+                                    required
+                                    placeholder="Select a plan"
+                                    options={[
+                                      ...plans[key].map((t) => ({
+                                        value: t.optionId,
+                                        label: `${t.name} · ${formatMoney(
+                                          t.priceMinor * (l.interval === "year" ? 12 : 1),
+                                        )}`,
+                                      })),
+                                      { value: CUSTOM, label: "Custom amount" },
+                                    ]}
+                                  />
+                                ) : null}
+                                {!planned(key) || l.plan === CUSTOM ? (
+                                  <TextField
+                                    control={form.control}
+                                    name={`lines.${key}.amount`}
+                                    label={`Amount per ${PER[l.interval]}`}
+                                    icon={DollarSign}
+                                    required
+                                    inputMode="decimal"
+                                    placeholder="249"
+                                  />
+                                ) : null}
+                              </>
+                            )}
+                            {price !== null ? (
+                              <p className="text-right text-sm font-medium tabular-nums">
+                                {formatMoney(price)}
+                                <span className="font-normal text-muted-foreground">
+                                  {" "}
+                                  per {PER[l.interval].toLowerCase()}
+                                </span>
+                              </p>
+                            ) : null}
+                          </div>
+                        ) : null}
+                      </div>
+                    );
+                  })}
+                </div>
               </fieldset>
 
-              <p className="flex items-baseline justify-between border-t border-border pt-3 text-sm">
-                <span className="text-muted-foreground">
-                  {interval === "year" ? "Yearly" : "Monthly"} total
-                </span>
-                <span className="text-base font-semibold tabular-nums">{formatMoney(total)}</span>
-              </p>
+              {picked.length > 0 ? (
+                <div className="space-y-1 border-t border-border pt-3 text-sm">
+                  {(["month", "year"] as const)
+                    .filter((i) => picked.some(({ key }) => lines[key].interval === i))
+                    .map((i) => (
+                      <p key={i} className="flex items-baseline justify-between">
+                        <span className="text-muted-foreground">
+                          {i === "month" ? "Monthly" : "Yearly"} total
+                        </span>
+                        <span className="text-base font-semibold tabular-nums">
+                          {formatMoney(totals[i])}
+                        </span>
+                      </p>
+                    ))}
+                </div>
+              ) : null}
 
               <FormAlert>{failure}</FormAlert>
 
@@ -392,7 +415,36 @@ export function CustomOffer({
   );
 }
 
-/** What went out: the total, who was told, and the link to pass on by hand. */
+/** Monthly / Yearly for one service, as two radio buttons drawn as a switch. */
+function IntervalToggle({
+  name,
+  label,
+  register,
+}: {
+  name: `lines.${OfferService}.interval`;
+  label: string;
+  register: UseFormRegister<Values>;
+}) {
+  return (
+    <div
+      role="radiogroup"
+      aria-label={`${label} billing`}
+      className="grid grid-cols-2 gap-0.5 rounded-md bg-muted p-0.5"
+    >
+      {(["month", "year"] as const).map((value) => (
+        <label
+          key={value}
+          className="flex h-7 cursor-pointer items-center justify-center rounded px-2.5 text-xs font-medium text-muted-foreground transition-colors has-checked:bg-card has-checked:text-foreground has-checked:shadow-xs has-focus-visible:ring-2 has-focus-visible:ring-ring"
+        >
+          <input type="radio" value={value} {...register(name)} className="sr-only" />
+          {value === "month" ? "Monthly" : "Yearly"}
+        </label>
+      ))}
+    </div>
+  );
+}
+
+/** What went out: each line as priced, who was told, and the link to pass on. */
 function Sent({
   offer,
   company,
@@ -402,17 +454,23 @@ function Sent({
   company?: string;
   onDone: () => void;
 }) {
-  // A backend URL, but checked before it's shown as something to open.
+  // A backend URL, but checked before it's shown as something to copy.
   const safe = /^https?:\/\//i.test(offer.link);
   return (
     <>
       <div className="space-y-3 rounded-xl border border-border bg-muted p-4 text-sm">
-        <p className="flex items-baseline justify-between">
-          <span className="text-muted-foreground">{company ?? "Total"}</span>
-          <span className="text-base font-semibold tabular-nums">
-            ${offer.total} {offer.currency}/{offer.interval}
-          </span>
-        </p>
+        {company ? <p className="font-medium">{company}</p> : null}
+        <ul className="space-y-1.5">
+          {offer.items.map((item, i) => (
+            <li key={i} className="flex items-baseline justify-between gap-4">
+              <span>{item.name}</span>
+              <span className="shrink-0 tabular-nums">
+                ${item.amount}
+                <span className="text-muted-foreground"> per {item.interval}</span>
+              </span>
+            </li>
+          ))}
+        </ul>
         {offer.emailed ? (
           <p>
             Emailed to <span className="font-medium">{offer.emailedTo.join(", ")}</span>.
