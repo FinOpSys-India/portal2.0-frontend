@@ -8,12 +8,10 @@ import {
 } from "@/components/admin/data-table";
 import { PersonCell } from "@/components/admin/initials-avatar";
 import { RoleBadge } from "@/components/admin/role-badge";
-import { StatusTabs } from "@/components/admin/status-tabs";
 import {
   adminApi,
   everyRow,
   FILTER_SCAN,
-  parseStatusTab,
   type Customer,
 } from "@/lib/admin";
 import { InviteCustomer } from "./invite-customer";
@@ -30,14 +28,11 @@ export default async function CustomersPage({
     sort?: string;
     dir?: string;
     f?: string | string[];
-    tab?: string;
   }>;
 }) {
-  const { page: raw, size: rawSize, sort, dir, f, tab: rawTab } =
-    await searchParams;
+  const { page: raw, size: rawSize, sort, dir, f } = await searchParams;
   const page = parsePage(raw);
   const size = parsePageSize(rawSize);
-  const tab = parseStatusTab(rawTab);
 
   // The company checklist names EVERY company, not only the ones held by the
   // customers on this page — a filter that can only offer what is already on
@@ -47,7 +42,9 @@ export default async function CustomersPage({
     everyRow(adminApi.customers),
     adminApi.companies(1, FILTER_SCAN),
   ]);
-  const rows = customers.filter((c) => c.inactive === (tab === "inactive"));
+  // Active only: the list has no Inactive tab. An inactive customer's detail
+  // page still opens from a direct link.
+  const rows = customers.filter((c) => !c.inactive);
 
   return (
     <DataTable<Customer>
@@ -58,22 +55,10 @@ export default async function CustomersPage({
       dir={dir}
       filters={parseFilters(f)}
       total={rows.length}
-      tabs={
-        <StatusTabs
-          current={tab}
-          rows={customers}
-          path="/admin/customers"
-          label="Customer status"
-        />
-      }
       action={<InviteCustomer />}
       rows={rows}
       rowHref={(row) => `/admin/customers/${encodeURIComponent(row.email)}`}
-      empty={
-        tab === "active"
-          ? "No customers yet. Invite one to get started."
-          : "No inactive customers."
-      }
+      empty="No customers yet. Invite one to get started."
       columns={[
         {
           header: "Name",
