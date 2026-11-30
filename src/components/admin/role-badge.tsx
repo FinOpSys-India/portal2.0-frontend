@@ -7,7 +7,8 @@ import { cn } from "@/lib/utils";
  *
  * Both variants are muted — a role is a label, not an alert, and a solid
  * purple chip on every Owner row pulls the eye away from the data. Owner
- * keeps a faint brand tint so the two are still separable at a glance.
+ * keeps a faint brand tint and Team Member the avatar palette's blue, so the
+ * two are separable at a glance.
  */
 export function RoleBadge({ role }: { role: CustomerRole }) {
   return (
@@ -17,7 +18,7 @@ export function RoleBadge({ role }: { role: CustomerRole }) {
         "border-transparent font-medium",
         role === "Owner"
           ? "bg-primary/10 text-primary"
-          : "bg-muted text-muted-foreground",
+          : "bg-[oklch(0.95_0.035_245)] text-[oklch(0.45_0.13_245)]",
       )}
     >
       {role}
