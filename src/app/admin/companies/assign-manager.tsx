@@ -18,6 +18,7 @@ import {
   Side,
   splitInactive,
 } from "@/components/portal/handover";
+import { tintFor } from "@/components/admin/initials-avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -39,9 +40,8 @@ import {
 import { toast } from "@/components/ui/toast";
 import { adminApi, type ManagerOption } from "@/lib/admin";
 
-/** Both names in the popup — the current one and the picker — as matching chips. */
-const NAME_CHIP =
-  "inline-flex h-8 max-w-full items-center rounded-full border border-border px-3 text-sm font-medium";
+/** Both sides of the popup at one height, so the name and the picker line up. */
+const NAME_CHIP = "inline-flex h-8 max-w-full items-center px-3 text-sm font-medium";
 
 /**
  * Assign the accounting manager on a company, or Reassign it (`replacing`).
@@ -212,7 +212,18 @@ export function AssignManager({
               >
                 {/* A chip the same height as the picker opposite, so the two
                     names sit on one line. */}
-                <span className={`${NAME_CHIP} bg-muted`}>
+                <span
+                  className={`${NAME_CHIP} rounded-full`}
+                  // The avatar's own tint, so the chip reads as that person.
+                  style={
+                    current
+                      ? {
+                          backgroundColor: tintFor(current.name).bg,
+                          color: tintFor(current.name).fg,
+                        }
+                      : { backgroundColor: "var(--muted)" }
+                  }
+                >
                   <span className="truncate">
                     {current?.name ?? "No accounting manager"}
                   </span>
@@ -250,9 +261,10 @@ export function AssignManager({
                 >
                   <SelectTrigger
                     aria-label="New accounting manager"
-                    className={`${NAME_CHIP} bg-card shadow-none hover:bg-accent data-placeholder:font-normal`}
+                    // An outline button, so it reads as something to press.
+                    className={`${NAME_CHIP} rounded-lg border-border bg-background shadow-xs hover:bg-muted aria-expanded:bg-muted data-placeholder:text-foreground`}
                   >
-                    <SelectValue placeholder="Choose" />
+                    <SelectValue placeholder="Choose AM" />
                   </SelectTrigger>
                   <SelectContent position="popper" align="center">
                     {/* The VALUE is the user id — that is what the write takes.
