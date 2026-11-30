@@ -3,7 +3,7 @@
 import * as React from "react";
 import { useRouter } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { CalendarDays, FolderKanban, Link2, Plus, Wrench } from "lucide-react";
+import { CalendarDays, FolderKanban, Plus, Wrench } from "lucide-react";
 import { useForm } from "react-hook-form";
 
 import {
@@ -31,7 +31,6 @@ import { newProjectSchema, type NewProjectValues } from "@/lib/schemas";
 export function NewProject({
   workspaceId,
   service,
-  projects,
 }: {
   workspaceId: string;
   /**
@@ -40,8 +39,6 @@ export function NewProject({
    * another service's.
    */
   service?: ServiceTab;
-  /** Candidates for Previous Project: this workspace's own. */
-  projects: { id: string; name: string }[];
 }) {
   const router = useRouter();
   const [open, setOpen] = React.useState(false);
@@ -78,7 +75,7 @@ export function NewProject({
       .catch(() => {
         if (!live) return;
         setServices([]);
-        setFailure("Could not load the list of services. Close this and try again.");
+        setFailure("Couldn't load the services. Close this and try again.");
       });
 
     return () => {
@@ -88,7 +85,7 @@ export function NewProject({
 
   const form = useForm<NewProjectValues>({
     resolver: zodResolver(newProjectSchema),
-    defaultValues: { name: "", service: "", deadline: "", previousProjectId: "" },
+    defaultValues: { name: "", service: "", deadline: "" },
     mode: "onSubmit",
     reValidateMode: "onChange",
   });
@@ -115,7 +112,7 @@ export function NewProject({
       router.refresh();
     } catch (err) {
       setFailure(
-        err instanceof Error ? err.message : "Could not create the project.",
+        err instanceof Error ? err.message : "Couldn't create the project. Try again.",
       );
     }
   }
@@ -180,22 +177,6 @@ export function NewProject({
               // is tomorrow.
               min={tomorrow()}
             />
-
-            {/* Optional, and only a mention: links back to the earlier job
-                so it's easy to find again (15 Nov). Nothing is copied. */}
-            {projects.length > 0 && (
-              <SelectField
-                control={form.control}
-                name="previousProjectId"
-                label="Previous Project"
-                icon={Link2}
-                placeholder="None"
-                options={[
-                  { value: "none", label: "None" },
-                  ...projects.map((p) => ({ value: p.id, label: p.name })),
-                ]}
-              />
-            )}
 
             <FormAlert>{failure}</FormAlert>
 

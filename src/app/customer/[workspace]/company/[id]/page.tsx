@@ -39,7 +39,7 @@ export default async function CustomerCompanyPage({
   // which company is the service's own per-company check — a company that is
   // not theirs is a 403 there, never a page.
   //
-  // No Inactive switch and no Delete: both are the admin's alone (25 Nov).
+  // No Inactive switch and no Delete: both are the admin's alone (Nov 25).
   const [company, status] = await Promise.all([
     customerApi.company(id),
     api.onboardingStatus(),
@@ -64,7 +64,7 @@ export default async function CustomerCompanyPage({
           <Alert variant="destructive" className="items-start">
             <AlertCircle className="size-4" aria-hidden />
             <AlertDescription>
-              Payment for this company is pending, so it is not active yet.{" "}
+              Payment for this company is pending, so it isn't active yet.{" "}
               <Link
                 href={`/on_boarding_form_part_2?compID=${encodeURIComponent(id)}`}
               >

@@ -39,7 +39,7 @@ const OUTCOMES: Record<
     icon: Clock,
     tone: "text-amber-500",
     title: "Payment is processing",
-    body: "Your bank has not settled this yet. We'll email you the moment it clears — no need to pay again.",
+    body: "Your bank hasn't settled this yet. We'll email you the moment it clears — no need to pay again.",
   },
   pending: {
     icon: Clock,
@@ -50,14 +50,14 @@ const OUTCOMES: Record<
   cancelled: {
     icon: XCircle,
     tone: "text-muted-foreground",
-    title: "Checkout cancelled",
-    body: "The session was cancelled or expired. Pick your services again to retry.",
+    title: "Checkout canceled",
+    body: "The session was canceled or expired. Pick your services again to retry.",
   },
   failed: {
     icon: XCircle,
     tone: "text-destructive",
     title: "Payment failed",
-    body: "The payment did not go through. Try again with a different card.",
+    body: "The payment didn't go through. Try again with a different card.",
   },
 };
 

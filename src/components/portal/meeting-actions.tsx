@@ -104,7 +104,7 @@ export function MeetingActions({
           meetingNote(updated, event, timeZone, reason),
         )
         .catch(() =>
-          toast.error("The meeting is saved, but the chat note was not sent."),
+          toast.error("The meeting is saved, but the chat note wasn't sent."),
         );
       toast.success(done);
       setAsking(null);

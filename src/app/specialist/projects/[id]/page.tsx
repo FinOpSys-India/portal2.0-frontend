@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 
 import { DetailRow, DetailSection } from "@/components/admin/detail";
@@ -71,8 +70,8 @@ export default async function SpecialistProjectPage({
   });
   if (elsewhere) redirect(elsewhere);
 
-  // Frozen (16 Nov): a project of an inactive company is its name only. An
-  // inactive project itself only goes read-only (25 Nov).
+  // Frozen (Nov 16): a project of an inactive company is its name only. An
+  // inactive project itself only goes read-only (Nov 25).
   const companyInactive =
     (await specialistApi.companies()).find((c) => c.id === project.companyId)
       ?.inactive ?? false;
@@ -161,22 +160,6 @@ export default async function SpecialistProjectPage({
             <DetailRow label="Service" value={project.service} />
             <DetailRow label="Company Name" value={project.company} />
             <DetailRow label="Created By" value={project.createdBy} />
-            {project.previousProject && (
-              <DetailRow
-                label="Previous Project"
-                value={
-                  <Link
-                    href={scoped(
-                      `/specialist/projects/${encodeURIComponent(project.previousProject.id)}`,
-                      project.companyId,
-                    )}
-                    className="font-medium text-primary underline-offset-4 hover:underline"
-                  >
-                    {project.previousProject.name}
-                  </Link>
-                }
-              />
-            )}
           </DetailSection>
         </div>
 

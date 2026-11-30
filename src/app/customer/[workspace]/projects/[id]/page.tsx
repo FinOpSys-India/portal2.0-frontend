@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 
 import {
@@ -89,7 +88,7 @@ export default async function CustomerProjectPage({
     customerApi.tasks(project.id),
     customerApi.files(workspace, project.name),
   ]);
-  // An inactive project reads like past work (25 Nov): everything opens and
+  // An inactive project reads like past work (Nov 25): everything opens and
   // nothing changes. An inactive company never gets this far — the workspace
   // layout stops it.
   const rows = files.map((f) => ({ ...f, locked: project.inactive }));
@@ -146,19 +145,6 @@ export default async function CustomerProjectPage({
             label="Specialist"
             value={project.specialist ?? "Not yet assigned"}
           />
-          {project.previousProject && (
-            <DetailRow
-              label="Previous Project"
-              value={
-                <Link
-                  href={`/customer/${workspace}/projects/${encodeURIComponent(project.previousProject.id)}`}
-                  className="font-medium text-primary underline-offset-4 hover:underline"
-                >
-                  {project.previousProject.name}
-                </Link>
-              }
-            />
-          )}
         </DetailSection>
 
         <section className="rounded-xl border border-border bg-card">

@@ -8,6 +8,7 @@ import {
   DocumentsDialog,
   type DocumentsAction,
 } from "@/components/portal/delete-documents";
+import { Hint } from "@/components/portal/hint";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -46,7 +47,7 @@ const VIEWERS: Record<string, { as: "pdf" | "image" | "text"; type: string }> = 
 };
 
 /**
- * Extension chip. Colour is by family, not by extension: a reader scanning the
+ * Extension chip. Color is by family, not by extension: a reader scanning the
  * column wants "document / image / video", and seven unrelated hues would be
  * noise dressed as information.
  */
@@ -98,7 +99,7 @@ const resolve = (href: PreviewSource) =>
  *
  * A synthesised anchor rather than one in the markup, because a signed URL
  * cannot be put in an `href` ahead of the click without expiring there. Both
- * kinds still save rather than navigate: the same-origin route honours
+ * kinds still save rather than navigate: the same-origin route honors
  * `download`, and the bucket's signed link carries its own
  * `Content-Disposition: attachment` (chatService signs it with `download:`).
  */
@@ -203,7 +204,7 @@ export function PreviewDialog({
 
 /**
  * The row's controls: preview and download for everyone, archive for anyone
- * who can see the file (the archive is per person, 25 Nov), and delete for
+ * who can see the file (the archive is per person, Nov 25), and delete for
  * the uploader alone, which is the server's own rule.
  *
  * A file in an inactive project reads like past work: preview and download
@@ -257,58 +258,68 @@ export function DocumentActions({
       {href ? (
         <>
           <PreviewDialog name={doc.name} href={href} size={doc.size}>
-            <Button variant="ghost" size="icon-sm" aria-label={`Preview ${doc.name}`}>
-              <Eye aria-hidden />
-            </Button>
+            <Hint label="Preview">
+              <Button variant="ghost" size="icon-sm" aria-label={`Preview ${doc.name}`}>
+                <Eye aria-hidden />
+              </Button>
+            </Hint>
           </PreviewDialog>
 
-          <Button
-            asChild
-            variant="ghost"
-            size="icon-sm"
-            aria-label={`Download ${doc.name}`}
-          >
-            <a href={href} download={doc.name}>
-              <Download aria-hidden />
-            </a>
-          </Button>
+          <Hint label="Download">
+            <Button
+              asChild
+              variant="ghost"
+              size="icon-sm"
+              aria-label={`Download ${doc.name}`}
+            >
+              <a href={href} download={doc.name}>
+                <Download aria-hidden />
+              </a>
+            </Button>
+          </Hint>
         </>
       ) : null}
 
       {open ? (
         <>
           {archived ? (
-            <Button
-              variant="ghost"
-              size="icon-sm"
-              onClick={unarchive}
-              disabled={restoring}
-              aria-label={`Unarchive ${doc.name}`}
-              className="text-muted-foreground"
-            >
-              {restoring ? <Spinner className="size-4" /> : <ArchiveRestore aria-hidden />}
-            </Button>
+            <Hint label="Unarchive">
+              <Button
+                variant="ghost"
+                size="icon-sm"
+                onClick={unarchive}
+                disabled={restoring}
+                aria-label={`Unarchive ${doc.name}`}
+                className="text-muted-foreground"
+              >
+                {restoring ? <Spinner className="size-4" /> : <ArchiveRestore aria-hidden />}
+              </Button>
+            </Hint>
           ) : (
-            <Button
-              variant="ghost"
-              size="icon-sm"
-              onClick={() => setAction("archive")}
-              aria-label={`Archive ${doc.name}`}
-              className="text-muted-foreground"
-            >
-              <Archive aria-hidden />
-            </Button>
+            <Hint label="Archive">
+              <Button
+                variant="ghost"
+                size="icon-sm"
+                onClick={() => setAction("archive")}
+                aria-label={`Archive ${doc.name}`}
+                className="text-muted-foreground"
+              >
+                <Archive aria-hidden />
+              </Button>
+            </Hint>
           )}
           {mine ? (
-            <Button
-              variant="ghost"
-              size="icon-sm"
-              onClick={() => setAction("delete")}
-              aria-label={`Delete ${doc.name}`}
-              className="text-muted-foreground hover:text-destructive"
-            >
-              <Trash2 aria-hidden />
-            </Button>
+            <Hint label="Delete">
+              <Button
+                variant="ghost"
+                size="icon-sm"
+                onClick={() => setAction("delete")}
+                aria-label={`Delete ${doc.name}`}
+                className="text-muted-foreground hover:text-destructive"
+              >
+                <Trash2 aria-hidden />
+              </Button>
+            </Hint>
           ) : null}
           <DocumentsDialog
             action={action ?? "delete"}
@@ -400,7 +411,7 @@ function PreviewBody({ name, href }: { name: string; href: PreviewSource }) {
   if (url)
     return (
       // A blob of our own making, not a remote URL: there is nothing for
-      // next/image to optimise and no width known before it loads.
+      // next/image to optimize and no width known before it loads.
       // eslint-disable-next-line @next/next/no-img-element
       <img
         src={url}

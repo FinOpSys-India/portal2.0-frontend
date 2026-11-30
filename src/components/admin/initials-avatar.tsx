@@ -43,13 +43,13 @@ const TINTS = [
 
 /**
  * Picks a tint from the name. Deterministic, so a person keeps the same
- * colour across every table and page — a colour that changed on reload would
- * be worse than no colour at all.
+ * color across every table and page — a color that changed on reload would
+ * be worse than no color at all.
  */
 export function tintFor(name: string): (typeof TINTS)[number] {
   // Internal whitespace is collapsed, not just trimmed: records really do
   // carry names like "Test  Customer", and a double space must not hand the
-  // same person a second colour.
+  // same person a second color.
   const key = name.trim().toLowerCase().replace(/\s+/g, " ");
 
   let hash = 0;
@@ -120,17 +120,26 @@ export function InitialsAvatar({
 export function PersonCell({
   name,
   avatarUrl,
+  muted = false,
 }: {
   name: string;
   /** Passed wherever the row carries one — see `personAvatarUrl`. */
   avatarUrl?: string | null;
+  /** Grayed out, for a person on a record that is switched off. */
+  muted?: boolean;
 }) {
   return (
     <span className="flex items-center gap-2.5">
       {/* White ring keeps the circle its own shape once the row tints on
           hover, instead of the tint running up to its edge. */}
-      <InitialsAvatar name={name} src={avatarUrl} className="ring-2 ring-card" />
-      <span className="font-medium">{name}</span>
+      <InitialsAvatar
+        name={name}
+        src={avatarUrl}
+        className={cn("ring-2 ring-card", muted && "opacity-60 grayscale")}
+      />
+      <span className={cn("font-medium", muted && "text-muted-foreground")}>
+        {name}
+      </span>
     </span>
   );
 }

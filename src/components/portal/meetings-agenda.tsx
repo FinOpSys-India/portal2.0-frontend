@@ -142,7 +142,7 @@ export function NextMeeting({ meetings }: { meetings: Meeting[] }) {
 }
 
 /**
- * The Meetings list (Option B of the 22 Nov mockup): what waits on the reader,
+ * The Meetings list (Option B of the Nov 22 mockup): what waits on the reader,
  * pinned on top with its buttons, then the meetings by day.
  */
 export function MeetingsAgenda({

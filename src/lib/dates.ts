@@ -8,7 +8,7 @@
  * wants for `min`.
  *
  * TOMORROW, NOT TODAY, which is 1.0's rule: a deadline is something to work
- * towards, and one that expires the same evening is a data-entry mistake more
+ * toward, and one that expires the same evening is a data-entry mistake more
  * often than an intention.
  *
  * Built from the LOCAL date rather than `toISOString()` on a raw `new Date()`.

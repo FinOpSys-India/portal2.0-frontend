@@ -104,7 +104,7 @@ export function AuthShell({
             stacked put 80px of empty page above the Back button on any screen
             long enough to scroll — the plan step, where centring has no slack
             left to absorb it. A short form is unaffected either way: it is
-            centred in the spare room, so this padding never shows. */}
+            centered in the spare room, so this padding never shows. */}
         <div className="flex flex-1 items-center justify-center py-6">
           {/* 31.2rem = 26rem + 20%. Shared by every page in the shell so the
               form column stays the same width across auth and onboarding. */}
@@ -138,7 +138,7 @@ export function AuthShell({
  *
  * Photo is `public/brand/panel.jpg` — Unsplash, free for commercial use, no
  * attribution required. Deliberately a workspace rather than a face: the
- * Unsplash licence covers the photo, not the likeness of anyone in it.
+ * Unsplash license covers the photo, not the likeness of anyone in it.
  *
  * The gradient is not decoration. It is what keeps white text legible over an
  * image whose brightness we do not control.
@@ -191,7 +191,7 @@ function AuthPanel({
           </Link>
 
           {step !== undefined ? (
-            // Absolutely centred rather than flowing after the logo, which
+            // Absolutely centered rather than flowing after the logo, which
             // would push the list down by half the logo's height.
             <div className="absolute inset-0 flex items-center p-8 xl:p-10">
               <StepList current={step} />
@@ -236,7 +236,7 @@ export function AuthHeading({
 }
 
 /**
- * Step tracker for the panel, centred vertically. Everything but the active
+ * Step tracker for the panel, centered vertically. Everything but the active
  * step fades by distance, so the list reads as a position on a path rather
  * than a set of on/off items.
  *
@@ -319,7 +319,7 @@ export function BackLink({
 
 /** The same chip, pointed at login. Named because five screens want exactly it. */
 export function BackToLogin() {
-  return <BackLink href="/login">Back to Login</BackLink>;
+  return <BackLink href="/login">Back to Log In</BackLink>;
 }
 
 /** Text link. Same treatment everywhere so nothing looks hand-placed. */

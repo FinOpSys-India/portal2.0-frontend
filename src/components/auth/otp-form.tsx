@@ -91,7 +91,7 @@ export function OtpForm({
         // returned to, and the portal is where Back should bottom out.
         router.replace(await landingPathFor(session));
       } catch (err) {
-        setFailure(err instanceof Error ? err.message : "Verification failed.");
+        setFailure(err instanceof Error ? err.message : "That code didn't work. Try again.");
         form.reset({ code: "" });
       }
     },
@@ -116,7 +116,7 @@ export function OtpForm({
       setCooldown(resendAvailableInSeconds || RESEND_COOLDOWN);
     } catch (err) {
       setFailure(
-        err instanceof Error ? err.message : "Could not resend the code.",
+        err instanceof Error ? err.message : "Couldn't resend the code. Try again.",
       );
     }
   }

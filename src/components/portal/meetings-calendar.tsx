@@ -63,7 +63,7 @@ function blockStyle(m: Meeting) {
 /**
  * The manager's meetings as a week or month grid, in the reader's own time
  * zone. Portal meetings only: the manager's other Outlook events need a call
- * the backend does not have yet (backend list #13, after 27 Nov).
+ * the backend does not have yet (backend list #13, after Nov 27).
  *
  * ponytail: meetings at the same time draw over each other; side-by-side
  * columns when two clashes a week turn out to be normal.

@@ -100,7 +100,7 @@ export function UploadFile({
     if (!next) return setFile(null);
 
     if (!ACCEPT.includes(fileKind(next.name).toLowerCase())) {
-      setFailure(`${fileKind(next.name)} files are not supported.`);
+      setFailure(`${fileKind(next.name)} files aren't supported.`);
       return setFile(null);
     }
     if (next.size > MAX_UPLOAD_BYTES) {
@@ -129,7 +129,7 @@ export function UploadFile({
       // The new row lives on the server; re-fetch rather than guess at it.
       router.refresh();
     } catch (err) {
-      setFailure(err instanceof Error ? err.message : "Could not upload.");
+      setFailure(err instanceof Error ? err.message : "Couldn't upload. Try again.");
     } finally {
       setPending(false);
     }
@@ -165,7 +165,7 @@ export function UploadFile({
           {/*
             An explicit button, not a <label> wrapping a hidden input.
             The label form relies on the browser forwarding a click to an input
-            it is nested around, which is exactly the behaviour that was not
+            it is nested around, which is exactly the behavior that was not
             happening inside the dialog — so the picker is opened by hand
             instead. `role`/`tabIndex`/`onKeyDown` put back what dropping the
             <label> would otherwise cost: reachable by Tab, operable by Enter

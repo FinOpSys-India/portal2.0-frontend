@@ -1,5 +1,5 @@
 /**
- * Project progress: a ring with the percentage beside it (15 Nov), replacing
+ * Project progress: a ring with the percentage beside it (Nov 15), replacing
  * 1.0's filled bar. Narrower, so the Projects table has room for its Actions
  * column.
  */

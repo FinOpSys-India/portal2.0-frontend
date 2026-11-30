@@ -41,7 +41,7 @@ export function UserInfoForm({ email, me }: { email: string; me: Me }) {
 
   const form = useForm<UserInfoValues>({
     resolver: zodResolver(userInfoSchema),
-    // Whatever the profile already holds — this step is reachable backwards
+    // Whatever the profile already holds — this step is reachable backward
     // from the company step, and a "go back and fix it" that arrived blank
     // would lose the two answers it exists to let you correct.
     defaultValues: {
@@ -72,7 +72,7 @@ export function UserInfoForm({ email, me }: { email: string; me: Me }) {
       await api.saveUserInfo({
         firstName: me.firstName,
         lastName: me.lastName,
-        // With its dialling code. `phoneCountry` is on this form for exactly
+        // With its dialing code. `phoneCountry` is on this form for exactly
         // this — it is not sent as a field of its own.
         phone: withDialCode(values.phone, values.phoneCountry),
         jobTitle: values.jobTitle,
@@ -82,7 +82,7 @@ export function UserInfoForm({ email, me }: { email: string; me: Me }) {
       );
     } catch (err) {
       setFailure(
-        err instanceof Error ? err.message : "Could not save your details.",
+        err instanceof Error ? err.message : "Couldn't save your details. Try again.",
       );
     }
   }
@@ -115,7 +115,7 @@ export function UserInfoForm({ email, me }: { email: string; me: Me }) {
 
           {/*
             The country 1.0 asks for here, kept for the phone alone: it picks
-            the dialling code and the number of digits the field will accept.
+            the dialing code and the number of digits the field will accept.
             `PUT /onboarding/profile` takes firstName, lastName, phone and
             jobTitle and rejects anything else, so it is never sent — the
             address country is collected on the company form one screen later.

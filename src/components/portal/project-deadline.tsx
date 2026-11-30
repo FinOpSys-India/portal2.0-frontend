@@ -15,7 +15,7 @@ import { isOverdue } from "@/lib/manager";
  * states. A task due last week with its status still open is exactly as late as
  * a project would be, and said the same way.
  *
- * The chip carries the word, not just the colour: red text alone is not a
+ * The chip carries the word, not just the color: red text alone is not a
  * label for anyone who cannot see red, and the deadline tables sort by date
  * rather than by lateness, so a reader scanning the column needs it spelled.
  */

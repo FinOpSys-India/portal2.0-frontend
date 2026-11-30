@@ -64,9 +64,9 @@ export default async function CustomerLayout({
   const owner = owned.some((c) => String(c.companyId) === id);
 
   /*
-   * An inactive company is frozen (16 Nov): every page under it — projects,
+   * An inactive company is frozen (Nov 16): every page under it — projects,
    * tasks, documents, chat — is replaced by its name and a notice. Only an
-   * admin turns it back on or deletes it (25 Nov), so nobody here gets a
+   * admin turns it back on or deletes it (Nov 25), so nobody here gets a
    * control.
    */
   const body = workspace.inactive ? (
@@ -84,7 +84,7 @@ export default async function CustomerLayout({
   return (
     <CustomerShell
       workspace={workspace}
-      // Inactive companies leave the switcher (4 Nov decision) — except the
+      // Inactive companies leave the switcher (Nov 4 decision) — except the
       // one being read, or the pill would have nothing to name.
       workspaces={workspaces.filter((w) => !w.inactive || w.id === id)}
       user={{ name: profile.fullName, email: profile.email, avatarUrl: profile.avatarUrl }}
@@ -92,7 +92,7 @@ export default async function CustomerLayout({
       services={services}
       unpaid={status ? unpaidCompanyIds(status) : []}
       meetings={
-        // Not on a frozen company: nothing under it opens (16 Nov).
+        // Not on a frozen company: nothing under it opens (Nov 16).
         meetingsEnabled() && !workspace.inactive ? (
           <Suspense
             fallback={

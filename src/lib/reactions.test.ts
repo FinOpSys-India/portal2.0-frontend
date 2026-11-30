@@ -81,7 +81,7 @@ assert.deepEqual(setLocal([{ emoji: "👍", count: 1, mine: true }], "❤️"), 
 ]);
 
 /* The same move while others still hold the old one: it survives, minus the
-   viewer, and is NOT marked mine any more. */
+   viewer, and is NOT marked mine anymore. */
 assert.deepEqual(setLocal([{ emoji: "👍", count: 3, mine: true }], "❤️"), [
   { emoji: "👍", count: 2, mine: false },
   { emoji: "❤️", count: 1, mine: true },

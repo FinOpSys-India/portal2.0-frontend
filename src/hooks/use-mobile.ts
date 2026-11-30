@@ -15,7 +15,7 @@ function subscribe(onChange: () => void) {
  * `useSyncExternalStore` rather than shadcn's shipped state-in-an-effect
  * version: matchMedia is an external store, and reading it this way avoids
  * the cascading render React 19 warns about. Server snapshot is `false`, so
- * SSR renders the desktop layout — matching the old behaviour where the
+ * SSR renders the desktop layout — matching the old behavior where the
  * initial state was undefined and coerced to false.
  */
 export function useIsMobile() {

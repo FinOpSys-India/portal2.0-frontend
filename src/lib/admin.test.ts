@@ -174,7 +174,7 @@ assert.equal(
 );
 
 // A line the catalog cannot name is dropped rather than summed into a
-// neighbour's row.
+// neighbor's row.
 assert.equal(serviceAmounts(sub([{ service: null, totalAmountMinor: 5000 }])).size, 0);
 
 console.log("admin api: all checks passed");

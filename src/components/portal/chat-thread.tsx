@@ -327,7 +327,7 @@ export function ChatThread({
       setDraft("");
     } catch (err) {
       if (refused(err)) return;
-      setFailure(err instanceof Error ? err.message : "Could not send.");
+      setFailure(err instanceof Error ? err.message : "Couldn't send. Try again.");
     } finally {
       setSending(false);
     }
@@ -366,7 +366,7 @@ export function ChatThread({
       await chatApi.deleteMessage(message.id);
     } catch (err) {
       setMessages(previous);
-      setFailure(err instanceof Error ? err.message : "Could not delete that.");
+      setFailure(err instanceof Error ? err.message : "Couldn't delete that. Try again.");
     }
   }
 
@@ -428,7 +428,7 @@ export function ChatThread({
       if (served) patch(served);
     } catch (err) {
       patch(previous);
-      setFailure(err instanceof Error ? err.message : "Could not react.");
+      setFailure(err instanceof Error ? err.message : "Couldn't add that reaction. Try again.");
     }
   }
 
@@ -446,7 +446,7 @@ export function ChatThread({
       merge(await sendFile(file));
     } catch (err) {
       if (refused(err)) return;
-      setFailure(err instanceof Error ? err.message : "Could not send that file.");
+      setFailure(err instanceof Error ? err.message : "Couldn't send that file. Try again.");
     } finally {
       setSending(false);
     }
@@ -486,7 +486,7 @@ export function ChatThread({
             className="mt-4 text-center text-sm text-muted-foreground"
           >
             {loadFailed
-              ? "Those messages could not be loaded. Try again shortly."
+              ? "Those messages couldn't be loaded. Try again shortly."
               : "No messages yet."}
           </p>
         ) : (
@@ -769,7 +769,7 @@ const ACTION_BUTTON =
  * this markup would be where the two quietly drift apart.
  *
  * `onSurface` is the contrast switch, not a style preference. A message's chips
- * hang UNDER the bubble on the page background, where card colours read
+ * hang UNDER the bubble on the page background, where card colors read
  * correctly. A file's chips sit INSIDE the bubble, which for the viewer's own
  * messages is `bg-primary` — card-on-primary there is invisible, so those are
  * drawn from the bubble's own foreground instead.
@@ -968,7 +968,7 @@ function AttachmentLink({
     <div className="group/file flex min-w-0 flex-col gap-1">
       <div className="flex min-w-0 items-center gap-1">
         {/* On your own bubble the card is a wash of the bubble's own text
-            colour, so the text keeps inheriting it. A `bg-background` card
+            color, so the text keeps inheriting it. A `bg-background` card
             there would put primary-foreground text on white. */}
         <div
           className={cn(
@@ -1026,7 +1026,7 @@ function AttachmentLink({
         />
       </div>
 
-      {/* On the bubble's own surface, so the chips take their colour from it
+      {/* On the bubble's own surface, so the chips take their color from it
           rather than from the page — see `onSurface`. */}
       <ReactionChips
         reactions={file.reactions}

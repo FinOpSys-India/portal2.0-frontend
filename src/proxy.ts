@@ -201,7 +201,7 @@ export function proxy(request: NextRequest) {
    *
    * `no-store` also keeps authenticated JSON — invoices, client records, chat —
    * out of the browser's disk cache and out of any intermediary that would
-   * otherwise treat an unlabelled 200 as fair game.
+   * otherwise treat an unlabeled 200 as fair game.
    *
    * Static assets are a different matter and already handled: Next fingerprints
    * everything under /_next/static and serves it immutable, which is the browser

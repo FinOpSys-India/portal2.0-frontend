@@ -77,7 +77,7 @@ export default async function CompanyPage({
       // chip is on should go where the chip says.
       //
       // An inactive one opens nothing: the API refuses every read under it,
-      // the company's own included, until an admin makes it active (25 Nov).
+      // the company's own included, until an admin makes it active (Nov 25).
       rowHref={(row) =>
         row.inactive
           ? undefined

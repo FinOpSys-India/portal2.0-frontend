@@ -19,7 +19,7 @@ import { dayLabel } from "@/lib/manager";
  * once and survives every page change under that layout. So the sweep happens
  * on mount and then on a timer of its own, whatever the reader clicks.
  *
- * REFRESHED ON A TIMER, not on navigation, which is also the behaviour a bell
+ * REFRESHED ON A TIMER, not on navigation, which is also the behavior a bell
  * should have had anyway — sitting on one page for ten minutes used to show a
  * count frozen at whatever it was when the page loaded.
  *

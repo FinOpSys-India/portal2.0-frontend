@@ -52,7 +52,7 @@ export default async function ManagerCompaniesPage({
   const page = parsePage(rawPage);
   const size = parsePageSize(rawSize);
   const company = await companyScope(picked);
-  // No specialist roster here any more: the staffing dialog asks the server for
+  // No specialist roster here anymore: the staffing dialog asks the server for
   // its own options when it opens, which spared this page a directory sweep per
   // company on every load.
   const all = await managerApi.companies();
@@ -76,7 +76,7 @@ export default async function ManagerCompaniesPage({
       filters={parseFilters(f)}
       total={companies.length}
       rows={companies}
-      // An inactive company is frozen (16 Nov): its name shows, it doesn't open.
+      // An inactive company is frozen (Nov 16): its name shows, it doesn't open.
       rowHref={(row) =>
         row.inactive
           ? undefined
@@ -142,7 +142,7 @@ export default async function ManagerCompaniesPage({
                   companyName={row.name}
                   assigned={row.specialists}
                 />
-                {/* A specialist made Inactive (17 Nov) is still named, marked
+                {/* A specialist made Inactive (Nov 17) is still named, marked
                     "(inactive)", until the manager reassigns the company. */}
                 {row.inactiveSpecialists.length > 0 ? (
                   <Badge variant="destructive">Needs Reassignment</Badge>

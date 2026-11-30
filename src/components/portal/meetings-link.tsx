@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 
 /**
  * The Meetings icon, beside the bell in both portals' top bars (Siddharth,
- * 22 Nov: its own icon, not a sidebar row). The number is what waits on the
+ * Nov 22: its own icon, not a sidebar row). The number is what waits on the
  * reader: requests to answer for the manager, invitations for the customer.
  * Drawn like the bell so the two read as one group.
  */

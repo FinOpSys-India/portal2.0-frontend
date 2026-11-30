@@ -48,7 +48,7 @@ export const COMPANY_TYPE_OPTIONS = [
 
 export const COMPANY_TYPES = COMPANY_TYPE_OPTIONS.map((t) => t.label);
 
-/** Label -> enum. Returns OTHER for anything unrecognised rather than failing the post. */
+/** Label -> enum. Returns OTHER for anything unrecognized rather than failing the post. */
 export function companyTypeValue(label: string): string {
   return COMPANY_TYPE_OPTIONS.find((t) => t.label === label)?.value ?? "OTHER";
 }
@@ -58,7 +58,7 @@ export function companyTypeValue(label: string): string {
  *
  * OTHER has one label in this list, so the round trip is exact. A value the
  * list does not know returns "" — the select then shows its placeholder and the
- * schema makes the user pick, which beats silently relabelling their company.
+ * schema makes the user pick, which beats silently relabeling their company.
  */
 export function companyTypeLabel(value: string): string {
   return COMPANY_TYPE_OPTIONS.find((t) => t.value === value)?.label ?? "";
@@ -121,7 +121,7 @@ export function companyInput(values: CompanyValues): CompanyInput {
     enNumber: values.enNumber,
     companyType: companyTypeValue(values.type),
     companyEmail: values.email,
-    // With its dialling code — the field is national digits beside a country
+    // With its dialing code — the field is national digits beside a country
     // picker, and the country is right here on the same form.
     companyPhone: withDialCode(values.phone, values.country),
     employeeCount: Number(values.employees),
@@ -258,7 +258,7 @@ export const countryLabel = (country: string): string =>
  *
  * Stored and validated as nine bare digits — see `enNumber` in `schemas.ts` —
  * but written XX-XXXXXXX everywhere it matters, and "263734949" is not a number
- * anyone recognises as their own. Punctuation is a reading aid, so it is added
+ * anyone recognizes as their own. Punctuation is a reading aid, so it is added
  * on the way out and never on the way in.
  *
  * Anything that is not nine digits is shown exactly as stored: a value that

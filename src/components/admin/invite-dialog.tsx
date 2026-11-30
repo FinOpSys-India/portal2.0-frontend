@@ -91,7 +91,7 @@ export function InviteDialog({
       // admin someone was invited when nobody was written to.
       if (!emailSent) {
         setFailure(
-          `${values.email} was added, but the invitation email could not be sent. They cannot sign up until it reaches them.`,
+          `${values.email} was added, but the invitation email couldn't be sent. They can't sign up until they get it.`,
         );
         router.refresh();
         return;
@@ -103,7 +103,7 @@ export function InviteDialog({
       // The new row lives on the server; re-fetch rather than guess at it.
       router.refresh();
     } catch (err) {
-      setFailure(err instanceof Error ? err.message : "Could not send the invite.");
+      setFailure(err instanceof Error ? err.message : "Couldn't send the invite. Try again.");
     }
   }
 

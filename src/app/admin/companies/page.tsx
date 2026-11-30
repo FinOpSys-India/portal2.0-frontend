@@ -19,7 +19,7 @@ export const metadata: Metadata = { title: "Companies" };
 
 /**
  * The same two chips the portal's project status uses — green for the settled
- * state, amber for the one still in motion — so a colour means one thing across
+ * state, amber for the one still in motion — so a color means one thing across
  * the product.
  */
 const STATUS_STYLES: Record<CompanyStatus, string> = {
@@ -97,7 +97,22 @@ export default async function CompaniesPage({
         {
           header: "Company Owner",
           sortValue: (row) => row.owner,
-          cell: (row) => <PersonCell name={row.owner} avatarUrl={row.ownerAvatarUrl} />,
+          /*
+           * An Inactive company keeps its owner, grayed so the admin still
+           * knows whose account it is. The Inactive row needs the backend to
+           * send `owner` (docs/pratibha-backend-list.md #16); until it does,
+           * a dash, not the "?" an empty name draws.
+           */
+          cell: (row) =>
+            row.owner ? (
+              <PersonCell
+                name={row.owner}
+                avatarUrl={row.ownerAvatarUrl}
+                muted={row.inactive}
+              />
+            ) : (
+              <span className="text-muted-foreground">—</span>
+            ),
         },
         {
           header: "Active Services",
@@ -111,8 +126,14 @@ export default async function CompaniesPage({
           filter: "date",
           // M/D/YYYY on screen, which as text puts October before February.
           sortValue: (row) => dateKey(row.billingDate),
+          // Shown on an Inactive row too, grayed: when the paid period runs
+          // out is what the admin weighs before Make Active (#16 for the data).
           cell: (row) =>
-            row.billingDate ?? (
+            row.billingDate ? (
+              <span className={row.inactive ? "text-muted-foreground" : undefined}>
+                {row.billingDate}
+              </span>
+            ) : (
               <span className="text-muted-foreground">—</span>
             ),
         },
@@ -191,8 +212,8 @@ export default async function CompaniesPage({
           },
         },
         {
-          // Make Inactive / Active and Delete (17 Nov), the admin's alone
-          // (25 Nov).
+          // Make Inactive / Active and Delete (Nov 17), the admin's alone
+          // (Nov 25).
           header: "Actions",
           filter: false,
           sortValue: false,

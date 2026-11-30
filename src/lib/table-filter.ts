@@ -228,7 +228,7 @@ export function toDateValue(date: Date | undefined): string {
 }
 
 /**
- * Checklist options under their initial letter, or one unlabelled group.
+ * Checklist options under their initial letter, or one unlabeled group.
  *
  * Options arrive sorted, so this only cuts them where the initial changes.
  * Anything not starting with a letter — a company written "3M", a quoted name —
@@ -364,7 +364,7 @@ function fold(value: string | number): string {
  * that is not plural to begin with ("team") is left alone.
  *
  * ponytail: two rules, -ies and -s, which covers every list in the portal.
- * A noun pluralised with -es ("addresses") would need a third.
+ * A noun pluralized with -es ("addresses") would need a third.
  */
 export function countLabel(count: number, noun: string): string {
   const one = noun.replace(/ies$/, "y").replace(/([^s])s$/, "$1");

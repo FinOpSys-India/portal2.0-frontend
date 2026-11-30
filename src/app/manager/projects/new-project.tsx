@@ -7,7 +7,6 @@ import {
   Building2,
   CalendarDays,
   FolderKanban,
-  Link2,
   Plus,
   Wrench,
 } from "lucide-react";
@@ -45,12 +44,9 @@ import { managerProjectSchema, type ManagerProjectValues } from "@/lib/schemas";
  */
 export function NewProject({
   companies,
-  projects,
   defaultCompanyId,
 }: {
   companies: { id: string; name: string }[];
-  /** Candidates for Previous Project, narrowed to the chosen company below. */
-  projects: { id: string; name: string; companyId: string }[];
   /** The header switcher's selection, when it has one. */
   defaultCompanyId?: string;
 }) {
@@ -70,16 +66,12 @@ export function NewProject({
       name: "",
       service: "",
       deadline: "",
-      previousProjectId: "",
     },
     mode: "onSubmit",
     reValidateMode: "onChange",
   });
 
   const companyId = form.watch("companyId");
-  const earlier = projects
-    .filter((p) => p.companyId === companyId)
-    .map((p) => ({ value: p.id, label: p.name }));
 
   /*
    * The service list follows the company. Reset alongside it — a service picked
@@ -99,7 +91,6 @@ export function NewProject({
     // leaving the old selection in place submits a name the new company does
     // not have — a 400 from a form that looked filled in.
     form.setValue("service", "");
-    form.setValue("previousProjectId", "");
     managerApi
       .availableServices(companyId)
       .then((rows) => {
@@ -120,7 +111,6 @@ export function NewProject({
       name: "",
       service: "",
       deadline: "",
-      previousProjectId: "",
     });
     setFailure(null);
     setServices(null);
@@ -136,7 +126,7 @@ export function NewProject({
       router.refresh();
     } catch (err) {
       setFailure(
-        err instanceof Error ? err.message : "Could not create the project.",
+        err instanceof Error ? err.message : "Couldn't create the project. Try again.",
       );
     }
   }
@@ -222,19 +212,6 @@ export function NewProject({
               // is tomorrow.
               min={tomorrow()}
             />
-
-            {/* Optional, and only a mention: links back to the earlier job
-                so it's easy to find again (15 Nov). Nothing is copied. */}
-            {earlier.length > 0 && (
-              <SelectField
-                control={form.control}
-                name="previousProjectId"
-                label="Previous Project"
-                icon={Link2}
-                placeholder="None"
-                options={[{ value: "none", label: "None" }, ...earlier]}
-              />
-            )}
 
             <FormAlert>{failure}</FormAlert>
 

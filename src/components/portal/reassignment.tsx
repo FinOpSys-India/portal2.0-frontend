@@ -18,7 +18,7 @@ import {
 import { REASSIGN_OPEN_EVENT, type Reassignment } from "@/lib/portal";
 
 /**
- * The slot an Inactive person left (17 Nov): the control that names them,
+ * The slot an Inactive person left (Nov 17): the control that names them,
  * still marked "(inactive)", followed by the Needs Reassignment badge.
  */
 export function NeedsReassignment({ children }: { children: React.ReactNode }) {
@@ -57,7 +57,7 @@ const SEEN_KEY = "reassign-seen";
 /**
  * Reassign Specialists (for an accounting manager) or Reassign Accounting
  * Managers (for admin), after sign-in and once per browser session until every
- * company is reassigned (17 Nov). A company that newly Needs Reassignment
+ * company is reassigned (Nov 17). A company that newly Needs Reassignment
  * shows it again: the key is the set of companies, not a flag.
  *
  * sessionStorage, not localStorage: a session is what "once per session" means,

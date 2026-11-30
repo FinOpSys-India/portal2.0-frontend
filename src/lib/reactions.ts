@@ -9,7 +9,7 @@
  *
  * The two sets below are deliberately different sizes, because they answer
  * different questions. COMPOSER_EMOJI is "what might I want to type", so it is
- * broad and unlabelled — you recognise the one you want by looking. REACTIONS
+ * broad and unlabeled — you recognize the one you want by looking. REACTIONS
  * is "what can I say about this message without replying", and a fixed six is
  * the point: a wide reaction set fragments the counts and turns a glance into
  * reading.
@@ -112,7 +112,7 @@ export function toMessageReaction(row: BackendReaction): MessageReaction {
  * particular order could be scanned; ninety-six cannot, so the list below runs
  * in blocks — acknowledge, positive, thinking, concern, celebrate, documents,
  * business, signals — and finding one means knowing roughly how far down it is
- * rather than reading every cell. That is the whole of the organisation, and it
+ * rather than reading every cell. That is the whole of the organization, and it
  * is why there are no tabs: tabs hide seven eighths of the set behind a click,
  * which for a set this small costs more than it saves.
  *
@@ -120,7 +120,7 @@ export function toMessageReaction(row: BackendReaction): MessageReaction {
  * across each block is two rows, at twelve it is one. Keep the blocks twelve
  * long so both divide evenly and no bucket starts mid-row.
  *
- * STILL NO SEARCH, and 96 is the ceiling rather than a step towards more.
+ * STILL NO SEARCH, and 96 is the ceiling rather than a step toward more.
  * Search needs a keyword index and recents need per-user storage; both exist to
  * make a set of two THOUSAND usable, which is a different feature. Anything not
  * here is two keystrokes away in the operating system's own picker
@@ -128,7 +128,7 @@ export function toMessageReaction(row: BackendReaction): MessageReaction {
  * which every one of these users already has and which this grid is not trying
  * to replace.
  *
- * WHAT IS DELIBERATELY ABSENT: 😘 😍 😡 😱 🙃 😴 and their neighbours. Threads
+ * WHAT IS DELIBERATELY ABSENT: 😘 😍 😡 😱 🙃 😴 and their neighbors. Threads
  * here run between an accounting manager and a paying client, and a picker is a
  * menu of things the product is suggesting an employee send one — a kiss, an
  * eye-roll or visible panic from the person doing your books is a support

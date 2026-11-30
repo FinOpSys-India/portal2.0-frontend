@@ -78,8 +78,8 @@ export default async function WorkspaceSelectPage() {
       <AuthShell>
         <AuthCard>
           <AuthHeading title="No Workspaces Yet">
-            Your account is not on a company yet. Ask whoever invited you to
-            give you access, then sign in again.
+            Your account isn't linked to a company yet. Ask whoever invited you to
+            give you access, then log in again.
           </AuthHeading>
         </AuthCard>
       </AuthShell>

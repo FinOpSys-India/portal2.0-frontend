@@ -45,14 +45,14 @@ export function LoginForm() {
           `&email=${encodeURIComponent(challenge.maskedEmail)}`,
       );
     } catch (err) {
-      setFailure(err instanceof Error ? err.message : "Could not sign you in.");
+      setFailure(err instanceof Error ? err.message : "Couldn't log you in. Try again.");
     }
   }
 
   return (
     <AuthCard>
-      <AuthHeading title="Login">
-        Login to access your FinOpSys account
+      <AuthHeading title="Log In">
+        Log in to access your FinOpSys account
       </AuthHeading>
 
       <Form {...form}>

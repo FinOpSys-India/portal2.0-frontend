@@ -14,7 +14,7 @@ export const metadata: Metadata = { title: "Connect" };
 /**
  * The Connect hub, as 1.0 lays it out: two sections — customers and
  * specialists — each opening /manager/connect/chat with its ?party=. Email,
- * 1.0's second channel, was dropped on 4 Nov 2026; chat is the only one.
+ * 1.0's second channel, was dropped on Nov 4, 2026; chat is the only one.
  */
 const SECTIONS: {
   party: Party;

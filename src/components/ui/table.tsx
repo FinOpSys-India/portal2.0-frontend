@@ -108,7 +108,7 @@ function TableHead({ className, ...props }: React.ComponentProps<"th">) {
  * open a row in a dialog.
  *
  * NOT ON A SPANNING CELL. The empty-state row is one `colSpan` cell carrying a
- * centred sentence across the whole table; capped, it would centre that
+ * centered sentence across the whole table; capped, it would center that
  * sentence inside the first 24rem and leave the rest of the row blank.
  *
  * ponytail: ONE CAP FOR EVERY COLUMN, not a width per column. A table whose

@@ -37,7 +37,7 @@ import { adminApi, type ManagerOption } from "@/lib/admin";
 /**
  * Assign the accounting manager on a company, or Reassign it (`replacing`).
  *
- * Admin owns this, replacement included (Sir, Q15; 17 Nov): whenever the
+ * Admin owns this, replacement included (Sir, Q15; Nov 17): whenever the
  * admin chooses, and always once the manager is Inactive. `PUT` replaces;
  * nothing here unassigns (`DELETE`), so a company is never left without one.
  * Everything under the company moves to the new manager.
@@ -65,12 +65,12 @@ export function AssignManager({
   replacingAvatarUrl?: string | null;
   /**
    * The trigger's text. Unset, a Reassign trigger is the manager's NAME with
-   * a ⇕ (17 Nov), which reads as "choose from a list": one quiet control per row instead of a name and a
+   * a ⇕ (Nov 17), which reads as "choose from a list": one quiet control per row instead of a name and a
    * button. The banner passes "Reassign", where it is the call to action.
    */
   label?: string;
   /**
-   * Greys the button out — for a company that is not live yet. Disabled rather
+   * Grays the button out — for a company that is not live yet. Disabled rather
    * than absent: the row's Status chip says why, and a cell that simply emptied
    * itself would read as "this company needs no manager" instead of "not yet".
    */
@@ -80,7 +80,7 @@ export function AssignManager({
   const [open, setOpen] = React.useState(false);
   const [manager, setManager] = React.useState("");
   // The option highlighted while the list is open: the right-hand avatar
-  // follows it, so each one can be seen before it is picked (17 Nov).
+  // follows it, so each one can be seen before it is picked (Nov 17).
   const [browsing, setBrowsing] = React.useState<string | null>(null);
   const shown = managers.find((m) => String(m.userId) === (browsing ?? manager));
   const current = replacing ? splitInactive(replacing) : null;
@@ -109,7 +109,7 @@ export function AssignManager({
       );
       router.refresh();
     } catch (err) {
-      setFailure(err instanceof Error ? err.message : "Could not save.");
+      setFailure(err instanceof Error ? err.message : "Couldn't save. Try again.");
     } finally {
       setPending(false);
     }
@@ -141,11 +141,11 @@ export function AssignManager({
           {label}
         </Button>
       ) : disabled ? (
-        // Says why, where a greyed-out button did not — and a blank cell
+        // Says why, where a grayed-out button did not — and a blank cell
         // would read as "this company needs no manager".
         <span className="text-sm text-muted-foreground">Awaiting payment</span>
       ) : (
-        // `+` adds, ⇕ changes (17 Nov): text-sized like the names
+        // `+` adds, ⇕ changes (Nov 17): text-sized like the names
         // around it, so the column reads as one list.
         <Button
           variant="ghost"
@@ -183,7 +183,7 @@ export function AssignManager({
             ) : null}
           </DialogHeader>
 
-          {/* Before → after: who has it now, and who will (17 Nov). */}
+          {/* Before → after: who has it now, and who will (Nov 17). */}
           <Handover
             ready={Boolean(manager)}
             from={
@@ -262,7 +262,7 @@ export function AssignManager({
           />
 
           {replacing ? (
-            // Tinted by urgency (17 Nov): red when the manager is Inactive and
+            // Tinted by urgency (Nov 17): red when the manager is Inactive and
             // the company has nobody, amber when an active one is swapped.
             <p
               role="note"
@@ -286,7 +286,7 @@ export function AssignManager({
             </p>
           ) : null}
 
-          {/* Two equal halves across the popup (17 Nov). */}
+          {/* Two equal halves across the popup (Nov 17). */}
           <DialogFooter className="grid grid-cols-2">
             <Button variant="outline" disabled={pending} onClick={() => setOpen(false)}>
               Cancel

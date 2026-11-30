@@ -581,7 +581,7 @@ export const adminApi = {
       // The customer's own phone (onboarding step 1) and address (their profile
       // page). Blank if the deployed backend predates the ADMIN gate.
       //
-      // Shown with the dialling code of the country on the record: rows saved
+      // Shown with the dialing code of the country on the record: rows saved
       // before that was stored hold national digits alone, which nobody outside
       // the country can dial. Idempotent — see `withDialCode`.
       phone: withDialCode(profile?.phone ?? "", profile?.address?.country ?? ""),
@@ -693,7 +693,7 @@ export const adminApi = {
     return {
       rows: data.companies.map(toCompany),
       total: data.pagination.total,
-      // An Inactive manager is never offered for a company (17 Nov).
+      // An Inactive manager is never offered for a company (Nov 17).
       managers: data.accountingManagers
         .filter((m) => !isInactive(m))
         .map((m) => ({

@@ -672,7 +672,7 @@ function EnumPane({
  * A date range, picked on a two-month calendar.
  *
  * Two `<input type="date">` boxes were correct and unreadable: "deadlines in
- * the next fortnight" is a shape on a calendar and three typed fields
+ * the next two weeks" is a shape on a calendar and three typed fields
  * otherwise. The range still travels as the same From/To pair, so `?f=`, the
  * chip and the comparison are unchanged.
  *

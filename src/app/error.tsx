@@ -6,7 +6,7 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 
 /**
- * The last line of defence for a failed render.
+ * The last line of defense for a failed render.
  *
  * A 401 never reaches here — `lib/http.ts` turns that into a redirect to the
  * login screen, which is the only failure with an obvious remedy. What lands
@@ -37,7 +37,7 @@ export default function ErrorBoundary({
         <h1 className="text-lg font-semibold">Something Went Wrong</h1>
 
         <p className="mt-2 text-sm text-muted-foreground">
-          {error.message || "The page could not be loaded."}
+          {error.message || "This page couldn't be loaded."}
         </p>
 
         {error.digest ? (

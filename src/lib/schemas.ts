@@ -56,7 +56,7 @@ export const signupSchema = z
     confirm: z.string().min(1, "Re-enter your password."),
   })
   .refine((v) => v.password === v.confirm, {
-    message: "Passwords do not match.",
+    message: "Passwords don't match.",
     path: ["confirm"],
   });
 
@@ -93,7 +93,7 @@ export const userInfoSchema = z.object({
   phone,
   // 1.0 asks for a country here and this port dropped it, because `PUT
   // /onboarding/profile` takes firstName, lastName, phone and jobTitle and
-  // rejects anything else. It is back for the dialling code alone — it is not
+  // rejects anything else. It is back for the dialing code alone — it is not
   // sent anywhere, and no longer decides how many digits the number may have.
   // The address country is still the company form's job, one screen later.
   phoneCountry: z.string().min(1, "Select a country."),
@@ -160,8 +160,6 @@ export const newProjectSchema = z.object({
     .refine((value) => value > new Date().toISOString().slice(0, 10), {
       message: "Pick a date after today.",
     }),
-  /** Optional link back to an earlier project — see PreviousProject. */
-  previousProjectId: z.string().optional(),
 });
 
 export type NewProjectValues = z.infer<typeof newProjectSchema>;
@@ -286,7 +284,7 @@ export const newPasswordSchema = z
     confirm: z.string().min(1, "Re-enter your password."),
   })
   .refine((v) => v.password === v.confirm, {
-    message: "Passwords do not match.",
+    message: "Passwords don't match.",
     path: ["confirm"],
   });
 
@@ -306,7 +304,7 @@ export const otpSchema = z.object({
 const meetingTitle = z.string().trim().min(1, "Enter a title.").max(200, "Use at most 200 characters.");
 const meetingDescription = z.string().trim().max(5000, "Use at most 5,000 characters.");
 
-/** Every meeting is a Teams meeting the server creates (Siddharth, 23 Nov): no link field. */
+/** Every meeting is a Teams meeting the server creates (Siddharth, Nov 23): no link field. */
 export const scheduleMeetingSchema = z.object({
   companyId: z.string().min(1, "Choose who the meeting is with."),
   participantEmail: z.string().trim().min(1, "Choose who the meeting is with."),

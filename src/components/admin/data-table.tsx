@@ -55,7 +55,7 @@ export type Column<T> = {
    * A free-text column needs one. `TableCell`'s cap stops a long value breaking
    * the page but does not set a width: under `table-layout: auto` the slack in
    * a `w-full` table goes to whichever column has the largest max-content, so
-   * the description column took 1062px of 1910px and ellipsised there. The
+   * the description column took 1062px of 1910px and ellipsized there. The
    * width on the header is what that distribution is computed against.
    */
   className?: string;

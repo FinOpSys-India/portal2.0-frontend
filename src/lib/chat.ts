@@ -297,7 +297,7 @@ export const chatApi = {
     attachmentId?: number,
   ): Promise<MessageReaction[] | null> {
     const reaction = reactionName(emoji);
-    if (!reaction) throw new Error(`${emoji} is not one of the reactions.`);
+    if (!reaction) throw new Error(`${emoji} isn't one of the reactions.`);
 
     const data = await put<{ reactions?: BackendReaction[] }>(
       `/chat/messages/${encodeURIComponent(messageId)}/reaction`,

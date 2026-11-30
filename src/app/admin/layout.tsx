@@ -15,7 +15,7 @@ export default async function AdminLayout({
 }: {
   children: React.ReactNode;
 }) {
-  // Companies whose accounting manager was made Inactive (17 Nov). Swallowed:
+  // Companies whose accounting manager was made Inactive (Nov 17). Swallowed:
   // a frame that fails over a reminder is worse than one without it.
   const pending = await adminApi.reassignments().catch(() => []);
 

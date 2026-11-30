@@ -22,7 +22,7 @@ export type SilkProps = {
   speed?: number;
   /** Pattern scale. */
   scale?: number;
-  /** Hex colour of the silk. */
+  /** Hex color of the silk. */
   color?: string;
   /** Grain strength. */
   noiseIntensity?: number;
@@ -124,7 +124,7 @@ function SilkPlane({
   const meshRef = useRef<Mesh>(null);
   const { viewport } = useThree();
 
-  // Built once via a lazy initialiser. Recreating it would reset uTime and
+  // Built once via a lazy initializer. Recreating it would reset uTime and
   // make the pattern jump on every prop change, so the values are synced on
   // the render loop instead.
   const [uniforms] = useState(() =>

@@ -81,7 +81,7 @@ function FormItem({ className, ...props }: React.ComponentProps<"div">) {
         data-slot="form-item"
         // content-start: side by side in a grid, a field with a message makes
         // the row taller and the quiet field's rows would stretch to fill it,
-        // sliding its label and input out of line with its neighbour's.
+        // sliding its label and input out of line with its neighbor's.
         className={cn("grid content-start gap-2", className)}
         {...props}
       />
@@ -99,8 +99,8 @@ function FormLabel({
     <Label
       data-slot="form-label"
       data-error={!!error}
-      // Label keeps its colour on error — the message below and the red field
-      // border carry the state; recolouring the label too shouted three times.
+      // Label keeps its color on error — the message below and the red field
+      // border carry the state; recoloring the label too shouted three times.
       className={className}
       htmlFor={formItemId}
       {...props}

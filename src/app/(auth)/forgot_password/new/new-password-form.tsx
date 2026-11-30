@@ -17,9 +17,9 @@ import { newPasswordSchema, type NewPasswordValues } from "@/lib/schemas";
 /**
  * The last step of a password reset: spend the token, set the password.
  *
- * NO AUTOMATIC SIGN-IN AFTERWARDS. `POST /auth/password-reset/confirm` answers
+ * NO AUTOMATIC SIGN-IN AFTERWARD. `POST /auth/password-reset/confirm` answers
  * with a bare success and no tokens — it revokes the account's sessions rather
- * than opening one, which is the correct behaviour when the reason for a reset
+ * than opening one, which is the correct behavior when the reason for a reset
  * may be that somebody else had the old password. So this lands on the login
  * screen, and says why before it does.
  */
@@ -47,7 +47,7 @@ export function NewPasswordForm({ resetToken }: { resetToken: string }) {
       setFailure(
         err instanceof Error
           ? err.message
-          : "Could not set your password. Start again.",
+          : "Couldn't set your password. Start over.",
       );
     }
   }
@@ -58,7 +58,7 @@ export function NewPasswordForm({ resetToken }: { resetToken: string }) {
         <BackToLogin />
 
         <AuthHeading title="Set a New Password">
-          Pick something you have not used here before.
+          Pick a password you haven't used here before.
         </AuthHeading>
       </div>
 

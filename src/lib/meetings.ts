@@ -377,7 +377,7 @@ export function counterpart(m: Meeting): MeetingPerson {
 }
 
 /**
- * A request nobody accepted before its start time (Siddharth, 23 Nov: Accept
+ * A request nobody accepted before its start time (Siddharth, Nov 23: Accept
  * stays until the meeting starts). The backend never expires one and would
  * still accept it; the screens treat it as history (backend list #13 asks the
  * API to refuse it too).
@@ -622,7 +622,7 @@ export const meetingsApi = {
       "/integrations/microsoft/connect",
     );
     const safe = httpsOnly(url);
-    if (!safe) throw new Error("Microsoft sign-in is not available right now.");
+    if (!safe) throw new Error("Microsoft sign-in isn't available right now.");
     return safe;
   },
 

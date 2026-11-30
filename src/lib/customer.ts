@@ -47,8 +47,6 @@ import {
   type BackendProject,
   type BackendTask,
   type BackendTeammate,
-  type PreviousProject,
-  toPreviousProject,
   serviceGroups,
   type ServiceTab,
 } from "@/lib/portal";
@@ -77,8 +75,6 @@ export interface Project {
   creatorId: string | null;
   /** See ManagedProject.inactive. */
   inactive: boolean;
-  /** See ManagedProject.previousProject. */
-  previousProject: PreviousProject | null;
   /** ISO instant. What the sidebar counts "new since your last visit" from. */
   createdAt: string;
 }
@@ -132,7 +128,7 @@ export const FINOPSYS = "FinOpSys";
  * Everyone on an account, from both sides of it: the customer's own people and
  * the FinOpSys staff serving them.
  *
- * ROLE AND TITLE ARE SEPARATE COLUMNS (17 Nov). Role is what the person is on
+ * ROLE AND TITLE ARE SEPARATE COLUMNS (Nov 17). Role is what the person is on
  * THIS account: Owner, Team Member, "Accounting Manager", "Bookkeeping
  * Specialist". Title is the job title the customer's side typed, the only thing
  * that distinguishes an office manager from a controller.
@@ -446,7 +442,7 @@ export const customerApi = {
    * No Current Plans table on the page it feeds: `GET /companies/:id` answers
    * with `toCompanyAccountRow`, which carries no `servicePlans` — and what this
    * company pays already has a screen of its own at /billing, priced from the
-   * subscription rather than the catalogue.
+   * subscription rather than the catalog.
    *
    * Null is "no such company" only. Reaching one that is not yours is a 403
    * from the service's own per-company check, and that throws rather than
@@ -572,7 +568,6 @@ function toProject(p: BackendProject): Project {
     specialistAvatarUrl: personAvatarUrl(p.specialist),
     creatorId: personId(p.createdBy),
     inactive: p.isActive === false,
-    previousProject: toPreviousProject(p),
     createdAt: p.createdAt,
   };
 }

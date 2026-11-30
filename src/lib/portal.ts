@@ -149,7 +149,7 @@ export interface TaskMove {
 
 /**
  * The moves `PATCH /tasks/:id/status` accepts from this person and this state
- * (the review flow, 25 Nov). The specialist sends finished work for review and
+ * (the review flow, Nov 25). The specialist sends finished work for review and
  * can't complete it; the accounting manager approves it or sends it back, and
  * can reopen completed work. Sending back and reopening need a note.
  */
@@ -194,37 +194,19 @@ export interface BackendProject {
    * whether it was In progress or Completed. Absent reads as active.
    */
   isActive?: boolean;
-  /**
-   * The earlier project this one follows on from, picked when it was opened. A
-   * mention only — nothing is copied or shared. NOT SENT BY ANY ROUTE TODAY
-   * (Pratibha's list #4).
-   */
-  previousProject?: { id: number; projectName: string } | null;
-}
-
-/** A link back to the project this one follows on from. */
-export interface PreviousProject {
-  id: string;
-  name: string;
-}
-
-export function toPreviousProject(p: BackendProject): PreviousProject | null {
-  return p.previousProject
-    ? { id: String(p.previousProject.id), name: p.previousProject.projectName }
-    : null;
 }
 
 /**
  * Completed is final: no new tasks, uploads or status moves until the
  * accounting manager reopens it. Inactive is read-only, like past work
- * (25 Nov). Pickers that file work against a project leave both out.
+ * (Nov 25). Pickers that file work against a project leave both out.
  */
 export const isOpenProject = (p: { status: string; inactive: boolean }): boolean =>
   p.status !== "Completed" && !p.inactive;
 
 /**
  * Mark the rows (documents, tasks) that sit in an inactive project: they stay
- * in every list and read like past work, but nothing on them changes (25 Nov;
+ * in every list and read like past work, but nothing on them changes (Nov 25;
  * the server refuses those writes with 403). A row whose project isn't in
  * `projects` is left open.
  */
@@ -237,7 +219,7 @@ export function lockInactive<T extends { projectId: string | null }>(
 }
 
 /**
- * Mark Completed / Reopen — the accounting manager's call alone (15 Nov). The
+ * Mark Completed / Reopen — the accounting manager's call alone (Nov 15). The
  * route already exists; today it also admits the creator and the specialist,
  * which Pratibha's list #4 narrows.
  */
@@ -267,7 +249,6 @@ export function toManagedProject(p: BackendProject): ManagedProject {
     createdBy: personName(p.createdBy),
     creatorId: personId(p.createdBy),
     inactive: p.isActive === false,
-    previousProject: toPreviousProject(p),
     progress: p.progressBar ?? 0,
     createdOn: usDate(p.createdAt),
   };
@@ -326,7 +307,7 @@ export interface BackendDocument {
   uploadedBy: BackendPerson | null;
   createdAt: string;
   project?: { id: number; projectName: string } | null;
-  /** When the CALLER archived it: the archive is per person (25 Nov). */
+  /** When the CALLER archived it: the archive is per person (Nov 25). */
   archivedAt?: string | null;
 }
 
@@ -524,7 +505,7 @@ export function newSince(
 }
 
 /**
- * The admin's Active switch on a company (25 Nov: admin only for now).
+ * The admin's Active switch on a company (Nov 25: admin only for now).
  * Inactive hides it from the switcher, freezes everything under it and pauses
  * its billing; every record is kept.
  */
@@ -538,7 +519,7 @@ export async function setCompanyActive(
 }
 
 /**
- * Delete a company and everything under it, permanently. Admin only (25 Nov).
+ * Delete a company and everything under it, permanently. Admin only (Nov 25).
  * The server cancels its subscription first.
  */
 export async function deleteCompany(companyId: string): Promise<void> {
@@ -546,7 +527,7 @@ export async function deleteCompany(companyId: string): Promise<void> {
 }
 
 /**
- * Move one document to the caller's own archive (25 Nov: the archive is per
+ * Move one document to the caller's own archive (Nov 25: the archive is per
  * person, so nobody else's list changes). Kept there with no time limit.
  */
 export async function archiveDocument(
@@ -613,7 +594,7 @@ export function documentsMessage(
   }
   const which = failed.length <= 3 ? `: ${failed.join(", ")}` : "";
   const lead = done.length > 0 ? `${files(done.length)} ${verb}. ` : "";
-  return `${lead}${files(failed.length)} could not be ${verb}${which}.`;
+  return `${lead}${files(failed.length)} couldn't be ${verb}${which}.`;
 }
 
 /**
@@ -967,7 +948,7 @@ export function specialistTitle(p: BackendSpecialist): string {
  * NOT ON ANY COMPANY READ. `toTeam` (and `toCompanyMembers` behind the
  * manager's list) builds a team out of `companies.owner_user_id`, the
  * accounting manager and the specialist assignments — staff, plus the one
- * customer who signed up. Everyone the owner invited afterwards is a
+ * customer who signed up. Everyone the owner invited afterward is a
  * `company_members` row, and `GET /teammates` is the only route that lists
  * them: so a company with five colleagues on it showed three faces on every
  * detail screen, all of them ours.
@@ -1029,7 +1010,7 @@ export async function withTeammates<
 }
 
 /**
- * A company that Needs Reassignment (17 Nov): its accounting manager or a
+ * A company that Needs Reassignment (Nov 17): its accounting manager or a
  * specialist on it was made Inactive. `detail` says who, worded once for the
  * popup, the bell and the company page alike.
  */
@@ -1165,7 +1146,7 @@ export async function myProfile(): Promise<MyProfile> {
   return {
     fullName: fullName(me),
     email: me.email,
-    // With the dialling code of the country on the profile; legacy rows hold
+    // With the dialing code of the country on the profile; legacy rows hold
     // national digits alone. The form strips it again for the field.
     phone: withDialCode(me.phone ?? "", me.address?.country ?? ""),
     avatarUrl: me.avatarUrl ?? null,
@@ -1200,7 +1181,7 @@ export function toAddressPayload(values: ProfileValues) {
  */
 export async function saveMyProfile(values: ProfileValues): Promise<void> {
   await patch("/users/me", {
-    // Stored with its dialling code. The field holds national digits beside a
+    // Stored with its dialing code. The field holds national digits beside a
     // country picker, and only the digits used to be sent — see `withDialCode`.
     phone: withDialCode(values.phone, values.country),
     address: toAddressPayload(values),

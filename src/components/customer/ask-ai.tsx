@@ -685,7 +685,7 @@ function Reply({ message }: { message: AssistantMessage }) {
           {message.text}
         </p>
         {message.documents.length ? (
-          <ul aria-label="Matching documents" className="grid gap-2">
+          <ul aria-label="Matching documents" className="grid min-w-0 gap-2">
             {message.documents.map((d) => (
               <DocumentCard key={d.id} doc={d} />
             ))}
@@ -701,7 +701,7 @@ function DocumentCard({ doc }: { doc: AssistantDocument }) {
   const meta = [doc.service, doc.project, doc.owner, doc.uploadedAt].filter(Boolean).join(" · ");
 
   return (
-    <li className="flex items-center gap-3 rounded-xl border border-border bg-card p-2.5">
+    <li className="flex min-w-0 items-center gap-3 rounded-xl border border-border bg-card p-2.5">
       <FileChip name={doc.name} />
       <span className="min-w-0 flex-1">
         <FilePreview name={doc.name} href={href} size={doc.size} className="block max-w-full text-sm font-medium" />

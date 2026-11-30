@@ -18,7 +18,7 @@ export const metadata: Metadata = { title: "Meetings" };
 
 /**
  * Every meeting with the manager's customers, across their companies. Reached
- * from the icon beside the bell, not from the sidebar (Siddharth, 22 Nov).
+ * from the icon beside the bell, not from the sidebar (Siddharth, Nov 22).
  */
 export default async function ManagerMeetingsPage({
   searchParams,

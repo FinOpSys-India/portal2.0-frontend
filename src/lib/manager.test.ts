@@ -55,7 +55,6 @@ function project(over: Partial<ManagedProject>): ManagedProject {
     createdBy: "A Person",
     creatorId: null,
     inactive: false,
-    previousProject: null,
     progress: 0,
     createdOn: "7/02/26",
     ...over,
@@ -93,7 +92,7 @@ assert.ok(!Number.isNaN(parseDeadline("2026-09-15").getTime()));
 assert.ok(parseDeadline("2026-09-08") < parseDeadline("2026-09-15"));
 
 // Nothing to parse stays unparseable rather than becoming the epoch: a project
-// with no deadline must not sort as 1 January 1970 or match "before 2027".
+// with no deadline must not sort as January 1, 1970 or match "before 2027".
 assert.ok(Number.isNaN(parseDeadline("").getTime()));
 
 /* ------------------------------------------------------------- overdue -- */

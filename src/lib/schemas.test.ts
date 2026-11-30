@@ -82,7 +82,7 @@ for (const field of ["firstName", "lastName"] as const) {
 
 // Mismatch must be reported on the confirm field, not the password field.
 const mismatch = signupSchema.safeParse({ ...signup, confirm: "different" });
-assert.equal(errorFor(mismatch, "confirm"), "Passwords do not match.");
+assert.equal(errorFor(mismatch, "confirm"), "Passwords don't match.");
 assert.equal(
   errorFor(
     signupSchema.safeParse({ ...signup, password: "short", confirm: "short" }),
@@ -182,7 +182,7 @@ assert.equal(
 
 /* ------------------------------------------------------- user info (1) -- */
 
-// Step 1 carries a country for the dialling code alone — it is not sent
+// Step 1 carries a country for the dialing code alone — it is not sent
 // anywhere, and it no longer decides how many digits the number may have.
 const validUserInfo = {
   phone: "2133734253",
@@ -206,7 +206,7 @@ assert.ok(errorFor(userInfoSchema.safeParse({ ...validUserInfo, phone: "" }), "p
 assert.equal(dialCode("United States of America"), "+1");
 assert.equal(dialCode("India"), "+91");
 // The list carries the backend's codes, not ISO-3166: "UK" and six withdrawn
-// codes have to be corrected before libphonenumber will recognise them.
+// codes have to be corrected before libphonenumber will recognize them.
 assert.equal(dialCode("United Kingdom"), "+44");
 assert.equal(dialCode("Russia"), "+7");
 assert.equal(dialCode("Serbia"), "+381");
@@ -264,7 +264,7 @@ assert.ok(
     "jobTitle",
   ),
 );
-// Every box unticked is caught here rather than by the 400 the server would
+// Every box unchecked is caught here rather than by the 400 the server would
 // answer with — the dialog can say so without sending anything.
 assert.equal(
   errorFor(
@@ -334,7 +334,7 @@ const schedule = {
   time: "14:00",
 };
 
-// Every meeting is a Teams meeting (Siddharth, 23 Nov): there is no link to give.
+// Every meeting is a Teams meeting (Siddharth, Nov 23): there is no link to give.
 assert.ok(scheduleMeetingSchema.safeParse(schedule).success, "a Teams meeting needs no link");
 assert.equal(
   "meetingLink" in scheduleMeetingSchema.parse({ ...schedule, meetingLink: "https://zoom.us/j/1" }),

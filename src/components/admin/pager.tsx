@@ -146,7 +146,7 @@ export function PageSizeBox({ size }: { size: number }) {
         min={PAGE_SIZE}
         max={Math.max(...PAGE_SIZES)}
         // The arrows move a row-count, so they move in tens like the list
-        // behind them. A typed 15 is still honoured — this steers, not limits.
+        // behind them. A typed 15 is still honored — this steers, not limits.
         step={PAGE_SIZE}
         list={`${id}-options`}
         onBlur={(event) => commit(event.currentTarget)}

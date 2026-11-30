@@ -37,7 +37,7 @@ export type FilteredCsv = { csv: string; filename: string; count: number };
  *   `all`      re-queries the backend, which holds rows this page never loaded
  *              and is the authority on what the account contains.
  *   `filtered` is built from the rows ON SCREEN, because that is the only thing
- *              that can honour the filters. `?f=` is applied by the table over
+ *              that can honor the filters. `?f=` is applied by the table over
  *              the rows it was handed — the export endpoint has never heard of
  *              it, so "give me the filtered ones" is not a request that can be
  *              made of the server.
@@ -66,7 +66,7 @@ function ExportMenu({
       // that saves instantly there is otherwise no sign the click did anything.
       toast.success("Export downloaded.");
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Could not export that.");
+      toast.error(err instanceof Error ? err.message : "Couldn't export that. Try again.");
     } finally {
       setPending(false);
     }

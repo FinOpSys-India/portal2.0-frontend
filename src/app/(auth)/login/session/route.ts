@@ -15,7 +15,7 @@ import { ACCESS_TOKEN_COOKIE } from "@/lib/backend";
  * dependency, any pasted console snippet to lift.
  *
  * A cookie set from a RESPONSE can be HttpOnly, which is the whole reason this
- * route exists. It is the same trick, and the same neighbourhood, as
+ * route exists. It is the same trick, and the same neighborhood, as
  * ../logout/route.ts — under `/login` deliberately, because the proxy's matcher
  * excludes that prefix, so this answers while there is no access cookie yet,
  * which is exactly when it is called.

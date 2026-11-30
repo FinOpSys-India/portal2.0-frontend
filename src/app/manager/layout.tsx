@@ -39,7 +39,7 @@ async function UnreadBell() {
   return (
     <NotificationBell
       items={[
-        // Needs Reassignment first (17 Nov): it is work, not a message.
+        // Needs Reassignment first (Nov 17): it is work, not a message.
         ...reassignmentNotifications(pending, "specialist"),
         ...unreadConversations(conversations).map((c) => ({
           id: c.id,
@@ -95,7 +95,7 @@ export default async function ManagerLayout({
   return (
     <ManagerShell
       user={{ name: profile.fullName, email: profile.email, avatarUrl: profile.avatarUrl }}
-      // Inactive companies are frozen (16 Nov): off the switcher, name kept
+      // Inactive companies are frozen (Nov 16): off the switcher, name kept
       // on the Companies list.
       companies={companies
         .filter((c) => !c.inactive)

@@ -91,7 +91,7 @@ export function AddCompany({ accountEmail }: { accountEmail: string }) {
       // appended to the alert rather than dropped.
       const stray = applyCompanyFieldErrors(err, form.setError);
       const message =
-        err instanceof Error ? err.message : "Could not save your company.";
+        err instanceof Error ? err.message : "Couldn't save your company. Try again.";
       setFailure(stray.length ? `${message} (${stray.join("; ")})` : message);
     }
   }

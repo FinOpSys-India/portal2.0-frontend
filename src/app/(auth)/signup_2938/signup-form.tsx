@@ -106,7 +106,7 @@ export function SignupForm({ invite }: { invite: Invite }) {
       router.replace(await landingPathFor(session));
     } catch (err) {
       setFailure(
-        err instanceof Error ? err.message : "Could not create your account.",
+        err instanceof Error ? err.message : "Couldn't create your account. Try again.",
       );
     }
   }
@@ -180,7 +180,7 @@ export function SignupForm({ invite }: { invite: Invite }) {
               placeholder="At least 8 characters"
             />
 
-            {/* Bars carry the judgement; the word names it for screen readers. */}
+            {/* Bars carry the judgment; the word names it for screen readers. */}
             {strength ? (
               <div className="flex items-center gap-2">
                 <div className="flex flex-1 gap-1" aria-hidden>

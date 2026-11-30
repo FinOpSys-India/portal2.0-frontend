@@ -34,7 +34,7 @@ export interface DeletableDoc {
   /** Absent on the project pages, where every file is that page's project. */
   project?: string | null;
   size: number;
-  /** The reader uploaded it, so Delete is theirs. Set when it's ticked. */
+  /** The reader uploaded it, so Delete is theirs. Set when it's checked. */
   mine?: boolean;
 }
 
@@ -55,7 +55,7 @@ const SelectionContext = React.createContext<{
 } | null>(null);
 
 /**
- * Holds the ticked files for one list.
+ * Holds the checked files for one list.
  *
  * Wraps the server-rendered table rather than living in it: the table is a
  * Server Component, so the checkboxes in its cells and the bar above it meet
@@ -91,9 +91,9 @@ export function DocumentSelection({ children }: { children: React.ReactNode }) {
 }
 
 /**
- * A row’s checkbox. Anyone who can see a document can tick it, because the
- * archive is per person (25 Nov); Delete in the bar stays the uploader’s.
- * A document in an inactive project can’t be ticked: nothing on it changes.
+ * A row’s checkbox. Anyone who can see a document can check it, because the
+ * archive is per person (Nov 25); Delete in the bar stays the uploader’s.
+ * A document in an inactive project can’t be checked: nothing on it changes.
  *
  * Renders nothing outside a `DocumentSelection`, so a list that never offers
  * bulk delete can share the same row markup.
@@ -137,7 +137,7 @@ export type DocumentsAction = "delete" | "archive";
 
 /**
  * "N selected · size · Clear · Archive (or Unarchive) · Delete", shown only
- * while something is ticked. Delete only when every ticked file is the
+ * while something is checked. Delete only when every checked file is the
  * reader's own: the server refuses anyone else’s.
  */
 export function SelectionBar({
@@ -253,7 +253,7 @@ export function DocumentsDialog({
     if (failed.length) toast.error(message);
     else toast.success(message);
 
-    // The finished go from the selection; the failures stay ticked to retry.
+    // The finished go from the selection; the failures stay checked to retry.
     selection?.drop(done);
     setPending(false);
     onOpenChange(false);
@@ -498,7 +498,7 @@ export function HoldDeleteDialog({
       }
     } catch (err) {
       toast.error(
-        err instanceof Error && err.message ? err.message : `${name} could not be deleted.`,
+        err instanceof Error && err.message ? err.message : `${name} couldn't be deleted.`,
       );
       onOpenChange(false);
     }
@@ -511,7 +511,7 @@ export function HoldDeleteDialog({
         <DialogHeader>
           <DialogTitle>Delete {name}?</DialogTitle>
         </DialogHeader>
-        {/* Before → after (17 Nov): there, then gone. */}
+        {/* Before → after (Nov 17): there, then gone. */}
         <Handover
           ready
           tone="destructive"
@@ -579,7 +579,7 @@ export function ProjectDeleteWarning({
  * Delete Project, for its creator only — the page decides that (Sir, Q2).
  * Takes everything under the project, never the company (Q4).
  *
- * A header button beside Export CSV (15 Nov), not a red section at the foot.
+ * A header button beside Export CSV (Nov 15), not a red section at the foot.
  */
 export function DeleteProject({
   projectId,

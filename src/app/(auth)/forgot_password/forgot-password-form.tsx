@@ -51,7 +51,7 @@ export function ForgotPasswordForm() {
       );
     } catch (err) {
       setFailure(
-        err instanceof Error ? err.message : "Could not send the email.",
+        err instanceof Error ? err.message : "Couldn't send the email. Try again.",
       );
     }
   }

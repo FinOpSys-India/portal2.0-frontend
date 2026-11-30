@@ -38,7 +38,7 @@ const MeetingsCalendar = dynamic(
  * Companies" entry and `ScopeMemory` writes the last company back into every
  * URL, so a page that followed it could never show the whole book — and a
  * request waiting on one company must not hide while the manager is looking
- * at another (Siddharth, 22 Nov). The filter lives in this page only.
+ * at another (Siddharth, Nov 22). The filter lives in this page only.
  */
 export function ManagerMeetings({
   meetings,

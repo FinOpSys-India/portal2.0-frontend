@@ -182,7 +182,7 @@ function standing(m: Meeting, viewer: Viewer): string {
     const answer = m.participants.find((p) => p.userId === person.userId)?.response;
     if (answer === "ACCEPTED") return `Accepted by ${person.name}`;
     if (answer === "DECLINED") return `${person.name} declined`;
-    return `${person.name} has not replied yet`;
+    return `${person.name} hasn't replied yet`;
   }
   if (m.canRespond && answerable(m)) return "Join shows here once you accept.";
   return m.teams ? "Teams meeting" : "";

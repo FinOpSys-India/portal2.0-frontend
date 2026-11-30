@@ -95,7 +95,6 @@ export default async function ProjectsPage({
         <NewProject
           workspaceId={workspace}
           service={service}
-          projects={projects.map(({ id, name }) => ({ id, name }))}
         />
       }
       rows={rows}
@@ -156,7 +155,7 @@ export default async function ProjectsPage({
             ),
         },
         {
-          // The creator's Inactive / Edit / Delete (15 Nov); empty for anyone
+          // The creator's Inactive / Edit / Delete (Nov 15); empty for anyone
           // else, same rule as the project page.
           header: "Actions",
           filter: false,

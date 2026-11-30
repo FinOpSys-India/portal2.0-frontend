@@ -40,7 +40,7 @@ import {
  *
  * "Company" stays singular against the plural rule because the destination is
  * singular: a customer has exactly one company here, and the page is titled
- * "Company". The rule is that a label names where it goes — pluralising this
+ * "Company". The rule is that a label names where it goes — pluralizing this
  * one would promise a list that does not exist.
  */
 const SEGMENTS = [

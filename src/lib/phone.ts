@@ -3,7 +3,7 @@ import { getCountryCallingCode, isSupportedCountry, type CountryCode } from "lib
 import { countryCode } from "@/lib/countries";
 
 /**
- * The dialling code beside a phone field, and nothing else.
+ * The dialing code beside a phone field, and nothing else.
  *
  * THIS FILE USED TO VALIDATE THE NUMBER TOO — per-country digit counts from
  * libphonenumber's length tables, plus a matching cap on the input. It was
@@ -47,7 +47,7 @@ export function dialCode(country: string): string {
 }
 
 /**
- * A number as it should be STORED: the country's dialling code, then the digits.
+ * A number as it should be STORED: the country's dialing code, then the digits.
  *
  * Every phone field in this app is a country picker beside a box of national
  * digits, and only the digits were ever sent. So the record held `8887502268`

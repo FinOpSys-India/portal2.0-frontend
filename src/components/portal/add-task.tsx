@@ -101,7 +101,7 @@ export function AddTask({
       router.refresh();
     } catch (err) {
       setFailure(
-        err instanceof Error ? err.message : "Could not add the task.",
+        err instanceof Error ? err.message : "Couldn't add the task. Try again.",
       );
     }
   }
@@ -131,8 +131,8 @@ export function AddTask({
           // against. Said here rather than by disabling the trigger: a dead
           // button is the same dead end without the reason.
           <p className="text-sm text-muted-foreground">
-            You have no projects at this company yet. A task is filed against a
-            project, so there is nothing to add one to.
+            You don't have any projects at this company yet. A task belongs to a
+            project, so there's nothing to add one to.
           </p>
         ) : (
           <Form {...form}>

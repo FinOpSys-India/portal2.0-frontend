@@ -4,7 +4,7 @@ import { AUTH_PANELS, AuthShell } from "@/components/auth/auth-shell";
 import { LoginForm } from "../login-form";
 
 export const metadata: Metadata = {
-  title: "Login – FinOpSys",
+  title: "Log In – FinOpSys",
 };
 
 export default function LoginPage() {

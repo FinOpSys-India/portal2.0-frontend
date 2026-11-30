@@ -99,7 +99,7 @@ function localTime(iso: string) {
  * Schedule (manager) or request (customer) a meeting, as a full page laid out
  * like a booking page: details on the left, a month in the middle, the day's
  * times on the right, and the summary with the button underneath
- * (Siddharth, 22 Nov: "full view", after Calendly).
+ * (Siddharth, Nov 22: "full view", after Calendly).
  *
  * The customer only ever picks from the manager's free times; the API refuses
  * anything else. The manager may pick any hour — "Other Time" — and the API
@@ -259,7 +259,7 @@ export function BookingView(props: Props) {
       const viewer = schedule ? "manager" : "customer";
       await meetingsApi
         .sendNote(noteTarget(created, viewer), meetingNote(created, schedule ? "scheduled" : "requested", timeZone))
-        .catch(() => toast.error("The meeting is saved, but the chat note was not sent."));
+        .catch(() => toast.error("The meeting is saved, but the chat note wasn't sent."));
       toast.success(schedule ? "Meeting scheduled." : "Request sent.");
       router.push(backHref);
     } catch (err) {
@@ -440,7 +440,7 @@ export function BookingView(props: Props) {
 
           {schedule ? (
             // Every meeting is a Teams meeting on the manager's own calendar
-            // (Siddharth, 23 Nov); there is no other kind to choose.
+            // (Siddharth, Nov 23); there is no other kind to choose.
             teamsReady ? (
               <p className="flex gap-2 rounded-lg border border-border p-3 text-sm">
                 <Video className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
@@ -490,7 +490,7 @@ export function BookingView(props: Props) {
           <p className="text-xs text-muted-foreground">
             {schedule
               ? `Times are in your time zone, ${zoneLongName(timeZone)}.`
-              : "Monday to Friday, at least 24 hours from now."}
+              : "Monday through Friday, at least 24 hours from now."}
           </p>
         </section>
 

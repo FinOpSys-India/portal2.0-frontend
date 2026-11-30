@@ -183,7 +183,7 @@ assert.equal(
   null,
 );
 
-// The review flow (25 Nov), as PATCH /tasks/:id/status enforces it. The
+// The review flow (Nov 25), as PATCH /tasks/:id/status enforces it. The
 // specialist sends work for review and can't complete it or touch it again
 // until the manager has; the manager approves or sends back (note required)
 // and reopens completed work (note required).
@@ -625,11 +625,11 @@ assert.equal(documentsMessage("deleted", ["Q3.pdf"], []), "Q3.pdf deleted.");
 assert.equal(documentsMessage("deleted", ["a", "b", "c"], []), "3 documents deleted.");
 assert.equal(
   documentsMessage("deleted", ["a", "b"], ["W-2.pdf"]),
-  "2 documents deleted. 1 document could not be deleted: W-2.pdf.",
+  "2 documents deleted. 1 document couldn't be deleted: W-2.pdf.",
 );
 assert.equal(
   documentsMessage("archived", [], ["a", "b", "c", "d"]),
-  "4 documents could not be archived.",
+  "4 documents couldn't be archived.",
 );
 
 /* -------------------------------------------------------- project tabs -- */
@@ -691,7 +691,7 @@ assert.equal(mapped.inactive, false);
 assert.equal(toManagedProject({ ...project, isActive: true }).inactive, false);
 assert.equal(toManagedProject({ ...project, isActive: false }).inactive, true);
 
-// Read-only (25 Nov): an inactive project leaves the pickers, and its rows
+// Read-only (Nov 25): an inactive project leaves the pickers, and its rows
 // stay in every list, locked. A row with no project, or one not in the list,
 // stays open.
 assert.equal(isOpenProject({ status: "In progress", inactive: true }), false);
@@ -712,7 +712,7 @@ assert.deepEqual(
   ],
 );
 
-// Staff Inactive (17 Nov): "Name (inactive)", never "former employee", and the
+// Staff Inactive (Nov 17): "Name (inactive)", never "former employee", and the
 // line a company that Needs Reassignment shows for each Inactive specialist.
 assert.equal(personName({ firstName: "Jane", lastName: "Doe" }), "Jane Doe");
 assert.equal(

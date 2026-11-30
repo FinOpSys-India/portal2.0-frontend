@@ -31,21 +31,27 @@ import {
  * NOT AN ACCESSIBILITY DEVICE. A tooltip is a mouse affordance; the callers
  * here keep the same names in a visually hidden list, which is what a screen
  * reader and a keyboard actually reach.
+ *
+ * PASSES THROUGH WHAT IT IS GIVEN. Under another `asChild` trigger (a dialog's,
+ * say) Slot hands this component the ref and handlers meant for the button;
+ * they go on to the tooltip trigger, which merges them onto the child, so both
+ * the tooltip and the dialog still open.
  */
 export function Hint({
   label,
   children,
+  ...props
 }: {
   /** The long form. Nothing is rendered when it is empty. */
   label: string;
   children: React.ReactNode;
-}) {
+} & React.ComponentProps<typeof TooltipTrigger>) {
   if (!label) return children;
 
   return (
     <TooltipProvider delayDuration={150}>
       <Tooltip>
-        <TooltipTrigger asChild>{children}</TooltipTrigger>
+        <TooltipTrigger asChild {...props}>{children}</TooltipTrigger>
         <TooltipContent sideOffset={6}>{label}</TooltipContent>
       </Tooltip>
     </TooltipProvider>

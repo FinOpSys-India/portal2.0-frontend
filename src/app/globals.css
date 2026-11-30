@@ -55,14 +55,14 @@
  * Portal 2.0 auth theme.
  *
  * #7F56D9 is carried over from 1.0 — it is the brand. Everything else is
- * rebuilt: a real neutral ramp instead of 1.0's ad-hoc greys (#252525,
+ * rebuilt: a real neutral ramp instead of 1.0's ad-hoc grays (#252525,
  * #313131, #525252, #9E9E9E, #CDCDCD, #DCDCDC, #E6E6E6, #EEE, #F2F2F2 were
  * all in use, most of them a few points apart and none of them systematic).
  */
 :root {
   /* Surfaces taken from the deployed portal at portal.finopsys.ai
      (--color-page-bg, --color-surface, --color-card-bg, --color-border), so
-     this app sits on the same greys as the rest of the product. */
+     this app sits on the same grays as the rest of the product. */
   --background: #f0f2f5;
   --foreground: oklch(0.21 0.01 285);
   --card: #ffffff;
@@ -78,7 +78,7 @@
      carries the invited email. Darkened until it clears 4.5 there. */
   --muted-foreground: oklch(0.52 0.014 285);
   /* Hover surface: the portal's --color-primary-light. A light purple tint of
-     the brand rather than a neutral grey, so pointing at something reads as
+     the brand rather than a neutral gray, so pointing at something reads as
      "this is ours". */
   --accent: #ede9fe;
   --accent-foreground: oklch(0.38 0.14 300);
@@ -104,7 +104,7 @@
   --sidebar-primary: oklch(0.205 0 0);
   --sidebar-primary-foreground: oklch(0.985 0 0);
   /* Hover surface in the sidebar: the same light purple as the rest of the
-     app, so pointing at a nav item reads as brand rather than neutral grey. */
+     app, so pointing at a nav item reads as brand rather than neutral gray. */
   --sidebar-accent: #ede9fe;
   --sidebar-accent-foreground: oklch(0.38 0.14 300);
   --sidebar-border: #e5e7eb;

@@ -41,7 +41,7 @@ import {
 function summarize(selected: string[], companies: Workspace[]): string {
   if (selected.length === 0) return "Select companies";
   if (selected.length > 2) return `${selected.length} companies`;
-  // Ordered by the list rather than by when each box was ticked, so the trigger
+  // Ordered by the list rather than by when each box was checked, so the trigger
   // reads the same as the menu behind it.
   return companies
     .filter((c) => selected.includes(c.id))
@@ -54,7 +54,7 @@ function summarize(selected: string[], companies: Workspace[]): string {
  *
  * The company list is the point of the dialog, not decoration: an invitation
  * is what creates the teammate's `company_members` rows at sign-up, so the
- * boxes ticked here are the whole of what that person will ever be able to
+ * boxes checked here are the whole of what that person will ever be able to
  * open. It used to be the workspace in the URL and nothing else.
  */
 export function InviteTeammate({
@@ -70,14 +70,14 @@ export function InviteTeammate({
   const [failure, setFailure] = React.useState<string | null>(null);
 
   /*
-   * The open workspace starts ticked — inviting someone onto the company you
+   * The open workspace starts checked — inviting someone onto the company you
    * are looking at is the common case — but only when it is one of the
    * companies offered.
    *
    * The guard is not defensive noise: once the backend counts `company_members`
    * a customer reaches companies they do NOT own, and the invite list is
    * owner-only. Ticking the open workspace unconditionally would then pre-select
-   * an id absent from the menu — a box the owner cannot see or untick, sent to
+   * an id absent from the menu — a box the owner cannot see or uncheck, sent to
    * an endpoint that answers 403 COMPANY_ACCESS_DENIED.
    */
   const defaults: InviteTeammateValues = {
@@ -107,7 +107,7 @@ export function InviteTeammate({
       router.refresh();
     } catch (err) {
       setFailure(
-        err instanceof Error ? err.message : "Could not send the invite.",
+        err instanceof Error ? err.message : "Couldn't send the invite. Try again.",
       );
     }
   }

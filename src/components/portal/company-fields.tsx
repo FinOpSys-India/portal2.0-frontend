@@ -137,7 +137,7 @@ export function CompanyFields({
         placeholder="billing@yourcompany.com"
       />
 
-      {/* Dialling code and digit count both follow the country chosen above. */}
+      {/* Dialing code and digit count both follow the country chosen above. */}
       <PhoneField
         control={control}
         name="phone"

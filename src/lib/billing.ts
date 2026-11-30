@@ -10,10 +10,10 @@
  * `403 COMPANY_ACCESS_DENIED` here, so a manager's screens are priced from
  * `GET /accounting-manager/companies` instead (see `toPlans`), never from these.
  *
- * NO AMOUNT EVER TRAVELS TOWARDS STRIPE. The client names an option id; the
+ * NO AMOUNT EVER TRAVELS TOWARD STRIPE. The client names an option id; the
  * server resolves it to a plan code, a `service_plans` row and a Stripe price.
  * The amounts read back here are for display: at checkout they come from that
- * catalog, and afterwards from `company_subscription_items.unit_amount`, the
+ * catalog, and afterward from `company_subscription_items.unit_amount`, the
  * price captured at purchase — which is why a subscriber who bought at $249
  * keeps reading $249 after the list price moves.
  */

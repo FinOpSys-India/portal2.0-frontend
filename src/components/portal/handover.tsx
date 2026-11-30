@@ -7,7 +7,7 @@ import { InitialsAvatar } from "@/components/admin/initials-avatar";
 import { cn } from "@/lib/utils";
 
 /**
- * The popups' one design language (17 Nov): what it is now → what it becomes,
+ * The popups' one design language (Nov 17): what it is now → what it becomes,
  * each side an avatar with its caption below. Reassign, Make Inactive and
  * Delete all draw it, so a confirmation reads the same everywhere.
  *

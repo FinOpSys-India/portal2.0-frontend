@@ -20,7 +20,7 @@ export type PillOption = { id: string; name: string };
  *
  * Shared rather than written beside each pill: the bar reads the same whether
  * the reader is a customer on their own companies or a manager on their book,
- * and a pill with no label is a brand-coloured button that says a company name
+ * and a pill with no label is a brand-colored button that says a company name
  * and nothing about what pressing it does.
  *
  * Hidden below `sm` — the bar there is the menu trigger, the pill, the bell and

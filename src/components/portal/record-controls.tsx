@@ -47,7 +47,7 @@ import {
 } from "@/lib/portal";
 
 /**
- * What a frozen company shows in place of its contents (16 Nov): it keeps its
+ * What a frozen company shows in place of its contents (Nov 16): it keeps its
  * name on screen, and nothing inside it opens.
  */
 export function FrozenNotice({ children }: { children: React.ReactNode }) {
@@ -71,7 +71,7 @@ export function FrozenProject() {
 
 /**
  * The line over an inactive project's page. Unlike a company, an inactive
- * project reads like past work (25 Nov): its tasks and documents open, and
+ * project reads like past work (Nov 25): its tasks and documents open, and
  * nothing on it changes until its creator makes it active again.
  */
 export function InactiveProjectNotice({ creator }: { creator: boolean }) {
@@ -131,7 +131,7 @@ function ActiveSwitch({
       if (!active && leaveTo) router.push(leaveTo);
       else router.refresh();
     } catch (err) {
-      toast.error(failure(err, `${name} could not be changed.`));
+      toast.error(failure(err, `${name} couldn't be changed.`));
     } finally {
       setPending(false);
     }
@@ -142,7 +142,7 @@ function ActiveSwitch({
   return (
     <>
       {/* One switch, two sizes: a table row's has no label, so it sits in
-          the Actions column beside Delete (17 Nov). */}
+          the Actions column beside Delete (Nov 17). */}
       <button
         type="button"
         role="switch"
@@ -177,7 +177,7 @@ function ActiveSwitch({
           <DialogHeader>
             <DialogTitle>Make {name} Inactive?</DialogTitle>
           </DialogHeader>
-          {/* Before → after (17 Nov): the same thing, switched off. */}
+          {/* Before → after (Nov 17): the same thing, switched off. */}
           <Handover
             ready
             tone="muted"
@@ -222,7 +222,7 @@ function ActiveSwitch({
 }
 
 /**
- * The admin's Active switch on an accounting manager or specialist (17 Nov).
+ * The admin's Active switch on an accounting manager or specialist (Nov 17).
  * Staff are never deleted (Sir, Q17). Making them Inactive never waits on
  * their work: their companies show Needs Reassignment until someone takes
  * them over.
@@ -254,7 +254,7 @@ export function StaffActiveSwitch({
 }
 
 /**
- * The admin's Active switch on a company (25 Nov: admin only for now; the
+ * The admin's Active switch on a company (Nov 25: admin only for now; the
  * owner has none). Making it active again switches it straight back on, and
  * the server resumes its billing.
  */
@@ -307,10 +307,10 @@ export function ProjectActiveSwitch({
 }
 
 /**
- * Mark Completed / Reopen on the accounting manager's project page (15 Nov).
+ * Mark Completed / Reopen on the accounting manager's project page (Nov 15).
  *
  * Completing asks once — it's the final confirmation, and the customer is told
- * to have a look. Reopening is immediate: it's how the customer's "this isn't
+ * to take a look. Reopening is immediate: it's how the customer's "this isn't
  * done" (asked in chat) gets answered, and it takes nothing away.
  */
 export function ProjectCompletion({
@@ -321,7 +321,7 @@ export function ProjectCompletion({
 }: {
   projectId: string;
   name: string;
-  /** In review once every task is done (25 Nov), then the manager completes it. */
+  /** In review once every task is done (Nov 25), then the manager completes it. */
   status: ProjectStatus;
   /** Tasks not yet Completed — completing anyway is allowed, with a warning. */
   openTasks: number;
@@ -340,7 +340,7 @@ export function ProjectCompletion({
       setConfirming(false);
       router.refresh();
     } catch (err) {
-      toast.error(failure(err, `${name} could not be changed.`));
+      toast.error(failure(err, `${name} couldn't be changed.`));
     } finally {
       setPending(false);
     }
@@ -416,13 +416,13 @@ export function ProjectCompletion({
 }
 
 /**
- * Delete Company. Admin only for now (25 Nov).
+ * Delete Company. Admin only for now (Nov 25).
  *
  * Deleting takes everything under the company, for everyone, and nothing
  * brings it back (Sir, Q5). Works from Active or Inactive — there is no forced
  * sequence.
  *
- * A header button beside the Active switch (17 Nov), as `DeleteProject` is —
+ * A header button beside the Active switch (Nov 17), as `DeleteProject` is —
  * not a red section at the foot.
  */
 export function DeleteCompany({
@@ -475,7 +475,7 @@ function CompanyDeleteWarning() {
 
 /**
  * The admin Companies table's Actions cell: Make Inactive / Active and
- * Delete, with the same popups as the company page (17 Nov).
+ * Delete, with the same popups as the company page (Nov 17).
  *
  * `relative z-10` lifts the buttons over the row's stretched link, as in
  * `ProjectRowActions`.
@@ -522,7 +522,7 @@ export function CompanyRowActions({
 
 /**
  * Edit Project: name and deadline, in a popup. Creator only, like Inactive and
- * Delete (15 Nov) — the caller decides that.
+ * Delete (Nov 15) — the caller decides that.
  */
 function EditProjectDialog({
   project,
@@ -556,7 +556,7 @@ function EditProjectDialog({
       toast.success(`${name} saved.`);
       router.refresh();
     } catch (err) {
-      setError(failure(err, `${project.name} could not be saved.`));
+      setError(failure(err, `${project.name} couldn't be saved.`));
     }
   }
 
@@ -612,7 +612,7 @@ interface RowProject {
 
 /**
  * The Projects table's Actions cell: Make Inactive / Active, Edit, Delete —
- * the creator's three, with the same popups as the project page (15 Nov).
+ * the creator's three, with the same popups as the project page (Nov 15).
  * Edit leaves while the project is inactive.
  * Anyone else gets an empty cell.
  *

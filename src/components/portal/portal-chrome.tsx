@@ -110,7 +110,7 @@ export function NotificationBell({ items = [] }: { items?: Notification[] }) {
                 <BellRow item={item}>
                   <span className="flex w-full flex-col gap-1.5 px-4 py-3">
                     {/* WHO, and WHEN. The name leads because it is what the
-                          reader recognises; the date is the least of it, so it
+                          reader recognizes; the date is the least of it, so it
                           sits right-aligned and small. */}
                     <span className="flex items-baseline gap-3">
                       <span className="min-w-0 flex-1 truncate text-sm font-semibold">

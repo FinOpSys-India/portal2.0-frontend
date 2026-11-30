@@ -11,7 +11,7 @@ import { initialsOf, tintFor } from "./initials-avatar";
 assert.equal(initialsOf("Priya Nair"), "PN");
 assert.equal(initialsOf("Maya Reyes"), "MR");
 
-// Middle names must not take the second slot; the surname does.
+// Middle names must not take the second slot; the last name does.
 assert.equal(initialsOf("Ada Beatrice King"), "AK");
 
 // Single word: two letters beats one lonely character.
@@ -31,11 +31,11 @@ assert.equal(initialsOf("   "), "?");
 
 /* ------------------------------------------------------------- tints ---- */
 
-// Same person, same colour — every call, every page. A tint that changed on
+// Same person, same color — every call, every page. A tint that changed on
 // reload would be worse than no tint at all.
 assert.deepEqual(tintFor("Priya Nair"), tintFor("Priya Nair"));
 
-// Casing and stray whitespace must not shift the colour, since the same
+// Casing and stray whitespace must not shift the color, since the same
 // person appears differently punctuated across records.
 assert.deepEqual(tintFor("priya nair"), tintFor("  Priya   Nair "));
 

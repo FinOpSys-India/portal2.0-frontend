@@ -38,7 +38,7 @@ import { specialistApi } from "@/lib/specialist";
  * task on is the one thing this screen exists to do.
  *
  * The menu offers only what `PATCH /tasks/:id/status` accepts from this
- * person and this state (`taskMoves`, the review flow of 25 Nov). With nothing
+ * person and this state (`taskMoves`, the review flow of Nov 25). With nothing
  * to offer — a specialist's task in review, or any task in an inactive
  * project — it's a plain badge, not a menu with no items.
  */
@@ -81,7 +81,7 @@ export function TaskStatusMenu({
       // message, so a failed move used to leave the old status on screen and
       // say nothing, which reads as a click that did not register.
       toast.error(
-        err instanceof Error ? err.message : "Could not move that task.",
+        err instanceof Error ? err.message : "Couldn't move that task. Try again.",
       );
     } finally {
       setPending(false);
@@ -177,7 +177,7 @@ function ReviewDialog({
         setError(
           err instanceof Error && err.message
             ? err.message
-            : `${name} could not be moved.`,
+            : `${name} couldn't be moved.`,
         );
       }
     }

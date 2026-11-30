@@ -45,7 +45,7 @@ const saved: CompanyRecord = {
   companyName: "Harbor Coffee Roasters",
   companyType: "S_CORPORATION",
   companyEmail: "billing@harbor.example.com",
-  // Stored with its dialling code, which is how every number is saved now.
+  // Stored with its dialing code, which is how every number is saved now.
   companyPhone: "+1 2133734253",
   employeeCount: 4,
   // DECIMAL(18,2) on the way out — the floor of the "$500K – $2M" band.

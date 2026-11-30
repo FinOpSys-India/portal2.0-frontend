@@ -107,12 +107,12 @@ export default async function BillingPage({
             </Field>
           </div>
 
-          {/* A subscription that is still ACTIVE but already cancelled looks
+          {/* A subscription that is still ACTIVE but already canceled looks
               identical to a healthy one on every other field, and the customer
               finds out when it stops. Said here instead. */}
           {sub.cancelAtPeriodEnd ? (
             <p className="mt-4 rounded-lg bg-destructive/10 px-3 py-2 text-sm text-destructive">
-              Cancelled. Your services stay live until{" "}
+              Canceled. Your services stay live until{" "}
               {stamp(sub.currentPeriodEnd)}.
             </p>
           ) : null}

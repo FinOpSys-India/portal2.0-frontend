@@ -424,7 +424,7 @@ export const api = {
    */
   createCompany(input: CompanyInput, idempotencyKey: string): Promise<CompanyCreated> {
     // HEADER, not body. `validateCompanyOnboarding` calls `rejectUnknown` on
-    // the body, so the key travelling inside it 400s the request that was
+    // the body, so the key traveling inside it 400s the request that was
     // supposed to be safe to retry — the one call that most needs to succeed.
     return post("/onboarding/company", input, {
       "Idempotency-Key": idempotencyKey,
@@ -466,7 +466,10 @@ export const api = {
     return { checkoutUrl: data.checkoutUrl, sessionId: data.checkoutSessionId };
   },
 
-  /** Where Stripe returns to. Normalized to paid/processing/pending/cancelled/failed. */
+  /**
+   * Where Stripe returns to. Normalized to paid/processing/pending/cancelled/failed
+   * (`cancelled` is the backend's spelling).
+   */
   checkoutStatus(sessionId: string): Promise<{ status: string }> {
     return get(`/billing/checkout-status?sessionId=${encodeURIComponent(sessionId)}`);
   },

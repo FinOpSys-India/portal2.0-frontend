@@ -58,7 +58,7 @@ export function ProfileForm({
     resolver: zodResolver(profileSchema),
     defaultValues: {
       // National digits for the field; the picker beside it carries the code.
-      // Saved numbers hold their dialling code — see `withDialCode`.
+      // Saved numbers hold their dialing code — see `withDialCode`.
       phone: stripDialCode(profile.phone, profile.country),
       addressLine1: profile.addressLine1,
       city: profile.city,
@@ -85,7 +85,7 @@ export function ProfileForm({
       // looking at is not the one place still showing the old number.
       router.refresh();
     } catch (err) {
-      setFailure(err instanceof Error ? err.message : "Could not save.");
+      setFailure(err instanceof Error ? err.message : "Couldn't save. Try again.");
     }
   }
 
@@ -104,7 +104,7 @@ export function ProfileForm({
             {/*
               The country lives in the address section further down — the same
               one the phone is validated against, so changing it re-checks the
-              number rather than leaving a stale dialling code above it.
+              number rather than leaving a stale dialing code above it.
             */}
             <PhoneField
               control={form.control}

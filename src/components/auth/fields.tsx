@@ -47,10 +47,10 @@ import { cn } from "@/lib/utils";
  * roomy horizontal padding. Bigger than the shadcn default on purpose — an
  * auth form has four controls on screen and can afford the weight.
  *
- * Focus thickens the edge rather than only recolouring it. Once --input was
- * darkened to clear 3:1, a 1px purple border sat at 1.52:1 against the grey
+ * Focus thickens the edge rather than only recoloring it. Once --input was
+ * darkened to clear 3:1, a 1px purple border sat at 1.52:1 against the gray
  * one it replaced — the same brightness, so the state change was invisible
- * without colour vision. 1px border + 1px ring reads as a 2px brand edge.
+ * without color vision. 1px border + 1px ring reads as a 2px brand edge.
  * Still not the old 3px halo, which looked like a second border.
  */
 const CONTROL = [
@@ -131,13 +131,13 @@ export function TextField<T extends FieldValues>({
     numeric?: boolean;
     /**
      * Fixed text shown inside the control, ahead of the value and not part of
-     * it — a dialling code. The input is padded past it.
+     * it — a dialing code. The input is padded past it.
      */
     prefix?: string;
     /**
      * An interactive prefix, drawn in place of `prefix` — the phone field's
      * country picker. `prefix` is still passed alongside it and still sizes the
-     * input's padding, so the two cannot drift apart as the dialling code
+     * input's padding, so the two cannot drift apart as the dialing code
      * changes width.
      */
     prefixNode?: React.ReactNode;
@@ -164,7 +164,7 @@ export function TextField<T extends FieldValues>({
               </span>
             ) : prefix ? (
               // Not aria-hidden: on a phone field this is the only place the
-              // dialling code appears — the value itself does not carry it.
+              // dialing code appears — the value itself does not carry it.
               <span
                 className="pointer-events-none absolute top-1/2 -translate-y-1/2 text-sm text-muted-foreground"
                 style={{ left: gutter }}
@@ -304,17 +304,17 @@ function DatePicker({
 }
 
 /**
- * Phone number, prefixed with the dialling code of the country the form has
+ * Phone number, prefixed with the dialing code of the country the form has
  * already selected — "+1", "+91" — so what the field expects is visible before
  * it is rejected. `countryName` names that field, and it is watched rather than
- * passed in so the prefix follows a change to the country straight away.
+ * passed in so the prefix follows a change to the country right away.
  *
  * The prefix is a label, not part of the value: the stored number stays
  * national digits, which is the shape the API holds today. The matching
  * digit-count rule lives in the schema, the one place that sees both fields.
  */
 /**
- * The dialling code, as the control that sets it.
+ * The dialing code, as the control that sets it.
  *
  * ATTACHED TO THE PHONE, which is the whole point. The country governing this
  * number is the address one, and it sits in a different section of the form —
@@ -352,7 +352,7 @@ function DialCodeSelect<T extends FieldValues>({
            * <select> cannot do that — its closed label is whatever the chosen
            * option says — so "United States of America +1" sat across the
            * number. This renders its own trigger, so the closed state stays the
-           * width of a dialling code while the list still disambiguates the
+           * width of a dialing code while the list still disambiguates the
            * +1 that is the United States from the +1 that is Canada.
            */}
           <SelectTrigger
@@ -388,7 +388,7 @@ export function PhoneField<T extends FieldValues>({
 
   /*
    * No re-check when the country moves, because nothing about the number
-   * depends on it any more — the picker sets the dialling code shown beside the
+   * depends on it anymore — the picker sets the dialing code shown beside the
    * field and nothing else. This used to re-run the digit rule so a corrected
    * country could not leave "for United States of America" on screen under a
    * +91 prefix; that rule is gone (see lib/phone), and so is the effect.
@@ -500,8 +500,8 @@ export function PasswordField<T extends FieldValues>({
               disabled={props.disabled}
               aria-label={visible ? "Hide password" : "Show password"}
               aria-pressed={visible}
-              // Focus is a ring, not a colour swap: muted and primary are the
-              // same luminance, so recolouring the icon alone left a 1.02:1
+              // Focus is a ring, not a color swap: muted and primary are the
+              // same luminance, so recoloring the icon alone left a 1.02:1
               // focus indicator — invisible, and a 2.4.7 failure.
               className="absolute inset-y-px right-px flex w-11 items-center justify-center rounded-r-[calc(var(--radius-lg)-1px)] text-muted-foreground transition-colors duration-150 hover:text-primary focus-visible:text-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50"
             >

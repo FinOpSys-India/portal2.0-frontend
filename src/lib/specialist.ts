@@ -97,7 +97,7 @@ export async function companyScope(
  * shows.
  *
  * Pages already resolve the id through `companyScope`; this turns it into the
- * word the reader recognises. `specialistApi.companies()` is request-cached, so the
+ * word the reader recognizes. `specialistApi.companies()` is request-cached, so the
  * lookup costs nothing beyond the call the page was making anyway.
  */
 export async function scopeName(
@@ -133,7 +133,7 @@ export const specialistApi = {
       // is not worth a second request for one line of a profile card.
       speciality: SPECIALITY[me.specificRole ?? ""] ?? "",
       activeProjects: projects.length,
-      // With the dialling code of the country on the profile; rows saved before
+      // With the dialing code of the country on the profile; rows saved before
       // that was stored hold national digits alone.
       phone: withDialCode(me.phone ?? "", a.country),
       address: [a.addressLine1, a.city, a.state, a.zip]

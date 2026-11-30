@@ -99,11 +99,6 @@ export default async function ManagerProjectsPage({
       action={
         <NewProject
           companies={companies.map(({ id, name }) => ({ id, name }))}
-          projects={projects.map(({ id, name, companyId }) => ({
-            id,
-            name,
-            companyId,
-          }))}
           defaultCompanyId={company}
         />
       }
@@ -174,7 +169,7 @@ export default async function ManagerProjectsPage({
           cell: (row) => <ProgressBar value={row.progress} />,
         },
         {
-          // The creator's Inactive / Edit / Delete (15 Nov); empty for anyone
+          // The creator's Inactive / Edit / Delete (Nov 15); empty for anyone
           // else, same rule as the project page.
           header: "Actions",
           filter: false,

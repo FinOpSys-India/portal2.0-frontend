@@ -44,7 +44,7 @@ import { managerApi, type StaffingLine } from "@/lib/manager";
  * client's own reading of those rules offered choices the save then refused, and
  * refused them wholesale, so nothing was written at all.
  *
- * EVERY LINE IS A PICKER (17 Nov): the manager changes a specialist whenever
+ * EVERY LINE IS A PICKER (Nov 17): the manager changes a specialist whenever
  * the work calls for it, and must when the admin made one Inactive. Per
  * company, never per project — the company's open projects follow.
  */
@@ -101,7 +101,7 @@ export function AssignCompanySpecialist({
       .catch((err: unknown) => {
         if (!live) return;
         setFailure(
-          err instanceof Error ? err.message : "Could not load the services.",
+          err instanceof Error ? err.message : "Couldn't load the services. Try again.",
         );
         // Resolved, not left null: null is what draws the spinner, so without
         // this the dialog showed "Loading services…" turning for ever beneath
@@ -126,7 +126,7 @@ export function AssignCompanySpecialist({
       // Long enough to read the confirmation, short enough not to be a wait.
       setTimeout(() => setOpen(false), 1200);
     } catch (err) {
-      setFailure(err instanceof Error ? err.message : "Could not save.");
+      setFailure(err instanceof Error ? err.message : "Couldn't save. Try again.");
     } finally {
       setSaving(false);
     }
@@ -149,7 +149,7 @@ export function AssignCompanySpecialist({
         {/* relative z-10 keeps the trigger above the row's own click target. */}
         {assigned.length > 0 && !label ? (
           // The names ARE the control, with ⇕ — the same as admin's
-          // Accounting Manager cell (17 Nov).
+          // Accounting Manager cell (Nov 17).
           <Button
             variant="ghost"
             size="sm"
@@ -202,13 +202,13 @@ export function AssignCompanySpecialist({
           // answer that never arrived.
           failure ? null : (
             <p className="py-2 text-sm text-muted-foreground">
-              No active services on this company, so there is nothing to staff.
+              No active services on this company, so there's no one to assign.
             </p>
           )
         ) : (
           <div className="space-y-4">
             {lines.map((line) => {
-              // Before → after per service (17 Nov). The holder is named from
+              // Before → after per service (Nov 17). The holder is named from
               // the line's own options, or `replacing` when they are Inactive.
               const holder =
                 line.replacing ??

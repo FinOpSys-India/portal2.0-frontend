@@ -390,7 +390,7 @@ function LogoutButton() {
       aria-label="Log Out"
     >
       <LogOut aria-hidden />
-      <span>{pending ? "Signing out…" : "Log Out"}</span>
+      <span>{pending ? "Logging out…" : "Log Out"}</span>
     </SidebarMenuButton>
   );
 }

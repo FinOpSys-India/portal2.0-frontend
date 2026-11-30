@@ -6,7 +6,7 @@
  * am-01…am-15. Where 1.0 and this port differ the deviation is commented.
  */
 
-import type { PortalPerson, PreviousProject, Reassignment } from "@/lib/portal";
+import type { PortalPerson, Reassignment } from "@/lib/portal";
 import { cache } from "react";
 
 import { withDialCode } from "@/lib/phone";
@@ -128,8 +128,6 @@ export interface ManagedProject {
   creatorId: string | null;
   /** Switched off by the creator: on the Inactive tab, everything kept. */
   inactive: boolean;
-  /** The project this one follows on from, if the opener picked one. */
-  previousProject: PreviousProject | null;
   /** 0–100. 1.0 renders a bar plus the number. */
   progress: number;
   createdOn: string;
@@ -218,8 +216,6 @@ export interface NewProjectInput {
   name: string;
   service: string;
   deadline: string;
-  /** An earlier project on the same company this one follows on from. */
-  previousProjectId?: string;
 }
 
 /**
@@ -442,7 +438,7 @@ export function scoped(path: string, companyId?: string): string {
  * round:
  *
  * - `?company=` names a company the record does not belong to — the reader
- *   switched, and the record is not theirs to see any more. `leave` decides
+ *   switched, and the record is not theirs to see anymore. `leave` decides
  *   where they land, which for most pages is the list they came from and for a
  *   page whose record IS a company is that company's own page.
  * - No `?company=` at all — a pasted or bookmarked address. The scope follows
@@ -500,7 +496,7 @@ export async function companyScope(
  * shows.
  *
  * Pages already resolve the id through `companyScope`; this turns it into the
- * word the reader recognises. `managerApi.companies()` is request-cached, so the
+ * word the reader recognizes. `managerApi.companies()` is request-cached, so the
  * lookup costs nothing beyond the call the page was making anyway.
  */
 export async function scopeName(
@@ -556,7 +552,7 @@ const fetchCompanyRows = cache(async (): Promise<BackendCompany[]> => {
 });
 
 /**
- * Which companies a read covers. An inactive company is frozen (16 Nov): its
+ * Which companies a read covers. An inactive company is frozen (Nov 16): its
  * name stays on the Companies list, and nothing under it — projects, tasks,
  * documents, chat — is read, even when the URL names it.
  */
@@ -568,7 +564,7 @@ async function scopeIds(companyId?: string): Promise<string[]> {
 }
 
 /**
- * The per-company project sweep, memoised for the render that asked for it.
+ * The per-company project sweep, memoized for the render that asked for it.
  *
  * `specialists()` reads the project list too, for its workload column — so a
  * page that shows both a project table and a specialist picker ran the whole
@@ -579,7 +575,7 @@ async function scopeIds(companyId?: string): Promise<string[]> {
  *
  * Same `cache()` as `fetchCompanies` above, and the same limitation: it holds
  * for one server render, which is where the sweep happens. In the browser React
- * does not memoise and each caller fetches for itself.
+ * does not memoize and each caller fetches for itself.
  */
 const fetchProjects = cache(
   async (companyId?: string): Promise<ManagedProject[]> =>
@@ -601,11 +597,11 @@ async function overCompanies<T>(
 }
 
 /**
- * The per-company conversation sweep, on a key React can actually memoise.
+ * The per-company conversation sweep, on a key React can actually memoize.
  *
  * `conversations()` takes a filter OBJECT, and `cache()` compares arguments by
  * identity — a fresh `{}` at every call site would miss every time and the
- * memoisation would be decoration. Only the company id reaches the backend; the
+ * memoization would be decoration. Only the company id reaches the backend; the
  * party filter is applied to the result, so the id is the whole
  * key. The layout asks for this on every manager page to put a number on the
  * bell, so it is the single most repeated sweep in the portal.
@@ -733,7 +729,7 @@ function toManagerCustomer(row: DirectoryRow): ManagerCustomer {
     companies: (row.companies ?? []).map((c) => c.companyName),
     companyIds: (row.companies ?? []).map((c) => String(c.companyId)),
     position: row.jobTitle ?? row.specificRoleName ?? "",
-    // Shown with the dialling code of the country on the record. Numbers saved
+    // Shown with the dialing code of the country on the record. Numbers saved
     // before that was stored carry only national digits, and a number nobody
     // outside the country can dial is the thing this avoids. Idempotent, so a
     // row already holding a `+` is untouched — see `withDialCode`.
@@ -853,7 +849,7 @@ export const managerApi = {
    *
    * Unscoped is still allowed, for a bare link that carries no company: the
    * page pulls the scope onto the record from whatever comes back and tries
-   * again, which is the behaviour `scopeSwitch` was written for.
+   * again, which is the behavior `scopeSwitch` was written for.
    */
   async customer(
     email: string,
@@ -966,7 +962,7 @@ export const managerApi = {
     companyId?: string,
   ): Promise<{ name: string; email: string; speciality: string }[]> {
     const rows = await directory("specialists", companyId);
-    // An Inactive specialist is never offered (17 Nov).
+    // An Inactive specialist is never offered (Nov 17).
     return rows
       .filter((row) => !isInactive(row))
       .map((row) => ({
@@ -1045,7 +1041,7 @@ export const managerApi = {
     return {
       ...summary,
       companyId: company,
-      // With the dialling code of the country on the record — see the note in
+      // With the dialing code of the country on the record — see the note in
       // `toManagerCustomer`.
       phone: withDialCode(detail.specialist.phone ?? "", address.country),
       avatarUrl: detail.specialist.avatarUrl ?? null,
@@ -1384,7 +1380,7 @@ async function nameTaken(
 }
 
 /**
- * Edit Project — name and deadline, for the project's creator (15 Nov; the
+ * Edit Project — name and deadline, for the project's creator (Nov 15; the
  * page decides who). Only what changed is sent, so an overdue project can be
  * renamed without its past deadline being re-checked.
  */
@@ -1424,7 +1420,7 @@ export async function createProjectOn(
   const services = await serviceOptions(companyId);
   const service = services.find((s) => s.serviceName === input.service);
   if (!service) {
-    throw new Error(`${input.service} is not active on this company.`);
+    throw new Error(`${input.service} isn't active on this company.`);
   }
 
   // Before the write, not after: a duplicate rejected by POST would still have
@@ -1440,12 +1436,6 @@ export async function createProjectOn(
     projectName: input.name,
     deadlineDate: input.deadline,
     servicePlanId: service.servicePlanId,
-    // Only when one was picked — the form's "None" isn't a number and drops out.
-    // ponytail: POST /projects rejects unknown fields, so picking one is a 400
-    // until Pratibha's list #4 adds `previousProjectId`.
-    ...(Number(input.previousProjectId) > 0 && {
-      previousProjectId: Number(input.previousProjectId),
-    }),
   });
 
   /*
@@ -1684,7 +1674,7 @@ export function parseDeadline(value: string): Date {
       : new Date(NaN);
   }
 
-  // A date only — no time, so no zone to honour. Built local.
+  // A date only — no time, so no zone to honor. Built local.
   const [year, month, day] = value.split("-").map(Number);
   if (year && month && day) return new Date(year, month - 1, day);
 

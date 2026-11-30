@@ -51,7 +51,7 @@ export default async function CompanyDetailPage({
 
   if (!company) notFound();
 
-  // Who can take over (17 Nov): admin reassigns a company's manager at any
+  // Who can take over (Nov 17): admin reassigns a company's manager at any
   // time. The options ride on the companies response, so one row of it is
   // enough.
   const reassignable = Boolean(company.accountingManager) && !company.inactive;

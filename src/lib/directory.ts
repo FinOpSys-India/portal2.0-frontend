@@ -2,7 +2,7 @@
  * Shapes and helpers shared by every portal that lists people.
  *
  * The backend returns ONE user shape from its directories (`companyDto
- * .toDirectoryUser`), and four screens were each modelling it differently —
+ * .toDirectoryUser`), and four screens were each modeling it differently —
  * admin by email, manager by email, customer by name. They agree here instead.
  */
 
@@ -38,7 +38,7 @@ export interface NestedCompany {
 }
 
 /**
- * An accounting manager or specialist the admin has made Inactive (17 Nov).
+ * An accounting manager or specialist the admin has made Inactive (Nov 17).
  * Staff are never deleted (Sir, Q17): the backend's `HIBERNATED` keeps the
  * record and blocks sign-in.
  */

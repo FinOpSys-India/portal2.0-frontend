@@ -51,7 +51,7 @@ export default async function SpecialistCompaniesPage({
   const scopedRows = company ? all.filter((c) => c.id === company) : all;
   // Same completion as the manager's table: the company read names our side of
   // the account, and the customer's own teammates come from GET /teammates.
-  // Inactive companies are frozen (16 Nov) and leave a specialist's list.
+  // Inactive companies are frozen (Nov 16) and leave a specialist's list.
   const companies = await withTeammates(scopedRows.filter((c) => !c.inactive));
 
   return (
@@ -67,7 +67,7 @@ export default async function SpecialistCompaniesPage({
       rowHref={(row) =>
         scoped(`/specialist/companies/${encodeURIComponent(row.id)}`, company)
       }
-      empty="You are not working for any company yet."
+      empty="No companies assigned to you yet."
       columns={[
         {
           header: "Company Name",
@@ -90,7 +90,7 @@ export default async function SpecialistCompaniesPage({
           header: "Accounting Manager",
           // The same manager on every row, so sorting by it is a no-op —
           // left sortable only because a header that behaves differently
-          // from its neighbours reads as broken.
+          // from its neighbors reads as broken.
           sortValue: () => manager.name,
           cell: () => <PersonCell name={manager.name} />,
         },

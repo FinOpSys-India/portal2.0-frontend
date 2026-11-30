@@ -88,7 +88,7 @@ assert.ok(row.deleted_at === null, "a live message is not deleted");
 assert.ok(
   ({ ...row, deleted_at: "2026-08-20T11:00:00.000Z" } as ChatMessageRow)
     .deleted_at,
-  "a removed one carries the stamp the UPDATE is recognised by",
+  "a removed one carries the stamp the UPDATE is recognized by",
 );
 
 /* --------------------------------------------------------------- ordering -- */

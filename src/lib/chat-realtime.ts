@@ -118,7 +118,7 @@ export function needsReload(row: ChatMessageRow): boolean {
  * null`, so a deleted message does not come back from the API at all — see the
  * note on `deletedAt` in `BackendMessage`. Every re-read therefore erased the
  * bubble that said "This message was deleted" and shifted the thread up, which
- * is precisely the disappearing-message behaviour the tombstone exists to
+ * is precisely the disappearing-message behavior the tombstone exists to
  * prevent. With no Supabase key in the bundle that re-read is an 8s poll, so
  * the other side's delete produced no tombstone at all: the bubble was simply
  * gone the next time the timer fired.

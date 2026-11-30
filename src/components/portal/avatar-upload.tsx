@@ -84,7 +84,7 @@ export function AvatarUpload({
       // component, so the frame has to be told as well as this card.
       router.refresh();
     } catch (err) {
-      setFailure(err instanceof Error ? err.message : "Could not upload that.");
+      setFailure(err instanceof Error ? err.message : "Couldn't upload that. Try again.");
     } finally {
       setPreview(null);
       setPending(false);
@@ -99,7 +99,7 @@ export function AvatarUpload({
       setOwn({ for: avatarUrl, url: null });
       router.refresh();
     } catch (err) {
-      setFailure(err instanceof Error ? err.message : "Could not remove that.");
+      setFailure(err instanceof Error ? err.message : "Couldn't remove that. Try again.");
     } finally {
       setPending(false);
     }

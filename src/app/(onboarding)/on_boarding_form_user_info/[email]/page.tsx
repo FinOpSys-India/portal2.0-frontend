@@ -14,7 +14,7 @@ export const metadata: Metadata = {
  * 1.0 routes here as `/on_boarding_form_user_info/<email>?email=<email>` — the
  * same address twice, once as a path segment and once as a query param. Both
  * are still accepted so existing links keep working, but neither is used to
- * FETCH anything any more.
+ * FETCH anything anymore.
  *
  * The person is read from `GET /users/me` instead, which resolves the caller
  * from their own access token. Looking a user up by an address out of the URL

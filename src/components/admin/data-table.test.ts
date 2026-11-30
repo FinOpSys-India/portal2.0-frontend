@@ -78,7 +78,7 @@ async function main() {
 
   /* ---------------------------------------------------- rows per page ---- */
 
-  // The size box writes ?size=, and both paging models have to honour it: the
+  // The size box writes ?size=, and both paging models have to honor it: the
   // window, the page count and the "Showing x–y" line all move with it.
   const wide = pageWindow(rows(25), 25, 1, 25);
   assert.equal(wide.shown.length, 25);
@@ -214,7 +214,7 @@ async function main() {
   );
 
   // Nothing matching is an empty table, not the unfiltered list.
-  assert.deepEqual(matching("Status:in:Cancelled"), []);
+  assert.deepEqual(matching("Status:in:Canceled"), []);
 
   // A filter on a column this table does not have, or one that opted out of
   // sorting, leaves every row — same rule as an unknown ?sort=.
@@ -273,7 +273,7 @@ async function main() {
   /* ------------------------------------------------- a column with no date -- */
 
   // A BLANK DATE IS NOT THE EPOCH. Every date column used to key on
-  // `Date.parse(x) || 0`, and zero is 1 January 1970 — earlier than any date a
+  // `Date.parse(x) || 0`, and zero is January 1, 1970 — earlier than any date a
   // reader will ever type, so a company with no billing date came back inside
   // "billing date before <anything>". `dateKey` answers NaN instead, which
   // `matchesRange` throws out.

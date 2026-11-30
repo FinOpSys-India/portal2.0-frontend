@@ -37,7 +37,7 @@ export function PlanPicker({
   companyId: string;
   /**
    * Priced by `GET /billing/plans`, fetched by the page above. Prices are not
-   * imported here any more: the option ids this form posts resolve to Stripe
+   * imported here anymore: the option ids this form posts resolve to Stripe
    * prices server-side, and a screen that quotes its own numbers is a screen
    * that can disagree with the invoice.
    */
@@ -117,7 +117,7 @@ export function PlanPicker({
       }
 
       setFailure(
-        err instanceof Error ? err.message : "Could not start checkout.",
+        err instanceof Error ? err.message : "Couldn't start checkout. Try again.",
       );
       setPending(false);
     }
@@ -219,7 +219,7 @@ export function PlanPicker({
                     "h-9 rounded-full border px-4 text-sm font-medium transition-colors duration-150",
                     // Brand-filled while it is an offer, tinted once taken: the
                     // two tiers this section has to say apart are "add this" and
-                    // "added", and the grey outline read as neither.
+                    // "added", and the gray outline read as neither.
                     selection.payroll
                       ? "border-primary bg-primary/10 text-primary"
                       : "border-primary bg-primary text-primary-foreground hover:bg-primary/90",
@@ -336,7 +336,7 @@ export function PlanPicker({
  * card and the "Talk to Us" line under the tax tiers.
  *
  * One request, one confirmation, one failure — a screen where the same ask has
- * two behaviours depending on which sentence it was asked from is a screen
+ * two behaviors depending on which sentence it was asked from is a screen
  * nobody can support. Each trigger holds its own instance, so the dialog opens
  * over the button that was pressed and no state has to be threaded between them.
  */
@@ -353,7 +353,7 @@ function useCustomPlanRequest(companyId: string) {
       setOpen(true);
     } catch (err) {
       setFailure(
-        err instanceof Error ? err.message : "Could not send your request.",
+        err instanceof Error ? err.message : "Couldn't send your request. Try again.",
       );
     } finally {
       setPending(false);
