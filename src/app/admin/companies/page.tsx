@@ -99,6 +99,8 @@ export default async function CompaniesPage({
         />
       }
       rows={companies}
+      // The checklists name every company in the tab, not the ten on screen.
+      filterSource={inTab}
       // An inactive company opens nothing, not even for admin: the API refuses
       // its detail read too. Its row's switch and Delete are what's left.
       rowHref={(row) =>

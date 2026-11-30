@@ -431,9 +431,17 @@ export function DataTable<T>({
   sort,
   dir,
   filters = [],
+  filterSource,
 }: {
   columns: Column<T>[];
   rows: T[];
+  /**
+   * Every row the filter checklists should offer and count, when `rows` is
+   * only the page on screen. The admin Companies list hands over ten rows
+   * unfiltered, and building the options from those offered ten companies out
+   * of thirty.
+   */
+  filterSource?: T[];
   total: number;
   page: number;
   /** Rows per page, straight off `?size=`. Defaults to ten. */
@@ -531,7 +539,7 @@ export function DataTable<T>({
         }
       : undefined;
 
-  const fields = filterFields(columns, rows);
+  const fields = filterFields(columns, filterSource ?? rows);
   // Filter beside the page's own button, never wrapped around it: they are the
   // two things done to a list, and they read as a pair.
   //
