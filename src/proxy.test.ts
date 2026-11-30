@@ -81,7 +81,6 @@ async function main() {
   assert.equal(visit("/login", tokenFor("ACCOUNTING_MANAGER")), at("/manager"));
   assert.equal(visit("/otp_page_login", tokenFor("CUSTOMER")), at("/company_select"));
   assert.equal(visit("/signup_2938", tokenFor("ADMIN")), at("/list_of_customers"));
-  assert.equal(visit("/login-v1", tokenFor("SPECIALIST")), at("/project"));
 
   // Signed OUT, these are the screens to be on. Bouncing them would be a
   // redirect to itself — and a csrfToken must not send them through the

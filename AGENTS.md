@@ -24,6 +24,3 @@ the sentence's case ("Complete payment to start using it").
 
 Table CELL content is data, not chrome: shown as the backend names it, tidied
 only where the backend's wording is wrong (see `planLabel` in `lib/billing`).
-
-`/login-v1` and `/signup-v1` are exempt — they reproduce Portal 1.0 as-built,
-wording included.

@@ -36,9 +36,7 @@ const PORTAL_ROLE: Record<string, Role> = {
  */
 const AUTH_ENTRY = new Set([
   "/login",
-  "/login-v1",
   "/signup_2938",
-  "/signup-v1",
   "/otp_page_login",
   "/otp_page_signup",
 ]);
@@ -219,8 +217,8 @@ export const config = {
      * Everything else that is not public, expressed as what IS public so a
      * portal route added later is guarded by default rather than by remembering
      * to list it. Excluded: the backend proxy above, Next's own assets, the
-     * whole (auth) group (`login` also covers `login-v1`, `signup` covers both
-     * signup routes), and any path with a dot in it — favicon.ico, the logo,
+     * whole (auth) group (`signup` covers `/signup_2938`), and any path with a
+     * dot in it — favicon.ico, the logo,
      * everything else under public/.
      *
      * `login` covering /login/refresh is load-bearing, not incidental: that is
@@ -240,9 +238,7 @@ export const config = {
      * the `forgot_password` routes stay out of both.
      */
     "/login",
-    "/login-v1",
     "/signup_2938",
-    "/signup-v1",
     "/otp_page_login",
     "/otp_page_signup",
   ],
