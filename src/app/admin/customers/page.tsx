@@ -8,10 +8,12 @@ import {
 } from "@/components/admin/data-table";
 import { PersonCell } from "@/components/admin/initials-avatar";
 import { RoleBadge } from "@/components/admin/role-badge";
+import { StatusTabs } from "@/components/admin/status-tabs";
 import {
-  listWindow,
   adminApi,
+  everyRow,
   FILTER_SCAN,
+  parseStatusTab,
   type Customer,
 } from "@/lib/admin";
 import { InviteCustomer } from "./invite-customer";
@@ -28,23 +30,24 @@ export default async function CustomersPage({
     sort?: string;
     dir?: string;
     f?: string | string[];
+    tab?: string;
   }>;
 }) {
-  const { page: raw, size: rawSize, sort, dir, f } = await searchParams;
+  const { page: raw, size: rawSize, sort, dir, f, tab: rawTab } =
+    await searchParams;
   const page = parsePage(raw);
   const size = parsePageSize(rawSize);
+  const tab = parseStatusTab(rawTab);
 
-  const filters = parseFilters(f);
-  // Filtering happens in the table, so it needs more than one page to filter.
-  const scan = listWindow(page, filters.length > 0, size);
   // The company checklist names EVERY company, not only the ones held by the
   // customers on this page — a filter that can only offer what is already on
   // screen is a filter for a list you have already read. One request, in
   // parallel with the rows.
-  const [{ rows, total }, companies] = await Promise.all([
-    adminApi.customers(scan.page, scan.limit),
+  const [{ rows: customers }, companies] = await Promise.all([
+    everyRow(adminApi.customers),
     adminApi.companies(1, FILTER_SCAN),
   ]);
+  const rows = customers.filter((c) => c.inactive === (tab === "inactive"));
 
   return (
     <DataTable<Customer>
@@ -53,12 +56,24 @@ export default async function CustomersPage({
       size={size}
       sort={sort}
       dir={dir}
-      filters={filters}
-      total={total}
+      filters={parseFilters(f)}
+      total={rows.length}
+      tabs={
+        <StatusTabs
+          current={tab}
+          rows={customers}
+          path="/admin/customers"
+          label="Customer status"
+        />
+      }
       action={<InviteCustomer />}
       rows={rows}
       rowHref={(row) => `/admin/customers/${encodeURIComponent(row.email)}`}
-      empty="No customers yet. Invite one to get started."
+      empty={
+        tab === "active"
+          ? "No customers yet. Invite one to get started."
+          : "No inactive customers."
+      }
       columns={[
         {
           header: "Name",

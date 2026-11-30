@@ -3,14 +3,22 @@ import type { Metadata } from "next";
 import {
   DataTable,
   ListCell,
+  pageWindow,
   parsePage,
   parsePageSize,
 } from "@/components/admin/data-table";
 import { AvatarStack, PersonCell } from "@/components/admin/initials-avatar";
+import { StatusTabs } from "@/components/admin/status-tabs";
 import { CompanyRowActions } from "@/components/portal/record-controls";
 import { NeedsReassignment } from "@/components/portal/reassignment";
 import { Badge } from "@/components/ui/badge";
-import { listWindow, adminApi, type Company, type CompanyStatus } from "@/lib/admin";
+import {
+  adminApi,
+  everyRow,
+  parseStatusTab,
+  type Company,
+  type CompanyStatus,
+} from "@/lib/admin";
 import { dateKey, withTeammates } from "@/lib/portal";
 import { AssignManager } from "./assign-manager";
 import { parseFilters } from "@/lib/table-filter";
@@ -37,28 +45,34 @@ export default async function CompaniesPage({
     sort?: string;
     dir?: string;
     f?: string | string[];
+    tab?: string;
   }>;
 }) {
-  const { page: raw, size: rawSize, sort, dir, f } = await searchParams;
+  const { page: raw, size: rawSize, sort, dir, f, tab: rawTab } =
+    await searchParams;
   const page = parsePage(raw);
   const size = parsePageSize(rawSize);
+  const tab = parseStatusTab(rawTab);
 
   const filters = parseFilters(f);
-  // Filtering happens in the table, so it needs more than one page to filter.
-  const scan = listWindow(page, filters.length > 0, size);
   // The assignable managers come back with the rows — same request, so the
   // dropdown cannot list someone the table does not know about.
-  const { rows, total, managers } = await adminApi.companies(
-    scan.page,
-    scan.limit,
-  );
+  const { rows: all, managers } = await everyRow(adminApi.companies);
+  const inTab = all.filter((c) => c.inactive === (tab === "inactive"));
+  // Only the page on screen needs its teammates, unless a filter or sort has
+  // to see the whole tab first. Handed exactly one page, the table does not
+  // slice it again (see `pageWindow`).
+  const rows =
+    filters.length > 0 || sort
+      ? inTab
+      : pageWindow(inTab, inTab.length, page, size).shown;
 
   /*
    * The Team Members column is the account team plus the customer's own
    * invited colleagues, and only the first half is on the company row.
    *
-   * ponytail: one request per row, so ten on a normal page and up to
-   * FILTER_SCAN (100) on a filtered one, eight in flight at a time (http.ts).
+   * ponytail: one request per row, so ten on a normal page and the whole tab
+   * on a filtered or sorted one, eight in flight at a time (http.ts).
    * That is the widest fan-out in the portal — the manager's and specialist's
    * versions of this table are scoped to one company. The fix is a teammate
    * count on the company row: `toCompanyAccountRow` already states
@@ -75,14 +89,22 @@ export default async function CompaniesPage({
       sort={sort}
       dir={dir}
       filters={filters}
-      total={total}
+      total={inTab.length}
+      tabs={
+        <StatusTabs
+          current={tab}
+          rows={all}
+          path="/admin/companies"
+          label="Company status"
+        />
+      }
       rows={companies}
       // An inactive company opens nothing, not even for admin: the API refuses
       // its detail read too. Its row's switch and Delete are what's left.
       rowHref={(row) =>
         row.inactive ? undefined : `/admin/companies/${encodeURIComponent(row.id)}`
       }
-      empty="No companies yet."
+      empty={tab === "active" ? "No companies yet." : "No inactive companies."}
       columns={[
         // Columns match 1.0's, including listing team members by name.
         {

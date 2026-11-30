@@ -39,6 +39,8 @@ export interface Customer {
   companies: string[];
   /** Their picture, when the row carries one. Null draws their initials. */
   avatarUrl: string | null;
+  /** Switched off by their company's owner. */
+  inactive: boolean;
 }
 
 export interface CustomerDetail extends Customer {
@@ -204,22 +206,45 @@ export function parsePage(raw?: string | number): number {
 }
 
 /**
- * How many rows a filtered list asks for.
- *
- * These four lists are paged by the BACKEND, and the filters run in the table
- * over the rows it was handed — so a filtered list has to fetch more than the
- * ten on screen or it would be filtering a tenth of the data and saying
- * nothing. 100 is the API's ceiling for all four; past that the table captions
- * what it could not see.
- *
- * ponytail: the whole scan disappears the day `GET /customers` and friends take
- * the filters themselves.
+ * The most rows one request to `GET /customers` and friends will return.
+ * 100 is the API's ceiling for all four admin lists.
  */
 export const FILTER_SCAN = 100;
 
-/** What to request: one page normally, as much as allowed when filtering. */
-export function listWindow(page: number, filtered: boolean, size = PAGE_SIZE) {
-  return filtered ? { page: 1, limit: FILTER_SCAN } : { page, limit: size };
+/**
+ * Every row of a backend-paged list, read 100 at a time.
+ *
+ * The four admin lists are split into Active and Inactive tabs, and no list
+ * route can serve "everything but the inactive": the people directories take
+ * `includeInactive` (all or active only) and the companies route one `status`.
+ * So the split happens here, over the whole list, and the table pages, sorts
+ * and filters within the tab. The pages after the first are read in parallel.
+ *
+ * ponytail: the whole list on every view, one request per hundred rows. Fine
+ * for a book of hundreds; a `status=INACTIVE` / `status!=INACTIVE` filter on
+ * the backend is the fix past that (docs/pratibha-backend-list.md).
+ */
+export async function everyRow<P extends Page<unknown>>(
+  read: (page: number, limit: number) => Promise<P>,
+): Promise<P> {
+  const first = await read(1, FILTER_SCAN);
+  const pages = Math.ceil(first.total / FILTER_SCAN);
+  const rest = await Promise.all(
+    Array.from({ length: Math.max(0, pages - 1) }, (_, i) =>
+      read(i + 2, FILTER_SCAN),
+    ),
+  );
+  return {
+    ...first,
+    rows: [first, ...rest].flatMap((p) => p.rows) as P["rows"],
+  };
+}
+
+/** The admin lists' two tabs, off `?tab=`. */
+export type StatusTab = "active" | "inactive";
+
+export function parseStatusTab(raw: string | undefined): StatusTab {
+  return raw === "inactive" ? "inactive" : "active";
 }
 
 export interface InviteInput {
@@ -387,6 +412,7 @@ function toCustomer(row: CustomerRow): Customer {
     email: row.email,
     avatarUrl: row.avatarUrl ?? null,
     companies: (row.companies ?? []).map((c) => c.companyName),
+    inactive: isInactive(row),
   };
 }
 
@@ -531,9 +557,15 @@ export const adminApi = {
     const data = await get<{
       customers: CustomerRow[];
       pagination: { total: number };
-    }>(`/customers?${pageQuery(page, limit)}`);
+      // Inactive customers too, for the Inactive tab.
+    }>(`/customers?${pageQuery(page, limit)}&includeInactive=true`);
     return {
-      rows: data.customers.map(toCustomer),
+      // `includeInactive` brings the invited along as well. The list has never
+      // shown a customer who has not signed up, so it still does not. `total`
+      // stays the backend's, which is what `everyRow` pages by.
+      rows: data.customers
+        .filter((row) => row.status !== "INVITED")
+        .map(toCustomer),
       total: data.pagination.total,
     };
   },
@@ -549,7 +581,7 @@ export const adminApi = {
    */
   async customer(email: string): Promise<CustomerDetail | null> {
     const data = await get<{ customers: CustomerRow[] }>(
-      `/customers?search=${encodeURIComponent(email)}&limit=${PAGE_SIZE}`,
+      `/customers?search=${encodeURIComponent(email)}&includeInactive=true&limit=${PAGE_SIZE}`,
     );
     // `search` is a substring match, so the exact address still has to be picked
     // out of what comes back.

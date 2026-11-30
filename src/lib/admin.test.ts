@@ -13,7 +13,7 @@
  */
 import assert from "node:assert/strict";
 
-import { serviceAmounts } from "./admin";
+import { everyRow, serviceAmounts } from "./admin";
 import type { Subscription, SubscriptionLine } from "./billing";
 import { resolveRoleIds, type RoleCatalog } from "./directory";
 
@@ -165,4 +165,26 @@ assert.equal(
 // neighbor's row.
 assert.equal(serviceAmounts(sub([{ service: null, totalAmountMinor: 5000 }])).size, 0);
 
-console.log("admin api: all checks passed");
+// The Active and Inactive tabs split the WHOLE list, so `everyRow` has to read
+// every page: 250 rows are pages 1, 2 and 3 of 100, in order, nothing doubled.
+void (async () => {
+  const asked: number[] = [];
+  const all = Array.from({ length: 250 }, (_, i) => i);
+  const read = async (page: number, limit: number) => {
+    asked.push(page);
+    return { rows: all.slice((page - 1) * limit, page * limit), total: all.length };
+  };
+  const { rows } = await everyRow(read);
+  assert.deepEqual(rows, all);
+  assert.deepEqual(asked, [1, 2, 3]);
+
+  // An empty list is one request, not zero and not a loop.
+  asked.length = 0;
+  assert.deepEqual(
+    (await everyRow(async (page) => (asked.push(page), { rows: [], total: 0 }))).rows,
+    [],
+  );
+  assert.deepEqual(asked, [1]);
+
+  console.log("admin api: all checks passed");
+})();

@@ -8,10 +8,12 @@ import {
 } from "@/components/admin/data-table";
 import { PersonCell } from "@/components/admin/initials-avatar";
 import { StaffActiveSwitch } from "@/components/portal/record-controls";
+import { StatusTabs } from "@/components/admin/status-tabs";
 import {
-  listWindow,
   adminApi,
+  everyRow,
   FILTER_SCAN,
+  parseStatusTab,
   type AccountingManager,
 } from "@/lib/admin";
 import { InviteManager } from "./invite-manager";
@@ -28,21 +30,22 @@ export default async function AccountingManagersPage({
     sort?: string;
     dir?: string;
     f?: string | string[];
+    tab?: string;
   }>;
 }) {
-  const { page: raw, size: rawSize, sort, dir, f } = await searchParams;
+  const { page: raw, size: rawSize, sort, dir, f, tab: rawTab } =
+    await searchParams;
   const page = parsePage(raw);
   const size = parsePageSize(rawSize);
+  const tab = parseStatusTab(rawTab);
 
-  const filters = parseFilters(f);
-  // Filtering happens in the table, so it needs more than one page to filter.
-  const scan = listWindow(page, filters.length > 0, size);
   // Every company, not only those already assigned to a manager on this page —
   // the point of the checklist is to find who has one you are looking for.
-  const [{ rows, total }, companies] = await Promise.all([
-    adminApi.accountingManagers(scan.page, scan.limit),
+  const [{ rows: people }, companies] = await Promise.all([
+    everyRow(adminApi.accountingManagers),
     adminApi.companies(1, FILTER_SCAN),
   ]);
+  const rows = people.filter((p) => p.inactive === (tab === "inactive"));
 
   return (
     <DataTable<AccountingManager>
@@ -51,12 +54,24 @@ export default async function AccountingManagersPage({
       size={size}
       sort={sort}
       dir={dir}
-      filters={filters}
-      total={total}
+      filters={parseFilters(f)}
+      total={rows.length}
+      tabs={
+        <StatusTabs
+          current={tab}
+          rows={people}
+          path="/admin/accounting-managers"
+          label="Accounting manager status"
+        />
+      }
       action={<InviteManager />}
       rows={rows}
       rowHref={(row) => `/admin/accounting-managers/${encodeURIComponent(row.email)}`}
-      empty="No accounting managers yet."
+      empty={
+        tab === "active"
+          ? "No accounting managers yet."
+          : "No inactive accounting managers."
+      }
       columns={[
         {
           header: "Name",

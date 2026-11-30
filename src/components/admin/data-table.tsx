@@ -188,10 +188,6 @@ export function toCsv<T>(columns: Column<T>[], rows: T[]): string {
  * comes off the URL, so it is whatever someone typed or whatever a bookmark
  * kept after a column was renamed.
  *
- * ponytail: sorts the rows the table was handed. The four admin lists are
- * paged by the backend, so theirs is the current page — `GET /customers` and
- * friends take no sort param, and adding one is a backend change.
- *
  * Exported for the test.
  */
 export function sortRows<T>(
@@ -333,9 +329,9 @@ export function filterRows<T>(
  * Which rows this page shows, and what the pager reads.
  *
  * CALLERS ARRIVE IN TWO SHAPES, and telling them apart is the whole job here.
- * The admin lists page on the SERVER: they request one page worth of rows and
- * hand over exactly that, with `total` counting the rest. The customer lists
- * fetch the whole (capped) set in one request and hand over all of it.
+ * The admin Companies list, unfiltered and unsorted, hands over exactly the
+ * page on screen (so it fetches teammates for ten rows, not all of them), with
+ * `total` counting the rest. Every other list hands over all of its rows.
  *
  * So slicing happens only when there is more than one page of rows to slice —
  * which serves the second kind without double-paging the first. Before this,
@@ -520,14 +516,6 @@ export function DataTable<T>({
     size,
   );
 
-  // The four admin lists are paged by the backend, so they hold one page of a
-  // longer list and these filters can only see that page. Said out loud rather
-  // than quietly returning a wrong answer.
-  //
-  // ponytail: goes away when the API takes the filters — `GET /customers` and
-  // friends accept `search`, `status` and `role` and nothing else today.
-  const truncated = filters.length > 0 && total > rows.length ? total : 0;
-
   /*
    * A narrowed export, but only when the filters actually removed something. A
    * `?f=` that excludes nothing still narrows nothing, and offering "these 40
@@ -568,20 +556,13 @@ export function DataTable<T>({
     </div>
   );
 
-  const caption = truncated ? (
-    <p className="text-xs text-muted-foreground">
-      Filtering the first {rows.length} of {truncated}.
-    </p>
-  ) : null;
-
-  // What is left of the strip: the card's own heading, and the note about rows
-  // the filters could not see. Rendered only when there is something to say, so
-  // an unfiltered list is not topped by an empty band.
+  // What is left of the strip: the card's own heading. Rendered only when
+  // there is something to say, so an unfiltered list is not topped by an empty
+  // band.
   const applied =
-    caption || (!title && (header || fields.length)) ? (
+    !title && (header || fields.length) ? (
       <div className="flex flex-wrap items-center gap-3 border-b border-border px-6 py-4">
         {header}
-        {caption}
         {title ? null : <div className="ml-auto">{controls}</div>}
       </div>
     ) : null;

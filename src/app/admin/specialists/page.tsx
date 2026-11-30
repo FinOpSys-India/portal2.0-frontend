@@ -7,7 +7,13 @@ import {
 } from "@/components/admin/data-table";
 import { PersonCell } from "@/components/admin/initials-avatar";
 import { StaffActiveSwitch } from "@/components/portal/record-controls";
-import { listWindow, adminApi, type Specialist } from "@/lib/admin";
+import { StatusTabs } from "@/components/admin/status-tabs";
+import {
+  adminApi,
+  everyRow,
+  parseStatusTab,
+  type Specialist,
+} from "@/lib/admin";
 import { roles } from "@/lib/directory";
 import { InviteSpecialist } from "./invite-specialist";
 import { parseFilters } from "@/lib/table-filter";
@@ -23,21 +29,22 @@ export default async function SpecialistsPage({
     sort?: string;
     dir?: string;
     f?: string | string[];
+    tab?: string;
   }>;
 }) {
-  const { page: raw, size: rawSize, sort, dir, f } = await searchParams;
+  const { page: raw, size: rawSize, sort, dir, f, tab: rawTab } =
+    await searchParams;
   const page = parsePage(raw);
   const size = parsePageSize(rawSize);
+  const tab = parseStatusTab(rawTab);
 
-  const filters = parseFilters(f);
-  // Filtering happens in the table, so it needs more than one page to filter.
-  const scan = listWindow(page, filters.length > 0, size);
-  const [{ rows, total }, catalog] = await Promise.all([
-    adminApi.specialists(scan.page, scan.limit),
+  const [{ rows: people }, catalog] = await Promise.all([
+    everyRow(adminApi.specialists),
     // The role dropdown follows the backend's catalog. A failed fetch leaves it
     // empty rather than taking the list down with it.
     roles().catch(() => []),
   ]);
+  const rows = people.filter((p) => p.inactive === (tab === "inactive"));
   const specialistRoles =
     catalog
       .find((r) => r.code === "SPECIALIST")
@@ -50,12 +57,24 @@ export default async function SpecialistsPage({
       size={size}
       sort={sort}
       dir={dir}
-      filters={filters}
-      total={total}
+      filters={parseFilters(f)}
+      total={rows.length}
+      tabs={
+        <StatusTabs
+          current={tab}
+          rows={people}
+          path="/admin/specialists"
+          label="Specialist status"
+        />
+      }
       action={<InviteSpecialist roles={specialistRoles} />}
       rows={rows}
       rowHref={(row) => `/admin/specialists/${encodeURIComponent(row.email)}`}
-      empty="No specialists yet. Invite one to get started."
+      empty={
+        tab === "active"
+          ? "No specialists yet. Invite one to get started."
+          : "No inactive specialists."
+      }
       columns={[
         {
           header: "Name",
