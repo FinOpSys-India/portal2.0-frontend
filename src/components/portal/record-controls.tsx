@@ -503,9 +503,9 @@ function CompanySubject({
 /**
  * What Delete Company takes, counted once the company row carries counts.
  *
- * Until then each tile says "All": an admin cannot read a company's projects,
- * tasks or documents (projectService.assertReadAccess), so the portal has no
- * other way to count them. Chat is always "All" — there is no count to ask for.
+ * Until then a tile is its label alone: an admin cannot read a company's
+ * projects, tasks or documents (projectService.assertReadAccess), so the
+ * portal has no other way to count them. Chat never has a count.
  */
 function CompanyDeleteWarning({
   services,
@@ -530,7 +530,9 @@ function CompanyDeleteWarning({
               key={item}
               className="flex items-baseline gap-2 rounded-lg bg-card px-3 py-2 text-foreground"
             >
-              <span className="font-semibold tabular-nums">{count ?? "All"}</span>
+              {count === undefined ? null : (
+                <span className="font-semibold tabular-nums">{count}</span>
+              )}
               {item}
             </li>
           ))}
