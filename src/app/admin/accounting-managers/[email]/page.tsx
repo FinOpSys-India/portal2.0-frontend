@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 
 import { ChipsCell } from "@/components/admin/data-table";
 import { DetailRow, DetailSection } from "@/components/admin/detail";
+import { CopyText } from "@/components/admin/copy-text";
 import { InitialsAvatar } from "@/components/admin/initials-avatar";
 import { StaffActiveSwitch } from "@/components/portal/record-controls";
 import { adminApi } from "@/lib/admin";
@@ -31,14 +32,9 @@ export default async function AccountingManagerDetailPage({
           <InitialsAvatar
             name={manager.name}
             src={manager.avatarUrl}
-            className="size-11 text-sm"
+            className="size-11 text-sm ring-2 ring-card"
           />
-          <div>
-            <h1 className="text-2xl font-bold tracking-tight">{manager.name}</h1>
-            <p className="mt-0.5 text-sm text-muted-foreground">
-              {manager.email}
-            </p>
-          </div>
+          <h1 className="text-2xl font-bold tracking-tight">{manager.name}</h1>
         </div>
         {/* No switch until they sign up: the server refuses one (409). */}
         {manager.invited ? (
@@ -56,7 +52,14 @@ export default async function AccountingManagerDetailPage({
       <div className="grid gap-6">
         <DetailSection title="General Information">
           <DetailRow label="Full Name" value={manager.name} />
-          <DetailRow label="Email Address" value={manager.email} />
+          <DetailRow
+            label="Email Address"
+            value={
+              manager.email && (
+                <CopyText value={manager.email} label="Copy email address" />
+              )
+            }
+          />
           <DetailRow label="Phone Number" value={manager.phone} />
           <div>
             <dt className="text-sm text-muted-foreground">Assigned Companies</dt>

@@ -7,6 +7,7 @@ import {
 } from "@/components/portal/record-controls";
 import { PageHeader } from "@/components/portal/portal-shell";
 import { ReassignmentBanner } from "@/components/portal/reassignment";
+import { CopyText } from "@/components/admin/copy-text";
 import { DetailRow, DetailSection } from "@/components/admin/detail";
 import { AvatarStack } from "@/components/admin/initials-avatar";
 import {
@@ -99,7 +100,14 @@ export default async function CompanyDetailPage({
 
         <DetailSection title="General Information">
           <DetailRow label="Company Name" value={company.name} />
-          <DetailRow label="Company Email" value={company.email} />
+          <DetailRow
+            label="Company Email"
+            value={
+              company.email && (
+                <CopyText value={company.email} label="Copy company email" />
+              )
+            }
+          />
           <DetailRow label="EIN" value={formatEin(company.enNumber)} />
           <DetailRow label="Owner" value={company.owner} />
           <DetailRow

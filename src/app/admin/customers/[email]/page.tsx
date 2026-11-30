@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 
 import { ChipsCell } from "@/components/admin/data-table";
 import { DetailRow, DetailSection } from "@/components/admin/detail";
+import { CopyText } from "@/components/admin/copy-text";
 import { InitialsAvatar } from "@/components/admin/initials-avatar";
 import { RoleBadge } from "@/components/admin/role-badge";
 import { adminApi } from "@/lib/admin";
@@ -39,7 +40,14 @@ export default async function CustomerDetailPage({
       <div className="grid gap-6">
         <DetailSection title="General Information">
           <DetailRow label="Full Name" value={customer.name} />
-          <DetailRow label="Email Address" value={customer.email} />
+          <DetailRow
+            label="Email Address"
+            value={
+              customer.email && (
+                <CopyText value={customer.email} label="Copy email address" />
+              )
+            }
+          />
           <DetailRow label="Job Title" value={customer.position} />
           <DetailRow label="Phone Number" value={customer.phone} />
           {/* A customer can belong to more than one company. */}

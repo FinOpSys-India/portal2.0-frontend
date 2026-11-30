@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 
 import { ChipsCell } from "@/components/admin/data-table";
 import { DetailRow, DetailSection } from "@/components/admin/detail";
+import { CopyText } from "@/components/admin/copy-text";
 import { InitialsAvatar } from "@/components/admin/initials-avatar";
 import { StaffActiveSwitch } from "@/components/portal/record-controls";
 import { adminApi } from "@/lib/admin";
@@ -32,16 +33,11 @@ export default async function SpecialistDetailPage({
           <InitialsAvatar
             name={specialist.name}
             src={specialist.avatarUrl}
-            className="size-11 text-sm"
+            className="size-11 text-sm ring-2 ring-card"
           />
-          <div>
-            <h1 className="text-2xl font-bold tracking-tight">
-              {specialist.name}
-            </h1>
-            <p className="mt-0.5 text-sm text-muted-foreground">
-              {specialist.email}
-            </p>
-          </div>
+          <h1 className="text-2xl font-bold tracking-tight">
+            {specialist.name}
+          </h1>
         </div>
         {/* No switch until they sign up: the server refuses one (409). */}
         {specialist.invited ? (
@@ -59,7 +55,14 @@ export default async function SpecialistDetailPage({
       <div className="grid gap-6">
         <DetailSection title="General Information">
           <DetailRow label="Full Name" value={specialist.name} />
-          <DetailRow label="Email Address" value={specialist.email} />
+          <DetailRow
+            label="Email Address"
+            value={
+              specialist.email && (
+                <CopyText value={specialist.email} label="Copy email address" />
+              )
+            }
+          />
           <DetailRow label="Service Specialty" value={specialist.speciality} />
           <DetailRow label="Phone Number" value={specialist.phone} />
           <DetailRow label="Joined" value={specialist.joined} />
