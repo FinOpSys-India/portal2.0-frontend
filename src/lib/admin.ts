@@ -156,7 +156,7 @@ export interface CompanyDetail extends Company {
   zip: string;
   country: string;
   plans: CompanyPlan[];
-  /** The live subscription, for Add Service and Change Payroll. Null without one. */
+  /** The live subscription; a company with one can't take a custom offer. Null without one. */
   subscription: Subscription | null;
 }
 

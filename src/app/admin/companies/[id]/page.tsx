@@ -18,9 +18,8 @@ import {
 import { Table, TableBody, TableCell, TableRow } from "@/components/ui/table";
 import { adminApi, type CompanyPlan } from "@/lib/admin";
 import { countryLabel, formatEin } from "@/lib/company";
-import { canChange, payments, planCatalog } from "@/lib/billing";
+import { payments, planCatalog } from "@/lib/billing";
 import { PaymentHistory } from "@/components/portal/payment-history";
-import { SubscriptionChanges } from "@/components/portal/subscription-changes";
 import { AssignManager } from "../assign-manager";
 import { CustomOffer } from "../custom-offer";
 
@@ -152,16 +151,7 @@ export default async function CompanyDetailPage({
         <section className="rounded-xl border border-border bg-card p-6">
           <div className="mb-4 flex items-center justify-between gap-4">
             <h2 className="text-sm font-semibold">Current Plans</h2>
-            {company.inactive ? null : company.subscription ? (
-              canChange(company.subscription) ? (
-                <SubscriptionChanges
-                  companyId={company.id}
-                  lines={company.subscription.lines}
-                  renewsOn={company.billingDate ?? "the renewal date"}
-                  payer={{ you: false, company: company.name }}
-                />
-              ) : null
-            ) : (
+            {company.inactive || company.subscription ? null : (
               <CustomOffer
                 size="sm"
                 catalog={catalog}

@@ -18,7 +18,7 @@
  * keeps reading $249 after the list price moves.
  */
 
-import { ApiError, get, patch, post } from "@/lib/http";
+import { ApiError, get, post } from "@/lib/http";
 import {
   BOOKKEEPING_TIERS,
   PAYROLL,
@@ -286,28 +286,7 @@ export async function subscription(companyId: string): Promise<BillingView> {
   }
 }
 
-/* ------------------------------------------------- changing a live plan -- */
-
-/**
- * The statuses the API lets a subscription change in
- * (`subscriptionService.loadMutableSubscription`). Anything else answers 409.
- */
-export function canChange(sub: Subscription): boolean {
-  return ["ACTIVE", "PAST_DUE", "UNPAID"].includes(sub.status) && !sub.cancelAtPeriodEnd;
-}
-
-/** Move payroll's head counts. Prices stay the ones captured at purchase. */
-export function updatePayroll(
-  companyId: string,
-  employeeCount: number,
-  contractorCount: number,
-): Promise<unknown> {
-  return patch("/billing/subscription/payroll", {
-    companyId: Number(companyId),
-    employeeCount,
-    contractorCount,
-  });
-}
+/* -------------------------------------------------------------- payments -- */
 
 export interface Payment {
   paymentId: number;

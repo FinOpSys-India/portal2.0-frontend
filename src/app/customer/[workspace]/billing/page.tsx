@@ -12,9 +12,8 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { PaymentHistory } from "@/components/portal/payment-history";
-import { PaymentSettings, SubscriptionChanges } from "@/components/portal/subscription-changes";
+import { PaymentSettings } from "@/components/portal/payment-settings";
 import {
-  canChange,
   payments,
   planLabel,
   serviceLabel,
@@ -133,17 +132,7 @@ export default async function BillingPage({
         <section className="rounded-xl border border-border bg-card p-6">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
             <h2 className="text-sm font-semibold">Your Services</h2>
-            <div className="flex flex-wrap gap-2">
-              {canChange(sub) ? (
-                <SubscriptionChanges
-                  companyId={workspace}
-                  lines={sub.lines}
-                  renewsOn={stamp(sub.currentPeriodEnd)}
-                  payer={{ you: true }}
-                />
-              ) : null}
-              <PaymentSettings companyId={workspace} />
-            </div>
+            <PaymentSettings companyId={workspace} />
           </div>
           <div className="overflow-hidden rounded-lg border border-border">
             <Table>
