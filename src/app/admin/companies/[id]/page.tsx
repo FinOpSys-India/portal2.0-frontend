@@ -154,7 +154,12 @@ export default async function CompanyDetailPage({
                 catalog={catalog}
                 companyId={company.id}
                 companies={[
-                  { id: company.id, name: company.name, owner: company.owner },
+                  {
+                    id: company.id,
+                    name: company.name,
+                    owner: company.owner,
+                    activeServices: company.activeServices,
+                  },
                 ]}
               />
             )}

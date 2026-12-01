@@ -153,8 +153,10 @@ const PER: Record<OfferInterval, string> = { month: "Month", year: "Year" };
  *
  * The customer asks for a custom plan from the plan step, the price is agreed
  * outside the portal, and the admin records it here: the company, then each
- * service with a catalog plan or any dollar amount, each billed monthly or
- * yearly on its own. The backend emails the owner a link that leads to
+ * service with a catalog plan or any dollar amount, billed monthly or yearly
+ * (one interval per offer until backend list #20 lands; payroll is monthly
+ * only). Only an unsubscribed company can take one (#21). The backend emails
+ * the owner a link that leads to
  * checkout, and paying it activates the company.
  */
 export function CustomOffer({
@@ -164,7 +166,7 @@ export function CustomOffer({
   size = "default",
 }: {
   /** Companies an offer can go to. One, pre-picked, on a company's own page. */
-  companies: { id: string; name: string; owner: string }[];
+  companies: { id: string; name: string; owner: string; activeServices: string[] }[];
   companyId?: string;
   catalog: PlanCatalog;
   size?: "default" | "sm";
@@ -213,6 +215,19 @@ export function CustomOffer({
 
   async function onSubmit(values: Values) {
     setFailure(null);
+    // The API refuses an offer to any company with a live subscription, even
+    // for a service it doesn't have (backend list #21). Say so before asking.
+    const services = companies.find((c) => c.id === values.companyId)?.activeServices ?? [];
+    if (services.length) {
+      form.setError(
+        "companyId",
+        {
+          message: `This company is already subscribed (${services.join(", ")}). Custom offers can't change a live subscription yet.`,
+        },
+        { shouldFocus: true },
+      );
+      return;
+    }
     const items = SERVICES.filter(({ key }) => values.lines[key].on).map(
       ({ key }): OfferItem => {
         const l = values.lines[key];
@@ -286,7 +301,10 @@ export function CustomOffer({
                 options={companies.map((c) => ({
                   value: c.id,
                   label: c.name,
-                  detail: c.owner || undefined,
+                  detail:
+                    [c.owner, c.activeServices.length ? "Subscribed" : ""]
+                      .filter(Boolean)
+                      .join(" · ") || undefined,
                 }))}
               />
 
@@ -323,7 +341,13 @@ export function CustomOffer({
                             />
                             {label}
                           </label>
-                          {l.on ? (
+                          {l.on && key === "payroll" ? (
+                            // Stripe prices payroll monthly only; the API
+                            // refuses a yearly one.
+                            <span className="text-xs font-medium text-muted-foreground">
+                              Monthly only
+                            </span>
+                          ) : l.on ? (
                             <IntervalToggle
                               label={label}
                               yearly={l.interval === "year"}

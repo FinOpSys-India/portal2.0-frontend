@@ -109,7 +109,12 @@ export default async function CompaniesPage({
           catalog={catalog}
           companies={all
             .filter((c) => !c.inactive)
-            .map((c) => ({ id: c.id, name: c.name, owner: c.owner }))}
+            .map((c) => ({
+              id: c.id,
+              name: c.name,
+              owner: c.owner,
+              activeServices: c.activeServices,
+            }))}
         />
       }
       rows={companies}
