@@ -259,6 +259,13 @@ export function CustomOffer({
         ) : (
           <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)} noValidate className="space-y-4">
+              {companies.length === 0 ? (
+                // The picker would only say "No matches." with no reason.
+                <p role="status" className="rounded-lg border border-border bg-muted px-3 py-2 text-sm text-muted-foreground">
+                  No new companies right now. Custom offers are for companies that
+                  haven’t subscribed yet.
+                </p>
+              ) : null}
               <SearchSelectField
                 control={form.control}
                 name="companyId"
