@@ -18,7 +18,9 @@ import {
 import { Table, TableBody, TableCell, TableRow } from "@/components/ui/table";
 import { adminApi, type CompanyPlan } from "@/lib/admin";
 import { countryLabel, formatEin } from "@/lib/company";
-import { planCatalog } from "@/lib/billing";
+import { canChange, payments, planCatalog } from "@/lib/billing";
+import { PaymentHistory } from "@/components/portal/payment-history";
+import { SubscriptionChanges } from "@/components/portal/subscription-changes";
 import { AssignManager } from "../assign-manager";
 import { CustomOffer } from "../custom-offer";
 
@@ -50,9 +52,11 @@ export default async function CompanyDetailPage({
   searchParams: Promise<{ sort?: string; dir?: string }>;
 }) {
   const [{ id }, { sort, dir }] = await Promise.all([params, searchParams]);
-  const [company, catalog] = await Promise.all([
+  const [company, catalog, history] = await Promise.all([
     adminApi.company(decodeURIComponent(id)),
     planCatalog(),
+    // A failed history read leaves the rest of the page standing.
+    payments(decodeURIComponent(id)).catch(() => null),
   ]);
 
   if (!company) notFound();
@@ -148,7 +152,17 @@ export default async function CompanyDetailPage({
         <section className="rounded-xl border border-border bg-card p-6">
           <div className="mb-4 flex items-center justify-between gap-4">
             <h2 className="text-sm font-semibold">Current Plans</h2>
-            {company.inactive ? null : (
+            {company.inactive ? null : company.subscription ? (
+              canChange(company.subscription) ? (
+                <SubscriptionChanges
+                  companyId={company.id}
+                  lines={company.subscription.lines}
+                  catalog={catalog}
+                  renewsOn={company.billingDate ?? "the renewal date"}
+                  payer={{ you: false, company: company.name }}
+                />
+              ) : null
+            ) : (
               <CustomOffer
                 size="sm"
                 catalog={catalog}
@@ -190,6 +204,8 @@ export default async function CompanyDetailPage({
             <AvatarStack people={company.teamMembers} max={6} />
           </div>
         </section>
+
+        {history ? <PaymentHistory payments={history.payments} more={history.more} /> : null}
       </div>
     </>
   );

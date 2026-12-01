@@ -156,6 +156,8 @@ export interface CompanyDetail extends Company {
   zip: string;
   country: string;
   plans: CompanyPlan[];
+  /** The live subscription, for Add Service and Change Payroll. Null without one. */
+  subscription: Subscription | null;
 }
 
 export interface Page<T> {
@@ -833,6 +835,7 @@ export const adminApi = {
         plan: s.planName ?? "—",
         amount: amounts.get(s.specializationCode) ?? "—",
       })),
+      subscription: billing.state === "active" ? billing.subscription : null,
     };
   },
 

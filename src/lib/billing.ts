@@ -18,7 +18,8 @@
  * keeps reading $249 after the list price moves.
  */
 
-import { ApiError, get } from "@/lib/http";
+import { toSelectedServices, type CheckoutInput } from "@/lib/api";
+import { ApiError, get, patch, post } from "@/lib/http";
 import {
   BOOKKEEPING_TIERS,
   PAYROLL,
@@ -284,4 +285,92 @@ export async function subscription(companyId: string): Promise<BillingView> {
     if (err instanceof ApiError && err.status === 403) return { state: "forbidden" };
     throw err;
   }
+}
+
+/* ------------------------------------------------- changing a live plan -- */
+
+/**
+ * The statuses the API lets a subscription change in
+ * (`subscriptionService.loadMutableSubscription`). Anything else answers 409.
+ */
+export function canChange(sub: Subscription): boolean {
+  return ["ACTIVE", "PAST_DUE", "UNPAID"].includes(sub.status) && !sub.cancelAtPeriodEnd;
+}
+
+/**
+ * Add catalog services to a live subscription (Dec 1). The same Stripe
+ * subscription grows a line, so the renewal date and the invoice stay one; the
+ * prorated difference lands on the next invoice (`create_prorations`). The API
+ * refuses a service the company already pays for, and only sells Bookkeeping,
+ * Tax and Payroll this way: AR, AP and Analytics are custom-offer only.
+ */
+export function addServices(
+  companyId: string,
+  input: Omit<CheckoutInput, "companyId">,
+): Promise<unknown> {
+  return post("/billing/subscription/services", {
+    companyId: Number(companyId),
+    selectedServices: toSelectedServices({ companyId: Number(companyId), ...input }),
+  });
+}
+
+/** Move payroll's head counts. Prices stay the ones captured at purchase. */
+export function updatePayroll(
+  companyId: string,
+  employeeCount: number,
+  contractorCount: number,
+): Promise<unknown> {
+  return patch("/billing/subscription/payroll", {
+    companyId: Number(companyId),
+    employeeCount,
+    contractorCount,
+  });
+}
+
+export interface Payment {
+  paymentId: number;
+  amountPaidMinor: number;
+  amountRefundedMinor: number;
+  currency: string;
+  status: "PENDING" | "PAID" | "FAILED" | "REFUNDED";
+  paidAt: string | null;
+  refundedAt: string | null;
+  createdAt: string;
+  failureReason: string | null;
+}
+
+/**
+ * The company's latest payments, newest first. Owner-or-admin like the rest of
+ * billing, so a teammate's 403 reads as "none to show" here: the page already
+ * says why billing is closed to them.
+ *
+ * ponytail: the first page only (25). Add paging when a company has more.
+ */
+export async function payments(
+  companyId: string,
+): Promise<{ payments: Payment[]; more: boolean }> {
+  try {
+    const data = await get<{ payments: Payment[]; pagination: { hasMore: boolean } }>(
+      `/billing/payments?companyId=${encodeURIComponent(companyId)}`,
+    );
+    return { payments: data.payments ?? [], more: data.pagination?.hasMore ?? false };
+  } catch (err) {
+    if (err instanceof ApiError && err.status === 403) return { payments: [], more: false };
+    throw err;
+  }
+}
+
+/**
+ * Stripe's hosted billing page for the company (Dec 1): update the card, see
+ * and pay invoices. Answers a one-time URL; Stripe returns the browser to
+ * `/billing` (see `src/app/billing/page.tsx`).
+ */
+export async function billingPortal(companyId: string): Promise<string> {
+  const data = await post<{ portalUrl: string }>("/billing/portal", {
+    companyId: Number(companyId),
+  });
+  // Only ever followed to Stripe over https, never to whatever came back.
+  const url = new URL(data.portalUrl);
+  if (url.protocol !== "https:") throw new Error("Couldn't open the billing page. Try again.");
+  return url.href;
 }

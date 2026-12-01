@@ -11,7 +11,16 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { planLabel, serviceLabel, subscription } from "@/lib/billing";
+import { PaymentHistory } from "@/components/portal/payment-history";
+import { PaymentSettings, SubscriptionChanges } from "@/components/portal/subscription-changes";
+import {
+  canChange,
+  payments,
+  planCatalog,
+  planLabel,
+  serviceLabel,
+  subscription,
+} from "@/lib/billing";
 import { formatMoney } from "@/lib/plans";
 import { usDate } from "@/lib/portal";
 
@@ -46,7 +55,12 @@ export default async function BillingPage({
   params: Promise<{ workspace: string }>;
 }) {
   const { workspace } = await params;
-  const view = await subscription(workspace);
+  const [view, catalog, history] = await Promise.all([
+    subscription(workspace),
+    planCatalog(),
+    // A failed history read leaves the plan itself on screen.
+    payments(workspace).catch(() => null),
+  ]);
 
   if (view.state === "forbidden") {
     return (
@@ -119,7 +133,21 @@ export default async function BillingPage({
         </section>
 
         <section className="rounded-xl border border-border bg-card p-6">
-          <h2 className="mb-4 text-sm font-semibold">Your Services</h2>
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+            <h2 className="text-sm font-semibold">Your Services</h2>
+            <div className="flex flex-wrap gap-2">
+              {canChange(sub) ? (
+                <SubscriptionChanges
+                  companyId={workspace}
+                  lines={sub.lines}
+                  catalog={catalog}
+                  renewsOn={stamp(sub.currentPeriodEnd)}
+                  payer={{ you: true }}
+                />
+              ) : null}
+              <PaymentSettings companyId={workspace} />
+            </div>
+          </div>
           <div className="overflow-hidden rounded-lg border border-border">
             <Table>
               <TableHeader>
@@ -163,6 +191,8 @@ export default async function BillingPage({
             </span>
           </div>
         </section>
+
+        {history ? <PaymentHistory payments={history.payments} more={history.more} /> : null}
       </div>
     </>
   );

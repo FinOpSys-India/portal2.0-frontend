@@ -222,7 +222,7 @@ export function CustomOffer({
       form.setError(
         "companyId",
         {
-          message: `This company is already subscribed (${services.join(", ")}). Custom offers can't change a live subscription yet.`,
+          message: `This company is already subscribed (${services.join(", ")}). Add catalog services from its page with Add Service; custom prices on a live subscription aren't supported yet.`,
         },
         { shouldFocus: true },
       );
