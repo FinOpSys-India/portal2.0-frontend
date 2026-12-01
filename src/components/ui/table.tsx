@@ -84,8 +84,10 @@ function TableHead({ className, ...props }: React.ComponentProps<"th">) {
  * CELLS WRAP, SO A TABLE FITS ITS CARD INSTEAD OF SCROLLING (Dec 1).
  *
  * Text breaks at spaces onto the next line, and a group inside a cell — a
- * date and its Overdue badge, an avatar and a name, a row's icon buttons —
- * drops its second half to the next line when the column is narrow. At a
+ * date and its Overdue badge, an avatar and a name — drops its second half to
+ * the next line when the column is narrow. A row of buttons or links, which
+ * is every Actions column, stays on one line (Dec 1): stacked icons read as a
+ * broken row, not a narrow one. At a
  * desktop width nothing wraps; at 1024px or 200% zoom the rows grow taller
  * rather than the table growing wider than the page. Words are never split
  * mid-word: breaking anywhere turned "Bookkeeping" into "Bookkee / ping".
@@ -108,7 +110,7 @@ function TableCell({ className, ...props }: React.ComponentProps<"td">) {
     <td
       data-slot="table-cell"
       className={cn(
-        "max-w-96 px-4 py-4 align-middle break-words whitespace-normal [&>*]:flex-wrap [&[colspan]]:max-w-none [&:has([role=checkbox])]:pr-0",
+        "max-w-96 px-4 py-4 align-middle break-words whitespace-normal [&>*]:flex-wrap [&>*:has(>a)]:flex-nowrap [&>*:has(>button)]:flex-nowrap [&[colspan]]:max-w-none [&:has([role=checkbox])]:pr-0",
         className
       )}
       {...props}
