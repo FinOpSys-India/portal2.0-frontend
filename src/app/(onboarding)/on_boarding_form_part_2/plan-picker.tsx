@@ -139,7 +139,7 @@ export function PlanPicker({
         Pick the services you need. Change them any time.
       </AuthHeading>
 
-      <div className="grid gap-8 lg:grid-cols-[1fr_20rem] lg:items-start">
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
         <div className="space-y-8">
           <Section
             title="Bookkeeping"
