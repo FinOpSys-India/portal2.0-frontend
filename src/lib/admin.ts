@@ -286,15 +286,14 @@ export type OfferService =
 export type OfferInterval = "month" | "year";
 
 /**
- * One line of a custom offer, billed on its own interval: one offer can mix
- * monthly and yearly services. Payroll is priced from its head counts; every
- * other service by a dollar amount per interval ("249" or "249.50"). An amount
- * that matches a catalog price reuses it, any other becomes a new Stripe price.
+ * One line of a custom offer, billed monthly. Payroll is priced from its head
+ * counts; every other service by a dollar amount a month ("249" or "249.50").
+ * An amount that matches a catalog price reuses it, any other becomes a new
+ * Stripe price.
  */
-export type OfferItem = { interval: OfferInterval } & (
+export type OfferItem =
   | { service: "payroll"; employeeCount: number; contractorCount: number }
-  | { service: Exclude<OfferService, "payroll">; amount: string }
-);
+  | { service: Exclude<OfferService, "payroll">; amount: string };
 
 export interface CustomOffer {
   /** What the backend priced, line by line: "Payroll (5 W-2 employees, …)". */
@@ -915,23 +914,21 @@ export const adminApi = {
    * offer still open for the company is closed by the new one.
    */
   async createCustomOffer(companyId: string, items: OfferItem[]): Promise<CustomOffer> {
-    // The API requires one top-level `interval` and ignores each item's
-    // (backend list #20); the form keeps every line on the same one.
+    // Every offer is monthly for now (Dec 1).
     const data = await post<
       Omit<Partial<CustomOffer>, "items"> & {
         interval?: OfferInterval;
         items?: { name?: string; amount?: string; interval?: OfferInterval }[];
       }
     >(`/admin/companies/${encodeURIComponent(companyId)}/custom-offer`, {
-      interval: items[0]?.interval,
+      interval: "month",
       items,
     });
     return {
-      // Each line's own interval, or the offer's when the line doesn't say.
-      items: (data.items ?? []).map((item, i) => ({
+      items: (data.items ?? []).map((item) => ({
         name: item.name ?? "",
         amount: item.amount ?? "",
-        interval: item.interval ?? data.interval ?? items[i]?.interval ?? "month",
+        interval: item.interval ?? data.interval ?? "month",
       })),
       currency: data.currency ?? "USD",
       link: data.link ?? "",

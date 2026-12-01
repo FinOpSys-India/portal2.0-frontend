@@ -18,7 +18,6 @@
  * keeps reading $249 after the list price moves.
  */
 
-import { toSelectedServices, type CheckoutInput } from "@/lib/api";
 import { ApiError, get, patch, post } from "@/lib/http";
 import {
   BOOKKEEPING_TIERS,
@@ -295,23 +294,6 @@ export async function subscription(companyId: string): Promise<BillingView> {
  */
 export function canChange(sub: Subscription): boolean {
   return ["ACTIVE", "PAST_DUE", "UNPAID"].includes(sub.status) && !sub.cancelAtPeriodEnd;
-}
-
-/**
- * Add catalog services to a live subscription (Dec 1). The same Stripe
- * subscription grows a line, so the renewal date and the invoice stay one; the
- * prorated difference lands on the next invoice (`create_prorations`). The API
- * refuses a service the company already pays for, and only sells Bookkeeping,
- * Tax and Payroll this way: AR, AP and Analytics are custom-offer only.
- */
-export function addServices(
-  companyId: string,
-  input: Omit<CheckoutInput, "companyId">,
-): Promise<unknown> {
-  return post("/billing/subscription/services", {
-    companyId: Number(companyId),
-    selectedServices: toSelectedServices({ companyId: Number(companyId), ...input }),
-  });
 }
 
 /** Move payroll's head counts. Prices stay the ones captured at purchase. */

@@ -108,13 +108,10 @@ export default async function CompaniesPage({
         <CustomOffer
           catalog={catalog}
           companies={all
-            .filter((c) => !c.inactive)
-            .map((c) => ({
-              id: c.id,
-              name: c.name,
-              owner: c.owner,
-              activeServices: c.activeServices,
-            }))}
+            // New companies only (Dec 1): one with a subscription can't take
+            // an offer.
+            .filter((c) => !c.inactive && c.activeServices.length === 0)
+            .map((c) => ({ id: c.id, name: c.name, owner: c.owner }))}
         />
       }
       rows={companies}

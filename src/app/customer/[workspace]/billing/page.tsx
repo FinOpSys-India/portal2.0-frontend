@@ -16,7 +16,6 @@ import { PaymentSettings, SubscriptionChanges } from "@/components/portal/subscr
 import {
   canChange,
   payments,
-  planCatalog,
   planLabel,
   serviceLabel,
   subscription,
@@ -55,9 +54,8 @@ export default async function BillingPage({
   params: Promise<{ workspace: string }>;
 }) {
   const { workspace } = await params;
-  const [view, catalog, history] = await Promise.all([
+  const [view, history] = await Promise.all([
     subscription(workspace),
-    planCatalog(),
     // A failed history read leaves the plan itself on screen.
     payments(workspace).catch(() => null),
   ]);
@@ -140,7 +138,6 @@ export default async function BillingPage({
                 <SubscriptionChanges
                   companyId={workspace}
                   lines={sub.lines}
-                  catalog={catalog}
                   renewsOn={stamp(sub.currentPeriodEnd)}
                   payer={{ you: true }}
                 />

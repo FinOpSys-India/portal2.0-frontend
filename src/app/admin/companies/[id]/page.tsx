@@ -157,7 +157,6 @@ export default async function CompanyDetailPage({
                 <SubscriptionChanges
                   companyId={company.id}
                   lines={company.subscription.lines}
-                  catalog={catalog}
                   renewsOn={company.billingDate ?? "the renewal date"}
                   payer={{ you: false, company: company.name }}
                 />
@@ -168,12 +167,7 @@ export default async function CompanyDetailPage({
                 catalog={catalog}
                 companyId={company.id}
                 companies={[
-                  {
-                    id: company.id,
-                    name: company.name,
-                    owner: company.owner,
-                    activeServices: company.activeServices,
-                  },
+                  { id: company.id, name: company.name, owner: company.owner },
                 ]}
               />
             )}
