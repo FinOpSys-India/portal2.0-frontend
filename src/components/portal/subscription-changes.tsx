@@ -245,7 +245,10 @@ function AddService({
           <div className="space-y-4">
             <div className="rounded-lg border border-border bg-muted px-4 py-3 text-sm">
               <p className="font-medium">
-                {NAMES[review.service as Service]} · {planName(review)}
+                {/* Tax's tiers already say "Tax - …"; don't say it twice. */}
+                {planName(review).startsWith(NAMES[review.service as Service])
+                  ? planName(review)
+                  : `${NAMES[review.service as Service]} · ${planName(review)}`}
               </p>
               <p className="mt-1 tabular-nums">
                 {formatMoney(price(review) ?? 0, catalog.currency)} per month
