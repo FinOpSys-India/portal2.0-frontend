@@ -70,7 +70,7 @@ export default async function CustomerLayout({
    * control.
    */
   const body = workspace.inactive ? (
-    <div className="grid gap-6">
+    <div className="grid grid-cols-1 gap-6">
       <PageHeader title="Company Details" description={workspace.name} />
       <FrozenNotice>
         This company is inactive, so nothing under it can be opened until an

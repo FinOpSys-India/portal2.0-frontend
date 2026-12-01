@@ -154,7 +154,7 @@ export function TaskTable({
                 <DialogTitle>{open.name}</DialogTitle>
               </DialogHeader>
 
-              <dl className="grid gap-4">
+              <dl className="grid grid-cols-1 gap-4">
                 {/* Was the dialog's subheading. It is the one field that says
                     which project the task belongs to, so it moves into the
                     list rather than disappearing with the subheading. */}

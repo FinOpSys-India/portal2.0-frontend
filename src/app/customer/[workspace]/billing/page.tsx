@@ -85,7 +85,7 @@ export default async function BillingPage({
     <>
       <PageHeader title="Billing" />
 
-      <div className="grid gap-6">
+      <div className="grid grid-cols-1 gap-6">
         <section className="rounded-xl border border-border bg-card p-6">
           <div className="flex flex-wrap items-center gap-x-8 gap-y-4">
             <Field label="Status">
@@ -176,7 +176,7 @@ function Field({
   children: React.ReactNode;
 }) {
   return (
-    <div className="grid gap-1">
+    <div className="grid grid-cols-1 gap-1">
       <span className="text-xs text-muted-foreground">{label}</span>
       {children}
     </div>

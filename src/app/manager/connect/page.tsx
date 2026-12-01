@@ -59,7 +59,7 @@ export default async function ManagerConnectPage({
   };
 
   return (
-    <div className="grid gap-6">
+    <div className="grid grid-cols-1 gap-6">
       {/* The hub draws two equal sections and no title above them, so its
           heading outline started at h2. sr-only rather than a visible title:
           the design has no room for one, and the customer and specialist hubs

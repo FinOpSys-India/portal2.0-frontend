@@ -68,9 +68,9 @@ export function ManagerMeetings({
   };
 
   return (
-    <div className="grid gap-6">
+    <div className="grid grid-cols-1 gap-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
-        <div className="grid gap-2">
+        <div className="grid grid-cols-1 gap-2">
           <Label htmlFor="meetings-company">Company</Label>
           <Select value={company} onValueChange={setCompany}>
             <SelectTrigger id="meetings-company" className="w-64">

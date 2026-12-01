@@ -142,7 +142,7 @@ export default async function ManagerProjectPage({
       {project.inactive && <InactiveProjectNotice creator={creator} />}
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
-        <div className="grid gap-6">
+        <div className="grid grid-cols-1 gap-6">
           <section className="rounded-xl border border-border bg-card">
             <div className="flex items-center justify-between gap-4 border-b border-border p-6">
               <h2 className="text-sm font-semibold">Tasks</h2>

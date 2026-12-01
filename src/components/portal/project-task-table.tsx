@@ -186,7 +186,7 @@ export function ProjectTaskTable({
 
               {/* Name, description, status — no deadline. It is already in the
                   row beside the name, in full, and never truncated. */}
-              <dl className="grid gap-4">
+              <dl className="grid grid-cols-1 gap-4">
                 <div>
                   <dt className="text-sm text-muted-foreground">Description</dt>
                   <dd className="mt-0.5 text-sm wrap-anywhere">

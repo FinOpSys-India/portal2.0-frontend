@@ -354,7 +354,7 @@ export function BookingView(props: Props) {
           ) : null}
 
           {schedule ? (
-            <div className="grid gap-2">
+            <div className="grid grid-cols-1 gap-2">
               <Label htmlFor="booking-participantEmail">
                 With <span className="text-destructive" aria-hidden>*</span>
               </Label>
@@ -385,7 +385,7 @@ export function BookingView(props: Props) {
             </div>
           ) : null}
 
-          <div className="grid gap-2">
+          <div className="grid grid-cols-1 gap-2">
             <Label htmlFor="booking-title">
               Title <span className="text-destructive" aria-hidden>*</span>
             </Label>
@@ -400,7 +400,7 @@ export function BookingView(props: Props) {
             {fieldError("title")}
           </div>
 
-          <div className="grid gap-2">
+          <div className="grid grid-cols-1 gap-2">
             <Label htmlFor="booking-description">
               Description <span className="font-normal text-muted-foreground">(optional)</span>
             </Label>
@@ -415,7 +415,7 @@ export function BookingView(props: Props) {
             {fieldError("description")}
           </div>
 
-          <div className="grid gap-2">
+          <div className="grid grid-cols-1 gap-2">
             <Label htmlFor="booking-durationMinutes">Duration</Label>
             <Select
               value={String(duration)}
@@ -444,7 +444,7 @@ export function BookingView(props: Props) {
             teamsReady ? (
               <p className="flex gap-2 rounded-lg border border-border p-3 text-sm">
                 <Video className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
-                <span className="grid gap-0.5">
+                <span className="grid grid-cols-1 gap-0.5">
                   <span className="font-medium">Teams meeting</span>
                   <span className="text-xs text-muted-foreground">
                     Created on your calendar as {props.microsoft?.accountEmail ?? "your Microsoft account"}. Microsoft emails the invitation.

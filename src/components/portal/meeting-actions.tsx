@@ -247,7 +247,7 @@ export function MeetingActions({
               <DialogDescription>{open.body}</DialogDescription>
             </DialogHeader>
             {open.withReason ? (
-              <div className="grid gap-2">
+              <div className="grid grid-cols-1 gap-2">
                 <Label htmlFor={`reason-${m.id}`}>
                   Reason <span className="font-normal text-muted-foreground">(optional)</span>
                 </Label>

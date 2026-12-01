@@ -57,7 +57,7 @@ export default async function ScheduleMeetingPage({
   const withUserId = Number(q.with);
 
   return (
-    <div className="grid gap-4">
+    <div className="grid grid-cols-1 gap-4">
       <PageHeader
         title="Schedule a Meeting"
         description="Choose who, then a day and a time. They get the invitation by email and a meeting card in chat."

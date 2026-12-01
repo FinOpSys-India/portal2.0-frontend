@@ -91,7 +91,7 @@ export default async function CompanyDetailPage({
         }
       />
 
-      <div className="grid gap-6">
+      <div className="grid grid-cols-1 gap-6">
         {company.managerInactive && !company.inactive ? (
           <ReassignmentBanner detail={company.accountingManager ?? ""}>
             <AssignManager

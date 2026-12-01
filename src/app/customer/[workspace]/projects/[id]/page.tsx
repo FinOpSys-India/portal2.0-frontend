@@ -128,7 +128,7 @@ export default async function CustomerProjectPage({
       />
       {project.inactive && <InactiveProjectNotice creator={creator} />}
 
-      <div className="grid gap-6">
+      <div className="grid grid-cols-1 gap-6">
         <DetailSection title="General Information">
           <DetailRow label="Service" value={project.service} />
           <DetailRow

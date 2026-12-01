@@ -48,7 +48,7 @@ export default async function ManagerCustomerPage({
     <>
       <PageHeader title="Customer Details" description={customer.name} />
 
-      <div className="grid gap-6">
+      <div className="grid grid-cols-1 gap-6">
         <DetailSection title="General Information">
           <DetailRow label="Full Name" value={customer.name} />
           <DetailRow label="Email Address" value={customer.email} />

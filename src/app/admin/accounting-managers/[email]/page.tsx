@@ -49,7 +49,7 @@ export default async function AccountingManagerDetailPage({
         )}
       </div>
 
-      <div className="grid gap-6">
+      <div className="grid grid-cols-1 gap-6">
         <DetailSection title="General Information">
           <DetailRow label="Full Name" value={manager.name} />
           <DetailRow
