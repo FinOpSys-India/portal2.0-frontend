@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Video } from "lucide-react";
 
+import { EditMeetingRequest } from "@/components/portal/edit-meeting-request";
 import { useTimeZone } from "@/components/portal/use-time-zone";
 import { Button } from "@/components/ui/button";
 import {
@@ -79,6 +80,7 @@ export function MeetingActions({
   const [busy, setBusy] = React.useState(false);
   const [asking, setAsking] = React.useState<null | "decline" | "cancel" | "withdraw" | "refuse">(null);
   const [reason, setReason] = React.useState("");
+  const [editing, setEditing] = React.useState(false);
 
   const m = meeting;
   const manager = viewer === "manager";
@@ -179,6 +181,14 @@ export function MeetingActions({
       </Button>,
     );
   }
+  // Their own request, until the manager answers it (the server says via canEdit).
+  if (!manager && m.status === "REQUESTED" && m.canEdit && !expired) {
+    buttons.push(
+      <Button key="edit" size={size} variant="outline" disabled={busy} onClick={() => setEditing(true)}>
+        Edit Request
+      </Button>,
+    );
+  }
   if (!manager && m.status === "REQUESTED" && m.canCancel && !expired) {
     buttons.push(
       <Button key="withdraw" size={size} variant="ghost" disabled={busy} onClick={() => setAsking("withdraw")}>
@@ -238,6 +248,21 @@ export function MeetingActions({
   return (
     <>
       <div className="flex flex-wrap items-center gap-2">{buttons}</div>
+
+      {!manager && m.canEdit ? (
+        <EditMeetingRequest
+          meeting={m}
+          open={editing}
+          busy={busy}
+          onOpenChange={setEditing}
+          onSubmit={(changes) =>
+            act(() => meetingsApi.edit(m, changes), "updated", "Request updated.", () => {
+              setEditing(false);
+              router.refresh();
+            })
+          }
+        />
+      ) : null}
 
       <Dialog open={!!open} onOpenChange={(next) => !busy && !next && setAsking(null)}>
         {open ? (

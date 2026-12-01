@@ -516,4 +516,13 @@ assert.deepEqual(settleMeetings([ok([]), refused(notDeployed)]), {
 });
 assert.deepEqual(settleMeetings([]), { meetings: [], unavailable: false });
 
+/* ------------------------------------------------------- edit request -- */
+
+const edited = meetingNote(m, "updated", "UTC");
+assert.match(edited, /^Request updated: Need help with GST/);
+assert.equal(parseMeetingNote(edited)?.event, "updated");
+// An edit note never makes a canceled meeting read as live, or the reverse.
+assert.equal(noteFits(m, "updated"), true);
+assert.equal(noteFits(meeting({ status: "CANCELLED" }), "updated"), false);
+
 console.log("meetings: ok");

@@ -348,6 +348,7 @@ const EVENT_LINE: Record<MeetingEvent, string> = {
   declined: "Meeting declined",
   canceled: "Meeting canceled",
   withdrawn: "Request withdrawn",
+  updated: "Request updated",
 };
 
 /**
@@ -447,6 +448,9 @@ export function noteFits(m: Meeting, event: MeetingEvent): boolean {
     case "canceled":
     case "withdrawn":
       return m.status === "CANCELLED";
+    // An edit never makes a meeting read as canceled.
+    case "updated":
+      return m.status !== "CANCELLED";
   }
 }
 
@@ -514,6 +518,13 @@ export interface MeetingInput {
   participantEmail: string;
 }
 
+/** What `PATCH /meetings/:id` changes; every field optional. */
+export interface MeetingChanges {
+  title?: string;
+  description?: string;
+  startAt?: string;
+}
+
 export interface MicrosoftStatus {
   configured: boolean;
   connected: boolean;
@@ -577,6 +588,17 @@ export const meetingsApi = {
       await patch<BackendMeeting>(`${one(m)}?${scope(m.companyId)}`, {
         createTeamsMeeting: true,
       }),
+      m.companyName,
+    );
+  },
+
+  /**
+   * Change a meeting. The customer may change their own request until it's
+   * answered (`canEdit`); the manager, a scheduled one.
+   */
+  async edit(m: Meeting, changes: MeetingChanges): Promise<Meeting> {
+    return toMeeting(
+      await patch<BackendMeeting>(`${one(m)}?${scope(m.companyId)}`, changes),
       m.companyName,
     );
   },

@@ -82,6 +82,7 @@ const VERB: Record<Exclude<MeetingEvent, "scheduled" | "requested">, string> = {
   declined: "declined",
   canceled: "canceled",
   withdrawn: "withdrew the request for",
+  updated: "changed the request for",
 };
 
 /**
