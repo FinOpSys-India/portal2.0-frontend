@@ -912,12 +912,17 @@ export const adminApi = {
    * offer still open for the company is closed by the new one.
    */
   async createCustomOffer(companyId: string, items: OfferItem[]): Promise<CustomOffer> {
+    // The API requires one top-level `interval` and ignores each item's
+    // (backend list #20); the form keeps every line on the same one.
     const data = await post<
       Omit<Partial<CustomOffer>, "items"> & {
         interval?: OfferInterval;
         items?: { name?: string; amount?: string; interval?: OfferInterval }[];
       }
-    >(`/admin/companies/${encodeURIComponent(companyId)}/custom-offer`, { items });
+    >(`/admin/companies/${encodeURIComponent(companyId)}/custom-offer`, {
+      interval: items[0]?.interval,
+      items,
+    });
     return {
       // Each line's own interval, or the offer's when the line doesn't say.
       items: (data.items ?? []).map((item, i) => ({

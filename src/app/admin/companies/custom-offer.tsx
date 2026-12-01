@@ -79,6 +79,15 @@ const schema = z
     if (on.length === 0) {
       ctx.addIssue({ code: "custom", path: ["lines"], message: "Select at least one service." });
     }
+    // The API bills the whole offer on one interval (backend list #20), so a
+    // mixed offer would charge some services at the wrong price.
+    if (new Set(on.map(({ key }) => lines[key].interval)).size > 1) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["lines"],
+        message: "Monthly and yearly services can't be mixed in one offer yet. Set them all to Monthly or all to Yearly.",
+      });
+    }
     for (const { key } of on) {
       const l = lines[key];
       if (key === "payroll") {
@@ -90,6 +99,13 @@ const schema = z
               message: "Enter a whole number, 0 or more.",
             });
           }
+        }
+        if (Number(l.employees) === 0 && Number(l.contractors) === 0) {
+          ctx.addIssue({
+            code: "custom",
+            path: ["lines", key, "employees"],
+            message: "Enter at least one employee or contractor.",
+          });
         }
         continue;
       }
