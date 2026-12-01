@@ -111,7 +111,7 @@ export function EditMeetingRequest({
     <Dialog open={open} onOpenChange={close}>
       <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl" showCloseButton={!busy}>
         <DialogHeader>
-          <DialogTitle>{reschedule ? "Request New Time" : "Edit Request"}</DialogTitle>
+          <DialogTitle>{reschedule ? "Reschedule" : "Edit Request"}</DialogTitle>
           <DialogDescription>
             Now {formatWhen(meeting.startAt, meeting.endAt, timeZone)}.{" "}
             {reschedule

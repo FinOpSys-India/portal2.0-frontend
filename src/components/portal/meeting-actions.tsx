@@ -223,7 +223,7 @@ export function MeetingActions({
   if (!manager && m.canRequestReschedule && answerable(m)) {
     buttons.push(
       <Button key="reschedule" size={size} variant="outline" disabled={busy} onClick={() => setRescheduling(true)}>
-        Request New Time
+        Reschedule
       </Button>,
     );
   }
