@@ -27,7 +27,6 @@ import { Form } from "@/components/ui/form";
 import {
   adminApi,
   type CustomOffer as Offer,
-  type OfferInterval,
   type OfferItem,
   type OfferService,
 } from "@/lib/admin";
@@ -46,7 +45,6 @@ const COUNT = /^\d{1,4}$/;
 
 const line = z.object({
   on: z.boolean(),
-  interval: z.enum(["month", "year"]),
   plan: z.string(),
   amount: z.string(),
   employees: z.string(),
@@ -78,15 +76,6 @@ const schema = z
     const on = SERVICES.filter(({ key }) => lines[key].on);
     if (on.length === 0) {
       ctx.addIssue({ code: "custom", path: ["lines"], message: "Select at least one service." });
-    }
-    // The API bills the whole offer on one interval (backend list #20), so a
-    // mixed offer would charge some services at the wrong price.
-    if (new Set(on.map(({ key }) => lines[key].interval)).size > 1) {
-      ctx.addIssue({
-        code: "custom",
-        path: ["lines"],
-        message: "Monthly and yearly services can't be mixed in one offer yet. Set them all to Monthly or all to Yearly.",
-      });
     }
     for (const { key } of on) {
       const l = lines[key];
@@ -132,7 +121,6 @@ function planned(key: OfferService): key is "bookkeeping" | "taxes" {
 
 const EMPTY: Line = {
   on: false,
-  interval: "month",
   plan: "",
   amount: "",
   employees: "0",
@@ -146,15 +134,16 @@ function blank(companyId = ""): Values {
   };
 }
 
-const PER: Record<OfferInterval, string> = { month: "Month", year: "Year" };
 
 /**
  * Create Custom Offer (Nov 30).
  *
  * The customer asks for a custom plan from the plan step, the price is agreed
  * outside the portal, and the admin records it here: the company, then each
- * service with a catalog plan or any dollar amount, each billed monthly or
- * yearly on its own. The backend emails the owner a link that leads to
+ * service with a catalog plan or any dollar amount, all billed monthly (Dec 1:
+ * yearly comes later, if ever). For NEW companies only: the picker lists
+ * companies with no subscription, and the button is gone from a subscribed
+ * company's page. The backend emails the owner a link that leads to
  * checkout, and paying it activates the company.
  */
 export function CustomOffer({
@@ -187,27 +176,24 @@ export function CustomOffer({
   };
 
   /**
-   * A line's price in cents per its own interval, or null while incomplete.
-   * Catalog prices are monthly, so a yearly line quotes them twelve times
-   * over; a discount for paying yearly goes in as a custom amount.
+   * A line's monthly price in cents, or null while incomplete.
    */
   function cents(key: OfferService, l: Line): number | null {
-    const months = l.interval === "year" ? 12 : 1;
     if (key === "payroll") {
       return COUNT.test(l.employees) && COUNT.test(l.contractors)
-        ? payrollTotal(Number(l.employees), Number(l.contractors), catalog.payroll) * months
+        ? payrollTotal(Number(l.employees), Number(l.contractors), catalog.payroll)
         : null;
     }
     if (planned(key) && l.plan && l.plan !== CUSTOM) {
       const tier = plans[key].find((t) => t.optionId === l.plan);
-      return tier ? tier.priceMinor * months : null;
+      return tier ? tier.priceMinor : null;
     }
     return DOLLARS.test(l.amount) ? Math.round(Number(l.amount) * 100) : null;
   }
 
-  const totals = { month: 0, year: 0 };
+  let total = 0;
   for (const { key } of SERVICES) {
-    if (lines[key].on) totals[lines[key].interval] += cents(key, lines[key]) ?? 0;
+    if (lines[key].on) total += cents(key, lines[key]) ?? 0;
   }
   const picked = SERVICES.filter(({ key }) => lines[key].on);
 
@@ -219,7 +205,6 @@ export function CustomOffer({
         if (key === "payroll") {
           return {
             service: key,
-            interval: l.interval,
             employeeCount: Number(l.employees),
             contractorCount: Number(l.contractors),
           };
@@ -227,7 +212,7 @@ export function CustomOffer({
         // A catalog plan goes as its own price, so the backend reuses it.
         const amount =
           planned(key) && l.plan !== CUSTOM ? String((cents(key, l) ?? 0) / 100) : l.amount;
-        return { service: key, interval: l.interval, amount };
+        return { service: key, amount };
       },
     );
     try {
@@ -274,6 +259,13 @@ export function CustomOffer({
         ) : (
           <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)} noValidate className="space-y-4">
+              {companies.length === 0 ? (
+                // The picker would only say "No matches." with no reason.
+                <p role="status" className="rounded-lg border border-border bg-muted px-3 py-2 text-sm text-muted-foreground">
+                  No new companies right now. Custom offers are for companies that
+                  haven’t subscribed yet.
+                </p>
+              ) : null}
               <SearchSelectField
                 control={form.control}
                 name="companyId"
@@ -323,15 +315,6 @@ export function CustomOffer({
                             />
                             {label}
                           </label>
-                          {l.on ? (
-                            <IntervalToggle
-                              label={label}
-                              yearly={l.interval === "year"}
-                              onChange={(yearly) =>
-                                form.setValue(`lines.${key}.interval`, yearly ? "year" : "month")
-                              }
-                            />
-                          ) : null}
                         </div>
 
                         {l.on ? (
@@ -367,9 +350,7 @@ export function CustomOffer({
                                     options={[
                                       ...plans[key].map((t) => ({
                                         value: t.optionId,
-                                        label: `${t.name} · ${formatMoney(
-                                          t.priceMinor * (l.interval === "year" ? 12 : 1),
-                                        )}`,
+                                        label: `${t.name} · ${formatMoney(t.priceMinor)}`,
                                       })),
                                       { value: CUSTOM, label: "Custom amount" },
                                     ]}
@@ -379,7 +360,7 @@ export function CustomOffer({
                                   <TextField
                                     control={form.control}
                                     name={`lines.${key}.amount`}
-                                    label={`Amount per ${PER[l.interval]}`}
+                                    label="Amount per Month"
                                     icon={DollarSign}
                                     required
                                     inputMode="decimal"
@@ -393,7 +374,7 @@ export function CustomOffer({
                                 {formatMoney(price)}
                                 <span className="font-normal text-muted-foreground">
                                   {" "}
-                                  per {PER[l.interval].toLowerCase()}
+                                  per month
                                 </span>
                               </p>
                             ) : null}
@@ -406,20 +387,10 @@ export function CustomOffer({
               </fieldset>
 
               {picked.length > 0 ? (
-                <div className="space-y-1 border-t border-border pt-3 text-sm">
-                  {(["month", "year"] as const)
-                    .filter((i) => picked.some(({ key }) => lines[key].interval === i))
-                    .map((i) => (
-                      <p key={i} className="flex items-baseline justify-between">
-                        <span className="text-muted-foreground">
-                          {i === "month" ? "Monthly" : "Yearly"} total
-                        </span>
-                        <span className="text-base font-semibold tabular-nums">
-                          {formatMoney(totals[i])}
-                        </span>
-                      </p>
-                    ))}
-                </div>
+                <p className="flex items-baseline justify-between border-t border-border pt-3 text-sm">
+                  <span className="text-muted-foreground">Monthly Total</span>
+                  <span className="text-base font-semibold tabular-nums">{formatMoney(total)}</span>
+                </p>
               ) : null}
 
               <FormAlert>{failure}</FormAlert>
@@ -430,43 +401,6 @@ export function CustomOffer({
         )}
       </DialogContent>
     </Dialog>
-  );
-}
-
-/** Monthly ◯ Yearly for one service: off is monthly, on is yearly. */
-function IntervalToggle({
-  label,
-  yearly,
-  onChange,
-}: {
-  label: string;
-  yearly: boolean;
-  onChange: (yearly: boolean) => void;
-}) {
-  return (
-    <span className="flex items-center gap-2 text-xs font-medium">
-      <span aria-hidden className={yearly ? "text-muted-foreground" : "text-foreground"}>
-        Monthly
-      </span>
-      <button
-        type="button"
-        role="switch"
-        aria-checked={yearly}
-        aria-label={`Bill ${label} yearly`}
-        onClick={() => onChange(!yearly)}
-        className="relative h-5 w-9 shrink-0 rounded-full bg-primary outline-none focus-visible:ring-[3px] focus-visible:ring-ring/40"
-      >
-        <span
-          aria-hidden
-          className={`absolute top-0.5 left-0.5 size-4 rounded-full bg-white shadow transition-transform duration-150 ${
-            yearly ? "translate-x-4" : ""
-          }`}
-        />
-      </button>
-      <span aria-hidden className={yearly ? "text-foreground" : "text-muted-foreground"}>
-        Yearly
-      </span>
-    </span>
   );
 }
 

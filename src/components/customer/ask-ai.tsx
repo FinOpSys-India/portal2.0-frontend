@@ -600,7 +600,7 @@ function Welcome({
     "flex w-full items-center gap-2 rounded-lg border border-border bg-card px-3 py-2.5 text-left text-sm transition-colors hover:border-primary/40 hover:bg-accent/40 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/30";
 
   return (
-    <div className="grid gap-4">
+    <div className="grid grid-cols-1 gap-4">
       <div className="pt-4 text-center">
         <BotMark className="mx-auto mb-3 size-12 rounded-2xl" />
         <h3 className="text-base font-semibold">Find a Document in Seconds</h3>
@@ -610,7 +610,7 @@ function Welcome({
       </div>
 
       {recent.length ? (
-        <section aria-labelledby="ask-ai-recent" className="grid gap-2">
+        <section aria-labelledby="ask-ai-recent" className="grid grid-cols-1 gap-2">
           <h4 id="ask-ai-recent" className="text-xs text-muted-foreground">
             Recent Chats
           </h4>
@@ -623,7 +623,7 @@ function Welcome({
         </section>
       ) : null}
 
-      <section aria-labelledby="ask-ai-examples" className="grid gap-2">
+      <section aria-labelledby="ask-ai-examples" className="grid grid-cols-1 gap-2">
         <h4 id="ask-ai-examples" className="text-xs text-muted-foreground">
           Try Asking
         </h4>
@@ -860,7 +860,7 @@ function ChatHistory({
           groups.map(({ group, conversations: rows }) => (
             <section key={group} aria-label={group}>
               <h4 className="px-2 pt-3 pb-1 text-xs text-muted-foreground">{group}</h4>
-              <ul className="grid gap-0.5">
+              <ul className="grid grid-cols-1 gap-0.5">
                 {rows.map((c) =>
                   deleting === c.id ? (
                     <li

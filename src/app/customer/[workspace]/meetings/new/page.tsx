@@ -26,7 +26,7 @@ export default async function RequestMeetingPage({
   }
 
   return (
-    <div className="grid gap-4">
+    <div className="grid grid-cols-1 gap-4">
       <PageHeader
         title="Request a Meeting"
         description={`Pick a day and one of the free times. ${manager.name} confirms it.`}

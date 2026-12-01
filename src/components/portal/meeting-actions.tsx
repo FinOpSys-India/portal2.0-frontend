@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Video } from "lucide-react";
 
+import { EditMeetingRequest } from "@/components/portal/edit-meeting-request";
 import { useTimeZone } from "@/components/portal/use-time-zone";
 import { Button } from "@/components/ui/button";
 import {
@@ -77,8 +78,12 @@ export function MeetingActions({
   const router = useRouter();
   const timeZone = useTimeZone();
   const [busy, setBusy] = React.useState(false);
-  const [asking, setAsking] = React.useState<null | "decline" | "cancel" | "withdraw" | "refuse">(null);
+  const [asking, setAsking] = React.useState<
+    null | "decline" | "cancel" | "withdraw" | "refuse" | "unask" | "keepTime"
+  >(null);
   const [reason, setReason] = React.useState("");
+  const [editing, setEditing] = React.useState(false);
+  const [rescheduling, setRescheduling] = React.useState(false);
 
   const m = meeting;
   const manager = viewer === "manager";
@@ -93,6 +98,8 @@ export function MeetingActions({
     event: MeetingEvent,
     done: string,
     after?: (updated: Meeting) => void,
+    // The note's reason, when it comes from a dialog other than this one's.
+    why: string = reason,
   ) {
     setBusy(true);
     try {
@@ -101,7 +108,7 @@ export function MeetingActions({
       await meetingsApi
         .sendNote(
           noteTarget(updated, viewer),
-          meetingNote(updated, event, timeZone, reason),
+          meetingNote(updated, event, timeZone, why),
         )
         .catch(() =>
           toast.error("The meeting is saved, but the chat note wasn't sent."),
@@ -179,10 +186,51 @@ export function MeetingActions({
       </Button>,
     );
   }
+  // Their own request, until the manager answers it (the server says via canEdit).
+  if (!manager && m.status === "REQUESTED" && m.canEdit && !expired) {
+    buttons.push(
+      <Button key="edit" size={size} variant="outline" disabled={busy} onClick={() => setEditing(true)}>
+        Edit
+      </Button>,
+    );
+  }
   if (!manager && m.status === "REQUESTED" && m.canCancel && !expired) {
     buttons.push(
       <Button key="withdraw" size={size} variant="ghost" disabled={busy} onClick={() => setAsking("withdraw")}>
         Withdraw Request
+      </Button>,
+    );
+  }
+  // Reschedule (Dec 1): the client asks, the manager answers; the meeting
+  // stays at its time until then. The flags come from the API.
+  if (manager && m.canAnswerReschedule) {
+    buttons.push(
+      <Button
+        key="accept-time"
+        size={size}
+        disabled={busy}
+        onClick={() =>
+          act(() => meetingsApi.acceptReschedule(m), "rescheduled", "Meeting moved to the new time.")
+        }
+      >
+        Accept New Time
+      </Button>,
+      <Button key="keep-time" size={size} variant="secondary" disabled={busy} onClick={() => setAsking("keepTime")}>
+        Keep Current Time
+      </Button>,
+    );
+  }
+  if (!manager && m.canRequestReschedule && answerable(m)) {
+    buttons.push(
+      <Button key="reschedule" size={size} variant="outline" disabled={busy} onClick={() => setRescheduling(true)}>
+        Reschedule
+      </Button>,
+    );
+  }
+  if (!manager && m.canWithdrawReschedule) {
+    buttons.push(
+      <Button key="unask" size={size} variant="ghost" disabled={busy} onClick={() => setAsking("unask")}>
+        Withdraw New Time
       </Button>,
     );
   }
@@ -221,6 +269,24 @@ export function MeetingActions({
       withReason: false,
       run: () => act(() => meetingsApi.cancel(m), "withdrawn", "Request withdrawn."),
     },
+    unask: {
+      title: "Withdraw Your New Time Request?",
+      body: `${m.title} stays at ${when}. ${other} is told in chat.`,
+      keep: "Keep Request",
+      go: "Withdraw",
+      withReason: false,
+      run: () =>
+        act(() => meetingsApi.withdrawReschedule(m), "rescheduleWithdrawn", "New time request withdrawn."),
+    },
+    keepTime: {
+      title: "Keep the Current Time?",
+      body: `${m.title} stays at ${when}. ${counterpart(m).name} is told by email and in chat.`,
+      keep: "Go Back",
+      go: "Keep Current Time",
+      withReason: true,
+      run: () =>
+        act(() => meetingsApi.declineReschedule(m, reason), "rescheduleDeclined", "Kept the current time."),
+    },
     refuse: {
       title: "Decline This Invitation?",
       body: `${m.title} · ${when}. ${other} is told in chat and can schedule another time.`,
@@ -235,9 +301,55 @@ export function MeetingActions({
 
   if (!buttons.length) return null;
 
+  const asked = m.reschedule;
+
   return (
     <>
+      {asked ? (
+        <p className="text-xs text-muted-foreground">
+          {m.canWithdrawReschedule ? "You asked" : `${asked.by || "The client"} asked`} to move it to{" "}
+          <span className="font-medium text-foreground">{formatWhen(asked.startAt, asked.endAt, timeZone)}</span>
+          {asked.reason ? ` · ${asked.reason}` : ""}
+        </p>
+      ) : null}
       <div className="flex flex-wrap items-center gap-2">{buttons}</div>
+
+      {!manager && m.canEdit ? (
+        <EditMeetingRequest
+          meeting={m}
+          open={editing}
+          busy={busy}
+          onOpenChange={setEditing}
+          onSubmit={(changes) =>
+            act(() => meetingsApi.edit(m, changes), "updated", "Request updated.", () => {
+              setEditing(false);
+              router.refresh();
+            })
+          }
+        />
+      ) : null}
+
+      {!manager && m.canRequestReschedule ? (
+        <EditMeetingRequest
+          reschedule
+          meeting={m}
+          open={rescheduling}
+          busy={busy}
+          onOpenChange={setRescheduling}
+          onSubmit={(changes, why) =>
+            act(
+              () => meetingsApi.requestReschedule(m, changes.startAt!, why),
+              "reschedule",
+              "New time requested.",
+              () => {
+                setRescheduling(false);
+                router.refresh();
+              },
+              why,
+            )
+          }
+        />
+      ) : null}
 
       <Dialog open={!!open} onOpenChange={(next) => !busy && !next && setAsking(null)}>
         {open ? (
@@ -247,7 +359,7 @@ export function MeetingActions({
               <DialogDescription>{open.body}</DialogDescription>
             </DialogHeader>
             {open.withReason ? (
-              <div className="grid gap-2">
+              <div className="grid grid-cols-1 gap-2">
                 <Label htmlFor={`reason-${m.id}`}>
                   Reason <span className="font-normal text-muted-foreground">(optional)</span>
                 </Label>

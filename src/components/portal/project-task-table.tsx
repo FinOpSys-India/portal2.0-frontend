@@ -84,10 +84,10 @@ const COLUMNS: SortableColumn<ProjectTask>[] = [
  * word the portal's other two task tables already use.
  *
  * THE NAME OPENS THE ROW, as it does on the specialist's Tasks page, and for a
- * reason this table now depends on: every cell is capped and clipped with an
- * ellipsis (see `TableCell`), so a description longer than the column is a
- * sentence the reader can see the start of and nowhere to read the rest. The
- * dialog is where the rest lives.
+ * reason this table now depends on: a description shows its first three
+ * lines, breaking even a run with no spaces, so a long one is a sentence the
+ * reader can see the start of and nowhere to read the rest. The dialog is
+ * where the rest lives.
  */
 export function ProjectTaskTable({
   tasks,
@@ -139,7 +139,7 @@ export function ProjectTaskTable({
                   </button>
                 </TableCell>
                 <TableCell className="text-muted-foreground">
-                  {task.description}
+                  <span className="line-clamp-3 wrap-anywhere">{task.description}</span>
                 </TableCell>
                 <TableCell>
                   <ProjectDeadline
@@ -186,7 +186,7 @@ export function ProjectTaskTable({
 
               {/* Name, description, status — no deadline. It is already in the
                   row beside the name, in full, and never truncated. */}
-              <dl className="grid gap-4">
+              <dl className="grid grid-cols-1 gap-4">
                 <div>
                   <dt className="text-sm text-muted-foreground">Description</dt>
                   <dd className="mt-0.5 text-sm wrap-anywhere">

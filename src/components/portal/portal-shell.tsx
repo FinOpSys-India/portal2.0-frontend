@@ -92,20 +92,23 @@ function NavBadge({ badge }: { badge: NavLink["badge"] }) {
 }
 
 /*
- * Which rows the reader has folded shut, by label, so a row folded on one
- * company stays folded on the next. Kept in this browser: it is a view
+ * Which rows the reader opened or closed by hand, by label, so a row set on one
+ * company stays that way on the next. A row never touched is closed unless it
+ * holds the page on screen (Dec 1): every service is a group, and the sidebar
+ * stays short as services are added. Kept in this browser: it is a view
  * preference, and nothing else reads it.
  */
-const FOLDED_KEY = "portal:nav-folded";
+const OPEN_KEY = "portal:nav-open";
 
-function parseFolded(raw: string): string[] {
+function parseOpen(raw: string): Record<string, boolean> {
   try {
-    const labels: unknown = JSON.parse(raw);
-    return Array.isArray(labels)
-      ? labels.filter((label): label is string => typeof label === "string")
-      : [];
+    const rows: unknown = JSON.parse(raw);
+    if (!rows || typeof rows !== "object" || Array.isArray(rows)) return {};
+    return Object.fromEntries(
+      Object.entries(rows).filter((row): row is [string, boolean] => typeof row[1] === "boolean"),
+    );
   } catch {
-    return [];
+    return {};
   }
 }
 
@@ -114,30 +117,27 @@ function NavMenu({ nav }: { nav: NavItem[] }) {
   const { state } = useSidebar();
   const collapsed = state === "collapsed";
 
-  // The server has no storage to read, so it renders every row open.
+  // The server has no storage to read, so it renders every row as untouched:
+  // closed, except the one holding the page on screen.
   const stored = React.useSyncExternalStore(
     () => () => {},
     () => {
       try {
-        return localStorage.getItem(FOLDED_KEY) ?? "[]";
+        return localStorage.getItem(OPEN_KEY) ?? "{}";
       } catch {
-        return "[]";
+        return "{}";
       }
     },
-    () => "[]",
+    () => "{}",
   );
   // What was toggled here, for a browser whose storage refuses the write.
   const [changed, setChanged] = React.useState<string | null>(null);
-  const folded = parseFolded(changed ?? stored);
+  const opened = parseOpen(changed ?? stored);
 
-  function toggle(label: string) {
-    const next = JSON.stringify(
-      folded.includes(label)
-        ? folded.filter((other) => other !== label)
-        : [...folded, label],
-    );
+  function toggle(label: string, open: boolean) {
+    const next = JSON.stringify({ ...opened, [label]: !open });
     try {
-      localStorage.setItem(FOLDED_KEY, next);
+      localStorage.setItem(OPEN_KEY, next);
     } catch {}
     setChanged(next);
   }
@@ -145,7 +145,9 @@ function NavMenu({ nav }: { nav: NavItem[] }) {
   return (
     <SidebarMenu>
       {nav.map((item) => {
-        const shut = !!item.children && folded.includes(item.label);
+        const shut =
+          !!item.children &&
+          !(opened[item.label] ?? item.children.some((child) => onRow(child)));
         // Its pages are out of sight, folded shut or on the collapsed rail, so
         // the row speaks for them: it is lit when one of them is, and carries
         // their numbers added up.
@@ -193,7 +195,7 @@ function NavMenu({ nav }: { nav: NavItem[] }) {
                 type="button"
                 // Named a menu action so the row beside it leaves room.
                 data-sidebar="menu-action"
-                onClick={() => toggle(item.label)}
+                onClick={() => toggle(item.label, !shut)}
                 aria-expanded={!shut}
                 aria-label={`${shut ? "Show" : "Hide"} ${item.label} pages`}
                 className="absolute top-2 right-0.5 flex size-7 items-center justify-center rounded-md text-sidebar-foreground ring-sidebar-ring outline-hidden transition-colors duration-150 group-data-[collapsible=icon]:hidden hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-2 peer-data-[active=true]/menu-button:text-primary-foreground peer-data-[active=true]/menu-button:hover:bg-primary-foreground/15"

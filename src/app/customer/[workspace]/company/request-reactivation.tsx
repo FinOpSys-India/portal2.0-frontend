@@ -1,0 +1,87 @@
+"use client";
+
+import * as React from "react";
+
+import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { toast } from "@/components/ui/toast";
+import { requestReactivation } from "@/lib/portal";
+
+/**
+ * Request Reactivation (Dec 1), beside an Inactive company on the owner's
+ * Companies list. Support is emailed; only an admin can switch it back on, so
+ * the row stays Inactive and the button says the request went.
+ */
+export function RequestReactivation({ companyId, name }: { companyId: string; name: string }) {
+  const [open, setOpen] = React.useState(false);
+  const [message, setMessage] = React.useState("");
+  const [busy, setBusy] = React.useState(false);
+  const [sent, setSent] = React.useState(false);
+
+  async function send() {
+    setBusy(true);
+    try {
+      await requestReactivation(companyId, message);
+      toast.success("Request sent. Our support team will get back to you soon.");
+      setSent(true);
+      setOpen(false);
+      setMessage("");
+    } catch (err) {
+      toast.error(err instanceof Error && err.message ? err.message : "The request didn't go through. Try again.");
+    }
+    setBusy(false);
+  }
+
+  return (
+    <Dialog open={open} onOpenChange={(next) => !busy && setOpen(next)}>
+      <Button
+        size="sm"
+        variant="outline"
+        disabled={sent}
+        onClick={() => setOpen(true)}
+        // Above the row: an Inactive row has no link, but keep it clickable anyway.
+        className="relative z-10 h-7"
+      >
+        {sent ? "Request Sent" : "Request Reactivation"}
+      </Button>
+      <DialogContent className="sm:max-w-md" showCloseButton={!busy}>
+        <DialogHeader>
+          <DialogTitle>Request Reactivation</DialogTitle>
+          <DialogDescription>
+            We’ll email our support team to reactivate {name}. It stays inactive until they do.
+          </DialogDescription>
+        </DialogHeader>
+        <div className="grid grid-cols-1 gap-2">
+          <Label htmlFor={`reactivate-${companyId}`}>
+            Message <span className="font-normal text-muted-foreground">(optional)</span>
+          </Label>
+          <Textarea
+            id={`reactivate-${companyId}`}
+            value={message}
+            maxLength={1000}
+            rows={4}
+            onChange={(e) => setMessage(e.target.value)}
+            placeholder="Anything support should know"
+          />
+        </div>
+        <DialogFooter className="sm:grid sm:grid-cols-2">
+          <Button variant="outline" disabled={busy} onClick={() => setOpen(false)}>
+            Cancel
+          </Button>
+          <Button disabled={busy} onClick={send}>
+            {busy ? "Sending…" : "Send Request"}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}

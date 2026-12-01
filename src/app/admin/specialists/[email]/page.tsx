@@ -52,7 +52,7 @@ export default async function SpecialistDetailPage({
         )}
       </div>
 
-      <div className="grid gap-6">
+      <div className="grid grid-cols-1 gap-6">
         <DetailSection title="General Information">
           <DetailRow label="Full Name" value={specialist.name} />
           <DetailRow

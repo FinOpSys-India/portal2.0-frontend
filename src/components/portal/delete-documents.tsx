@@ -175,8 +175,10 @@ export function SelectionBar({
   }
 
   return (
-    <div className="flex items-center gap-2 rounded-lg bg-muted px-3 py-1">
-      <span className="text-sm tabular-nums">
+    // Wraps rather than widening its row: in a project page's narrow
+    // Documents card it pushed the whole page into a sideways scroll.
+    <div className="flex max-w-full flex-wrap items-center gap-x-2 gap-y-1 rounded-lg bg-muted px-3 py-1">
+      <span className="text-sm whitespace-nowrap tabular-nums">
         {docs.length} selected · {formatFileSize(size)}
       </span>
       <Button

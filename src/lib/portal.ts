@@ -18,7 +18,7 @@ import type { Notification } from "@/components/portal/portal-chrome";
 import type { CompanyPlan } from "@/lib/admin";
 import { countryCode } from "@/lib/countries";
 import { fullName, isInactive } from "@/lib/directory";
-import { del, get, patch } from "@/lib/http";
+import { del, get, patch, post } from "@/lib/http";
 import { withDialCode } from "@/lib/phone";
 import type {
   ChatMessage,
@@ -446,15 +446,19 @@ export function projectTab(p: { status: string; inactive: boolean }): ProjectTab
 /**
  * The services the customer's Projects and Documents lists are split by, in
  * the order every other screen names them. Each is a group in the customer's
- * sidebar and rides in `?service=`. Other holds a service with no group of its
- * own (FP&A, 1099) and a document on no project; All is the unsplit list, shown
- * only when a company has no groups at all.
+ * sidebar and rides in `?service=`. A label is the service's name as the
+ * backend sends it, which is how a row finds its group. Other holds a service
+ * with no group of its own (FA and Q) and a document on no project; All is the
+ * unsplit list, shown only when a company has no groups at all.
  */
 export const SERVICE_TABS = [
   { tab: "all", label: "All" },
   { tab: "bookkeeping", label: "Bookkeeping" },
   { tab: "payroll", label: "Payroll" },
   { tab: "tax", label: "Tax" },
+  { tab: "accounts-payable", label: "Accounts Payable" },
+  { tab: "accounts-receivable", label: "Accounts Receivable" },
+  { tab: "analytics", label: "Analytics" },
   { tab: "other", label: "Other" },
 ] as const;
 
@@ -474,9 +478,10 @@ export function serviceHref(path: string, tab: ServiceTab): string {
 /** Which service tab a service line sits on, by the name the backend sends. */
 export function serviceTab(service: string | null): ServiceTab {
   const key = service?.trim().toLowerCase();
-  return key === "bookkeeping" || key === "payroll" || key === "tax"
-    ? key
-    : "other";
+  const match = SERVICE_TABS.find(
+    (t) => t.tab !== "all" && t.tab !== "other" && t.label.toLowerCase() === key,
+  );
+  return match ? match.tab : "other";
 }
 
 /** Whether a row belongs on `tab`. Everything is on All. */
@@ -529,6 +534,19 @@ export async function setCompanyActive(
 ): Promise<void> {
   await patch(`/companies/${encodeURIComponent(companyId)}/status`, {
     status: active ? "ACTIVE" : "INACTIVE",
+  });
+}
+
+/**
+ * The owner asks support to reactivate an Inactive company (Dec 1). The API
+ * emails support; the company stays Inactive until an admin switches it on.
+ */
+export async function requestReactivation(
+  companyId: string,
+  message: string,
+): Promise<void> {
+  await post(`/companies/${encodeURIComponent(companyId)}/reactivation-request`, {
+    message: message.trim() || undefined,
   });
 }
 

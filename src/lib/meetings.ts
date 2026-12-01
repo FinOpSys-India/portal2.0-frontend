@@ -56,6 +56,11 @@ export interface Meeting {
   canEdit: boolean;
   canCancel: boolean;
   canRespond: boolean;
+  /** A client's pending ask to move this scheduled meeting (Dec 1), or null. */
+  reschedule: { startAt: string; endAt: string; reason: string; by: string } | null;
+  canRequestReschedule: boolean;
+  canAnswerReschedule: boolean;
+  canWithdrawReschedule: boolean;
 }
 
 interface BackendPerson {
@@ -86,6 +91,15 @@ export interface BackendMeeting {
   canCancel: boolean;
   /** Proposed in backend list #13; absent until it ships. */
   canRespond?: boolean;
+  rescheduleRequest?: {
+    startAt: string;
+    endAt: string;
+    reason: string | null;
+    requestedBy: BackendPerson | null;
+  } | null;
+  canRequestReschedule?: boolean;
+  canRespondToReschedule?: boolean;
+  canWithdrawReschedule?: boolean;
 }
 
 /**
@@ -137,6 +151,19 @@ export function toMeeting(row: BackendMeeting, companyName = ""): Meeting {
     canEdit: row.canEdit,
     canCancel: row.canCancel,
     canRespond: row.canRespond ?? false,
+    reschedule: row.rescheduleRequest
+      ? {
+          startAt: row.rescheduleRequest.startAt,
+          endAt: row.rescheduleRequest.endAt,
+          reason: row.rescheduleRequest.reason ?? "",
+          by: row.rescheduleRequest.requestedBy
+            ? toPerson(row.rescheduleRequest.requestedBy).name
+            : "",
+        }
+      : null,
+    canRequestReschedule: row.canRequestReschedule ?? false,
+    canAnswerReschedule: row.canRespondToReschedule ?? false,
+    canWithdrawReschedule: row.canWithdrawReschedule ?? false,
   };
 }
 
@@ -157,7 +184,7 @@ export function groupMeetings(
   const waits = (m: Meeting) =>
     open(m) &&
     (viewer === "manager"
-      ? m.status === "REQUESTED" && m.canEdit
+      ? (m.status === "REQUESTED" && m.canEdit) || m.canAnswerReschedule
       : m.canRespond && answerable(m, now));
 
   return {
@@ -348,6 +375,11 @@ const EVENT_LINE: Record<MeetingEvent, string> = {
   declined: "Meeting declined",
   canceled: "Meeting canceled",
   withdrawn: "Request withdrawn",
+  updated: "Request updated",
+  reschedule: "New time requested",
+  rescheduled: "Meeting moved",
+  rescheduleDeclined: "New time declined",
+  rescheduleWithdrawn: "New time request withdrawn",
 };
 
 /**
@@ -365,7 +397,9 @@ export function meetingNote(
   reason?: string,
 ): string {
   const why = reason?.trim() ? ` · Reason: ${reason.trim()}` : "";
-  return `${EVENT_LINE[event]}: ${m.title} · ${formatWhen(m.startAt, m.endAt, timeZone)}${why} [[meeting:${m.id}:${event}]]`;
+  // An ask names the time asked for; everything else, the meeting's own.
+  const at = event === "reschedule" && m.reschedule ? m.reschedule : m;
+  return `${EVENT_LINE[event]}: ${m.title} · ${formatWhen(at.startAt, at.endAt, timeZone)}${why} [[meeting:${m.id}:${event}]]`;
 }
 
 /** The customer-side person on a meeting: who asked, or who was invited. */
@@ -395,6 +429,7 @@ export type MeetingLabel =
   | "Expired"
   | "Reply Needed"
   | "Requested"
+  | "New Time Requested"
   | "Scheduled"
   | "Declined"
   | "Canceled"
@@ -420,6 +455,7 @@ export function meetingLabel(
     (p) => p.userId === counterpart(m).userId,
   );
   if (customer?.response === "DECLINED") return "Declined";
+  if (m.reschedule) return m.canAnswerReschedule ? "Reply Needed" : "New Time Requested";
   return viewer === "customer" && m.canRespond && answerable(m, now)
     ? "Reply Needed"
     : "Scheduled";
@@ -447,6 +483,14 @@ export function noteFits(m: Meeting, event: MeetingEvent): boolean {
     case "canceled":
     case "withdrawn":
       return m.status === "CANCELLED";
+    // An edit never makes a meeting read as canceled.
+    case "updated":
+    case "reschedule":
+    case "rescheduleDeclined":
+    case "rescheduleWithdrawn":
+      return m.status !== "CANCELLED";
+    case "rescheduled":
+      return m.status === "SCHEDULED" || m.status === "COMPLETED";
   }
 }
 
@@ -512,6 +556,13 @@ export interface MeetingInput {
   /** IANA, e.g. Asia/Kolkata. */
   timezone: string;
   participantEmail: string;
+}
+
+/** What `PATCH /meetings/:id` changes; every field optional. */
+export interface MeetingChanges {
+  title?: string;
+  description?: string;
+  startAt?: string;
 }
 
 export interface MicrosoftStatus {
@@ -581,11 +632,58 @@ export const meetingsApi = {
     );
   },
 
+  /**
+   * Change a meeting. The customer may change their own request until it's
+   * answered (`canEdit`); the manager, a scheduled one.
+   */
+  async edit(m: Meeting, changes: MeetingChanges): Promise<Meeting> {
+    return toMeeting(
+      await patch<BackendMeeting>(`${one(m)}?${scope(m.companyId)}`, changes),
+      m.companyName,
+    );
+  },
+
   /** Decline, cancel and withdraw are all this call; the server decides which it may be. */
   async cancel(m: Meeting, reason?: string): Promise<Meeting> {
     return toMeeting(
       await post<BackendMeeting>(
         `${one(m)}/cancel?${scope(m.companyId)}`,
+        reason?.trim() ? { reason: reason.trim() } : {},
+      ),
+      m.companyName,
+    );
+  },
+
+  /** The client asks to move a scheduled meeting (Dec 1); it stays put until answered. */
+  async requestReschedule(m: Meeting, startAt: string, reason?: string): Promise<Meeting> {
+    return toMeeting(
+      await post<BackendMeeting>(
+        `${one(m)}/reschedule-request?${scope(m.companyId)}`,
+        reason?.trim() ? { startAt, reason: reason.trim() } : { startAt },
+      ),
+      m.companyName,
+    );
+  },
+
+  async withdrawReschedule(m: Meeting): Promise<Meeting> {
+    return toMeeting(
+      await del<BackendMeeting>(`${one(m)}/reschedule-request?${scope(m.companyId)}`),
+      m.companyName,
+    );
+  },
+
+  /** The manager moves the meeting to the time asked for; Outlook follows. */
+  async acceptReschedule(m: Meeting): Promise<Meeting> {
+    return toMeeting(
+      await post<BackendMeeting>(`${one(m)}/reschedule-request/accept?${scope(m.companyId)}`, {}),
+      m.companyName,
+    );
+  },
+
+  async declineReschedule(m: Meeting, reason?: string): Promise<Meeting> {
+    return toMeeting(
+      await post<BackendMeeting>(
+        `${one(m)}/reschedule-request/decline?${scope(m.companyId)}`,
         reason?.trim() ? { reason: reason.trim() } : {},
       ),
       m.companyName,

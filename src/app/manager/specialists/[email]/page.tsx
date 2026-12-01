@@ -111,7 +111,7 @@ export default async function ManagerSpecialistPage({
     <div className="flex h-full flex-col">
       <PageHeader title="Specialist Details" description={specialist.name} />
 
-      <div className="grid min-h-0 flex-1 gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
+      <div className="grid min-h-0 flex-1 grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
         <section className="overflow-hidden rounded-xl border border-border bg-card">
           <div className="flex items-center justify-between gap-4 border-b border-border p-6">
             <h2 className="text-sm font-semibold">Tasks</h2>
@@ -145,7 +145,7 @@ export default async function ManagerSpecialistPage({
                   <TableRow key={task.id}>
                     <TableCell className="font-medium">{task.name}</TableCell>
                     <TableCell className="text-muted-foreground">
-                      {task.description}
+                      <span className="line-clamp-3 wrap-anywhere">{task.description}</span>
                     </TableCell>
                     <TableCell>{task.project}</TableCell>
                     <TableCell>

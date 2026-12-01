@@ -18,7 +18,7 @@
  * keeps reading $249 after the list price moves.
  */
 
-import { ApiError, get } from "@/lib/http";
+import { ApiError, get, post } from "@/lib/http";
 import {
   BOOKKEEPING_TIERS,
   PAYROLL,
@@ -284,4 +284,54 @@ export async function subscription(companyId: string): Promise<BillingView> {
     if (err instanceof ApiError && err.status === 403) return { state: "forbidden" };
     throw err;
   }
+}
+
+/* -------------------------------------------------------------- payments -- */
+
+export interface Payment {
+  paymentId: number;
+  amountPaidMinor: number;
+  amountRefundedMinor: number;
+  currency: string;
+  status: "PENDING" | "PAID" | "FAILED" | "REFUNDED";
+  paidAt: string | null;
+  refundedAt: string | null;
+  createdAt: string;
+  failureReason: string | null;
+}
+
+/**
+ * The company's latest payments, newest first. Owner-or-admin like the rest of
+ * billing, so a teammate's 403 reads as "none to show" here: the page already
+ * says why billing is closed to them.
+ *
+ * ponytail: the first page only (25). Add paging when a company has more.
+ */
+export async function payments(
+  companyId: string,
+): Promise<{ payments: Payment[]; more: boolean }> {
+  try {
+    const data = await get<{ payments: Payment[]; pagination: { hasMore: boolean } }>(
+      `/billing/payments?companyId=${encodeURIComponent(companyId)}`,
+    );
+    return { payments: data.payments ?? [], more: data.pagination?.hasMore ?? false };
+  } catch (err) {
+    if (err instanceof ApiError && err.status === 403) return { payments: [], more: false };
+    throw err;
+  }
+}
+
+/**
+ * Stripe's hosted billing page for the company (Dec 1): update the card, see
+ * and pay invoices. Answers a one-time URL; Stripe returns the browser to
+ * `/billing` (see `src/app/billing/page.tsx`).
+ */
+export async function billingPortal(companyId: string): Promise<string> {
+  const data = await post<{ portalUrl: string }>("/billing/portal", {
+    companyId: Number(companyId),
+  });
+  // Only ever followed to Stripe over https, never to whatever came back.
+  const url = new URL(data.portalUrl);
+  if (url.protocol !== "https:") throw new Error("Couldn't open the billing page. Try again.");
+  return url.href;
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { CircleCheck, CircleX } from "lucide-react";
+import { CalendarClock, CircleCheck, CircleX } from "lucide-react";
 
 import { MeetingActions } from "@/components/portal/meeting-actions";
 import { DateBlock, MeetingBadge } from "@/components/portal/meetings-agenda";
@@ -82,6 +82,11 @@ const VERB: Record<Exclude<MeetingEvent, "scheduled" | "requested">, string> = {
   declined: "declined",
   canceled: "canceled",
   withdrawn: "withdrew the request for",
+  updated: "changed the request for",
+  reschedule: "asked for a new time for",
+  rescheduled: "moved",
+  rescheduleDeclined: "kept the time for",
+  rescheduleWithdrawn: "withdrew the new time request for",
 };
 
 /**
@@ -137,11 +142,16 @@ export function MeetingNote({
     return <Fallback message={message} text={note.text} />;
   }
 
-  const good = note.event === "accepted";
-  const Icon = good ? CircleCheck : CircleX;
+  const good = note.event === "accepted" || note.event === "rescheduled";
+  // An ask is neither: a calendar, in the line's own color.
+  const ask = note.event === "reschedule";
+  const Icon = ask ? CalendarClock : good ? CircleCheck : CircleX;
   return (
     <p className="flex items-center justify-center gap-1.5 py-1 text-center text-xs text-muted-foreground">
-      <Icon className={cn("size-3.5 shrink-0", good ? "text-[#166534]" : "text-destructive")} aria-hidden />
+      <Icon
+        className={cn("size-3.5 shrink-0", ask ? "" : good ? "text-[#166534]" : "text-destructive")}
+        aria-hidden
+      />
       <span>
         {who} {VERB[note.event]} “{meeting.title}” ·{" "}
         {messageTime(message.sentAt)}

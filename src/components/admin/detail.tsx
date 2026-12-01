@@ -89,7 +89,7 @@ export function DetailSkeleton() {
           <div className={cn(bar, "h-4 w-64")} />
         </div>
       </div>
-      <div className="grid gap-6">
+      <div className="grid grid-cols-1 gap-6">
         {[6, 4].map((fields, i) => (
           <section key={i} className="rounded-xl border border-border bg-card p-6">
             <div className={cn(bar, "mb-4 h-4 w-40")} />

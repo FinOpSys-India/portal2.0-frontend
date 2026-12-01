@@ -59,7 +59,7 @@ export default async function CustomerCompanyPage({
     <>
       <PageHeader title="Company Details" description={company.name} />
 
-      <div className="grid gap-6">
+      <div className="grid grid-cols-1 gap-6">
         {owes && (
           <Alert variant="destructive" className="items-start">
             <AlertCircle className="size-4" aria-hidden />

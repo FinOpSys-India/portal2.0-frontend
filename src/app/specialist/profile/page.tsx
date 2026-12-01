@@ -35,7 +35,7 @@ export default async function SpecialistProfilePage() {
           whichever portal you are signed in to. */}
       <PageHeader title="Profile" />
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
         {/* The speciality is read-only here for the same reason the name is:
             it is the role the account was created under, not the holder's to
             rewrite — `PATCH /users/me` takes phone and address and nothing

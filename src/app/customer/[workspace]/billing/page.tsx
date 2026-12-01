@@ -11,7 +11,14 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { planLabel, serviceLabel, subscription } from "@/lib/billing";
+import { PaymentHistory } from "@/components/portal/payment-history";
+import { PaymentSettings } from "@/components/portal/payment-settings";
+import {
+  payments,
+  planLabel,
+  serviceLabel,
+  subscription,
+} from "@/lib/billing";
 import { formatMoney } from "@/lib/plans";
 import { usDate } from "@/lib/portal";
 
@@ -46,7 +53,11 @@ export default async function BillingPage({
   params: Promise<{ workspace: string }>;
 }) {
   const { workspace } = await params;
-  const view = await subscription(workspace);
+  const [view, history] = await Promise.all([
+    subscription(workspace),
+    // A failed history read leaves the plan itself on screen.
+    payments(workspace).catch(() => null),
+  ]);
 
   if (view.state === "forbidden") {
     return (
@@ -85,7 +96,7 @@ export default async function BillingPage({
     <>
       <PageHeader title="Billing" />
 
-      <div className="grid gap-6">
+      <div className="grid grid-cols-1 gap-6">
         <section className="rounded-xl border border-border bg-card p-6">
           <div className="flex flex-wrap items-center gap-x-8 gap-y-4">
             <Field label="Status">
@@ -119,7 +130,10 @@ export default async function BillingPage({
         </section>
 
         <section className="rounded-xl border border-border bg-card p-6">
-          <h2 className="mb-4 text-sm font-semibold">Your Services</h2>
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+            <h2 className="text-sm font-semibold">Your Services</h2>
+            <PaymentSettings companyId={workspace} />
+          </div>
           <div className="overflow-hidden rounded-lg border border-border">
             <Table>
               <TableHeader>
@@ -163,6 +177,8 @@ export default async function BillingPage({
             </span>
           </div>
         </section>
+
+        {history ? <PaymentHistory payments={history.payments} more={history.more} /> : null}
       </div>
     </>
   );
@@ -176,7 +192,7 @@ function Field({
   children: React.ReactNode;
 }) {
   return (
-    <div className="grid gap-1">
+    <div className="grid grid-cols-1 gap-1">
       <span className="text-xs text-muted-foreground">{label}</span>
       {children}
     </div>

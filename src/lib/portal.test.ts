@@ -647,6 +647,13 @@ assert.equal(parseProjectTab("bogus"), "active");
 // own, an unnamed one and a document on no project all sit on Other.
 assert.equal(serviceTab("Bookkeeping"), "bookkeeping");
 assert.equal(serviceTab("Tax"), "tax");
+assert.equal(serviceTab("Accounts Payable"), "accounts-payable");
+assert.equal(serviceTab(" accounts receivable "), "accounts-receivable");
+assert.equal(serviceTab("Analytics"), "analytics");
+assert.deepEqual(
+  serviceGroups(["Analytics", "Bookkeeping", "Accounts Payable"], []),
+  ["bookkeeping", "accounts-payable", "analytics"],
+);
 assert.equal(serviceTab("FP&A"), "other");
 assert.equal(serviceTab(""), "other");
 assert.equal(serviceTab(null), "other");

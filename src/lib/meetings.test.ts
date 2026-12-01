@@ -379,6 +379,24 @@ assert.equal(
   "Requested",
 );
 assert.equal(meetingLabel(meeting({ status: "SCHEDULED" }), "manager"), "Scheduled");
+
+// Reschedule (Dec 1): a pending ask waits on the manager, not the client.
+const movePending = {
+  status: "SCHEDULED",
+  rescheduleRequest: {
+    startAt: "2026-12-31T09:30:00.000Z",
+    endAt: "2026-12-31T10:00:00.000Z",
+    reason: "Clash",
+    requestedBy: CUSTOMER,
+  },
+};
+assert.equal(meeting(movePending).reschedule?.reason, "Clash");
+assert.equal(meeting(movePending).reschedule?.by, CUSTOMER.name ?? CUSTOMER.email);
+assert.equal(meetingLabel(meeting({ ...movePending, canRespondToReschedule: true }), "manager"), "Reply Needed");
+assert.equal(meetingLabel(meeting({ ...movePending, canWithdrawReschedule: true }), "customer"), "New Time Requested");
+assert.equal(meeting({ status: "SCHEDULED" }).reschedule, null);
+assert.equal(parseMeetingNote("x [[meeting:12:rescheduleDeclined]]")?.event, "rescheduleDeclined");
+assert.equal(parseMeetingNote("x [[meeting:12:reschedule]]")?.event, "reschedule");
 assert.equal(
   meetingLabel(meeting({ status: "SCHEDULED", canRespond: true }), "customer"),
   "Reply Needed",
@@ -515,5 +533,14 @@ assert.deepEqual(settleMeetings([ok([]), refused(notDeployed)]), {
   unavailable: false,
 });
 assert.deepEqual(settleMeetings([]), { meetings: [], unavailable: false });
+
+/* ------------------------------------------------------- edit request -- */
+
+const edited = meetingNote(m, "updated", "UTC");
+assert.match(edited, /^Request updated: Need help with GST/);
+assert.equal(parseMeetingNote(edited)?.event, "updated");
+// An edit note never makes a canceled meeting read as live, or the reverse.
+assert.equal(noteFits(m, "updated"), true);
+assert.equal(noteFits(meeting({ status: "CANCELLED" }), "updated"), false);
 
 console.log("meetings: ok");

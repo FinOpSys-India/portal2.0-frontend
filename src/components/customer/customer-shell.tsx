@@ -7,14 +7,17 @@ import {
   Banknote,
   BookOpen,
   Building2,
+  ChartColumn,
   CreditCard,
   FolderKanban,
   Folders,
+  HandCoins,
   MessageSquare,
   Paperclip,
   Receipt,
   UserRound,
   Users,
+  Wallet,
 } from "lucide-react";
 
 import { AskAi } from "@/components/customer/ask-ai";
@@ -67,6 +70,9 @@ const SERVICE_ICONS = {
   bookkeeping: BookOpen,
   payroll: Banknote,
   tax: Receipt,
+  "accounts-payable": Wallet,
+  "accounts-receivable": HandCoins,
+  analytics: ChartColumn,
   other: Folders,
 } satisfies Record<ServiceTab, NavItem["icon"]>;
 

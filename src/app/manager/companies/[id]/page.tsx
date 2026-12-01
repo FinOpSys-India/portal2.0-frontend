@@ -84,7 +84,7 @@ export default async function ManagerCompanyPage({
     <>
       <PageHeader title="Company Details" description={company.name} />
 
-      <div className="grid gap-6">
+      <div className="grid grid-cols-1 gap-6">
         {company.inactiveSpecialists.length > 0 ? (
           <ReassignmentBanner detail={company.inactiveSpecialists.join("; ")}>
             <AssignCompanySpecialist

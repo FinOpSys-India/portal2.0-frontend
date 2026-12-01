@@ -25,6 +25,7 @@ const TONE: Record<MeetingLabel, string> = {
   Expired: "bg-muted text-muted-foreground",
   "Reply Needed": "bg-[#fef3c7] text-[#92400e]",
   Requested: "bg-[#fef3c7] text-[#92400e]",
+  "New Time Requested": "bg-[#fef3c7] text-[#92400e]",
   Scheduled: "bg-[#dcfce7] text-[#166534]",
   Declined: "bg-destructive/10 text-destructive",
   Canceled: "bg-destructive/10 text-destructive",
@@ -178,9 +179,9 @@ export function MeetingsAgenda({
   const today = new Intl.DateTimeFormat("en-CA", { timeZone }).format(new Date());
 
   return (
-    <div className="grid gap-8">
+    <div className="grid grid-cols-1 gap-8">
       {needsReply.length ? (
-        <section aria-labelledby="needs-reply" className="grid gap-3">
+        <section aria-labelledby="needs-reply" className="grid grid-cols-1 gap-3">
           <div className="flex items-center gap-2">
             <h2 id="needs-reply" className="text-base font-semibold">
               Needs Your Reply
@@ -189,7 +190,7 @@ export function MeetingsAgenda({
               {needsReply.length}
             </Badge>
           </div>
-          <ul className="grid gap-2">
+          <ul className="grid grid-cols-1 gap-2">
             {needsReply.map((m) => (
               <li
                 key={m.id}
@@ -215,7 +216,7 @@ export function MeetingsAgenda({
         </section>
       ) : null}
 
-      <section aria-label="Meetings" className="grid gap-4">
+      <section aria-label="Meetings" className="grid grid-cols-1 gap-4">
         <div role="group" aria-label="Meetings by time" className="flex gap-1 border-b border-border">
           {(
             [
@@ -252,7 +253,7 @@ export function MeetingsAgenda({
           </div>
         ) : (
           dayGroups(shown, timeZone).map((group) => (
-            <div key={group.key} className="grid gap-2">
+            <div key={group.key} className="grid grid-cols-1 gap-2">
               <h3 className="flex items-center gap-2 text-sm font-semibold">
                 {group.label}
                 {group.key === today ? (
@@ -261,7 +262,7 @@ export function MeetingsAgenda({
                   </Badge>
                 ) : null}
               </h3>
-              <ul className="grid gap-2">
+              <ul className="grid grid-cols-1 gap-2">
                 {group.meetings.map((m) => (
                   <Row key={m.id} meeting={m} viewer={viewer} showCompany={showCompany} timeZone={timeZone} />
                 ))}

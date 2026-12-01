@@ -101,7 +101,7 @@ export function MeetingsCalendar({ meetings }: { meetings: Meeting[] }) {
       : format(anchor, "MMMM yyyy");
 
   return (
-    <div className="grid gap-4">
+    <div className="grid grid-cols-1 gap-4">
       <div className="flex flex-wrap items-center gap-2">
         <Button variant="outline" size="sm" onClick={() => setAnchor(new Date())}>
           Today
