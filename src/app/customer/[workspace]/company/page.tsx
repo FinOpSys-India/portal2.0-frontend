@@ -13,6 +13,7 @@ import { customerApi, type CustomerCompany } from "@/lib/customer";
 import { dateKey, withTeammates } from "@/lib/portal";
 
 import { AddCompany } from "./add-company";
+import { RequestReactivation } from "./request-reactivation";
 import { parseFilters } from "@/lib/table-filter";
 
 export const metadata: Metadata = { title: "Companies" };
@@ -98,6 +99,10 @@ export default async function CompanyPage({
             <span className="flex items-center gap-2">
               <span className="font-medium">{row.name}</span>
               {row.inactive && <Badge variant="secondary">Inactive</Badge>}
+              {/* The owner's way back (Dec 1); only an admin can switch it on. */}
+              {row.inactive && status.isOwner ? (
+                <RequestReactivation companyId={row.id} name={row.name} />
+              ) : null}
               {unpaid.includes(row.id) && (
                 <Badge variant="destructive">Payment Pending</Badge>
               )}

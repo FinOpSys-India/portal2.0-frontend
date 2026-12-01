@@ -18,7 +18,7 @@ import type { Notification } from "@/components/portal/portal-chrome";
 import type { CompanyPlan } from "@/lib/admin";
 import { countryCode } from "@/lib/countries";
 import { fullName, isInactive } from "@/lib/directory";
-import { del, get, patch } from "@/lib/http";
+import { del, get, patch, post } from "@/lib/http";
 import { withDialCode } from "@/lib/phone";
 import type {
   ChatMessage,
@@ -534,6 +534,19 @@ export async function setCompanyActive(
 ): Promise<void> {
   await patch(`/companies/${encodeURIComponent(companyId)}/status`, {
     status: active ? "ACTIVE" : "INACTIVE",
+  });
+}
+
+/**
+ * The owner asks support to reactivate an Inactive company (Dec 1). The API
+ * emails support; the company stays Inactive until an admin switches it on.
+ */
+export async function requestReactivation(
+  companyId: string,
+  message: string,
+): Promise<void> {
+  await post(`/companies/${encodeURIComponent(companyId)}/reactivation-request`, {
+    message: message.trim() || undefined,
   });
 }
 
