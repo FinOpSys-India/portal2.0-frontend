@@ -190,7 +190,7 @@ export function MeetingActions({
   if (!manager && m.status === "REQUESTED" && m.canEdit && !expired) {
     buttons.push(
       <Button key="edit" size={size} variant="outline" disabled={busy} onClick={() => setEditing(true)}>
-        Edit Request
+        Edit
       </Button>,
     );
   }
