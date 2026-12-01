@@ -56,17 +56,6 @@ export interface Meeting {
   canEdit: boolean;
   canCancel: boolean;
   canRespond: boolean;
-  /** A new time the customer asked for, waiting on the manager (backend list #21). */
-  reschedule: Reschedule | null;
-  /** The customer may ask for a new time. False until the backend sends it. */
-  canRequestReschedule: boolean;
-}
-
-export interface Reschedule {
-  startAt: string;
-  endAt: string;
-  note: string;
-  requestedBy: MeetingPerson;
 }
 
 interface BackendPerson {
@@ -97,14 +86,6 @@ export interface BackendMeeting {
   canCancel: boolean;
   /** Proposed in backend list #13; absent until it ships. */
   canRespond?: boolean;
-  /** Proposed in backend list #21; absent until it ships. */
-  rescheduleRequest?: {
-    startAt: string;
-    endAt: string;
-    note: string | null;
-    requestedBy: BackendPerson;
-  } | null;
-  canRequestReschedule?: boolean;
 }
 
 /**
@@ -156,15 +137,6 @@ export function toMeeting(row: BackendMeeting, companyName = ""): Meeting {
     canEdit: row.canEdit,
     canCancel: row.canCancel,
     canRespond: row.canRespond ?? false,
-    reschedule: row.rescheduleRequest
-      ? {
-          startAt: row.rescheduleRequest.startAt,
-          endAt: row.rescheduleRequest.endAt,
-          note: row.rescheduleRequest.note ?? "",
-          requestedBy: toPerson(row.rescheduleRequest.requestedBy),
-        }
-      : null,
-    canRequestReschedule: row.canRequestReschedule ?? false,
   };
 }
 
@@ -376,9 +348,6 @@ const EVENT_LINE: Record<MeetingEvent, string> = {
   declined: "Meeting declined",
   canceled: "Meeting canceled",
   withdrawn: "Request withdrawn",
-  moving: "New time requested",
-  moved: "Meeting moved",
-  kept: "Original time kept",
 };
 
 /**
@@ -396,11 +365,7 @@ export function meetingNote(
   reason?: string,
 ): string {
   const why = reason?.trim() ? ` · Reason: ${reason.trim()}` : "";
-  const to =
-    event === "moving" && m.reschedule
-      ? ` → ${formatWhen(m.reschedule.startAt, m.reschedule.endAt, timeZone)}`
-      : "";
-  return `${EVENT_LINE[event]}: ${m.title} · ${formatWhen(m.startAt, m.endAt, timeZone)}${to}${why} [[meeting:${m.id}:${event}]]`;
+  return `${EVENT_LINE[event]}: ${m.title} · ${formatWhen(m.startAt, m.endAt, timeZone)}${why} [[meeting:${m.id}:${event}]]`;
 }
 
 /** The customer-side person on a meeting: who asked, or who was invited. */
@@ -482,11 +447,6 @@ export function noteFits(m: Meeting, event: MeetingEvent): boolean {
     case "canceled":
     case "withdrawn":
       return m.status === "CANCELLED";
-    // Moving a meeting leaves it scheduled; none of these can fake a cancel.
-    case "moving":
-    case "moved":
-    case "kept":
-      return m.status === "SCHEDULED" || m.status === "COMPLETED";
   }
 }
 
@@ -617,44 +577,6 @@ export const meetingsApi = {
       await patch<BackendMeeting>(`${one(m)}?${scope(m.companyId)}`, {
         createTeamsMeeting: true,
       }),
-      m.companyName,
-    );
-  },
-
-  /** The customer asks to move a scheduled meeting to a free slot (backend list #21). */
-  async requestReschedule(m: Meeting, startAt: string, note?: string): Promise<Meeting> {
-    return toMeeting(
-      await post<BackendMeeting>(`${one(m)}/reschedule-request?${scope(m.companyId)}`, {
-        startAt,
-        durationMinutes: m.durationMinutes,
-        timezone: m.timezone,
-        ...(note?.trim() ? { note: note.trim() } : {}),
-      }),
-      m.companyName,
-    );
-  },
-
-  /**
-   * The manager takes the asked-for time. The manager's own change-time route,
-   * which the server already has; it clears the request (backend list #21).
-   */
-  async acceptReschedule(m: Meeting): Promise<Meeting> {
-    if (!m.reschedule) throw new Error("There is no new time to accept.");
-    return toMeeting(
-      await patch<BackendMeeting>(`${one(m)}?${scope(m.companyId)}`, {
-        startAt: m.reschedule.startAt,
-      }),
-      m.companyName,
-    );
-  },
-
-  /** The manager keeps the original time (backend list #21). */
-  async declineReschedule(m: Meeting, reason?: string): Promise<Meeting> {
-    return toMeeting(
-      await post<BackendMeeting>(
-        `${one(m)}/reschedule-request/decline?${scope(m.companyId)}`,
-        reason?.trim() ? { reason: reason.trim() } : {},
-      ),
       m.companyName,
     );
   },

@@ -516,34 +516,4 @@ assert.deepEqual(settleMeetings([ok([]), refused(notDeployed)]), {
 });
 assert.deepEqual(settleMeetings([]), { meetings: [], unavailable: false });
 
-/* ---------------------------------------------------------- reschedule -- */
-
-// Until the backend sends the fields, nothing offers or shows a new time.
-assert.equal(m.reschedule, null);
-assert.equal(m.canRequestReschedule, false);
-
-const moving = meeting({
-  status: "SCHEDULED",
-  canRequestReschedule: true,
-  rescheduleRequest: {
-    startAt: "2026-12-31T09:30:00.000Z",
-    endAt: "2026-12-31T10:00:00.000Z",
-    note: null,
-    requestedBy: CUSTOMER,
-  },
-});
-assert.equal(moving.canRequestReschedule, true);
-assert.deepEqual(moving.reschedule, {
-  startAt: "2026-12-31T09:30:00.000Z",
-  endAt: "2026-12-31T10:00:00.000Z",
-  note: "",
-  requestedBy: { userId: CUSTOMER.id, name: CUSTOMER.name ?? CUSTOMER.email, email: CUSTOMER.email },
-});
-const movingNote = meetingNote(moving, "moving", "UTC");
-assert.match(movingNote, /^New time requested: .* → Thu, Dec 31/);
-assert.equal(parseMeetingNote(movingNote)?.event, "moving");
-// A reschedule note never makes a live meeting read as canceled.
-assert.equal(noteFits(moving, "moved"), true);
-assert.equal(noteFits(meeting({ status: "CANCELLED" }), "moved"), false);
-
 console.log("meetings: ok");

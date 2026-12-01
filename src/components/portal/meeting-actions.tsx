@@ -5,7 +5,6 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Video } from "lucide-react";
 
-import { RescheduleDialog } from "@/components/portal/reschedule-meeting";
 import { useTimeZone } from "@/components/portal/use-time-zone";
 import { Button } from "@/components/ui/button";
 import {
@@ -78,10 +77,7 @@ export function MeetingActions({
   const router = useRouter();
   const timeZone = useTimeZone();
   const [busy, setBusy] = React.useState(false);
-  const [asking, setAsking] = React.useState<
-    null | "decline" | "cancel" | "withdraw" | "refuse" | "keep"
-  >(null);
-  const [moving, setMoving] = React.useState(false);
+  const [asking, setAsking] = React.useState<null | "decline" | "cancel" | "withdraw" | "refuse">(null);
   const [reason, setReason] = React.useState("");
 
   const m = meeting;
@@ -190,31 +186,6 @@ export function MeetingActions({
       </Button>,
     );
   }
-  // A new time the customer asked for: the manager takes it or keeps the original.
-  const asked = live && m.reschedule ? m.reschedule : null;
-  if (manager && asked && m.canEdit) {
-    buttons.push(
-      <Button
-        key="move"
-        size={size}
-        disabled={busy}
-        onClick={() => act(() => meetingsApi.acceptReschedule(m), "moved", "Meeting moved.")}
-      >
-        Accept New Time
-      </Button>,
-      <Button key="keep" size={size} variant="secondary" disabled={busy} onClick={() => setAsking("keep")}>
-        Keep Original Time
-      </Button>,
-    );
-  }
-  if (!manager && live && !asked && m.canRequestReschedule && !expired) {
-    buttons.push(
-      <Button key="reschedule" size={size} variant="outline" disabled={busy} onClick={() => setMoving(true)}>
-        Request New Time
-      </Button>,
-    );
-  }
-
   if (!manager && m.status === "CANCELLED") {
     buttons.push(
       <Button key="again" asChild size={size} variant="outline">
@@ -250,15 +221,6 @@ export function MeetingActions({
       withReason: false,
       run: () => act(() => meetingsApi.cancel(m), "withdrawn", "Request withdrawn."),
     },
-    keep: {
-      title: "Keep the Original Time?",
-      body: `${m.title} stays at ${when}. ${other} is told in chat.`,
-      keep: "Go Back",
-      go: "Keep Original Time",
-      withReason: true,
-      run: () =>
-        act(() => meetingsApi.declineReschedule(m, reason), "kept", "Original time kept."),
-    },
     refuse: {
       title: "Decline This Invitation?",
       body: `${m.title} · ${when}. ${other} is told in chat and can schedule another time.`,
@@ -271,41 +233,11 @@ export function MeetingActions({
   } as const;
   const open = asking ? confirm[asking] : null;
 
-  if (!buttons.length && !asked) return null;
+  if (!buttons.length) return null;
 
   return (
     <>
-      {asked ? (
-        <p className="mb-2 text-sm">
-          <span className="font-medium">
-            {manager ? `${asked.requestedBy.name} asked to move it to` : "New time requested:"}
-          </span>{" "}
-          {formatWhen(asked.startAt, asked.endAt, timeZone)}
-          {manager ? "" : `. Waiting for ${m.organizer.name}.`}
-          {asked.note ? <span className="block text-muted-foreground">“{asked.note}”</span> : null}
-        </p>
-      ) : null}
-      {buttons.length ? <div className="flex flex-wrap items-center gap-2">{buttons}</div> : null}
-
-      {!manager ? (
-        <RescheduleDialog
-          meeting={m}
-          open={moving}
-          busy={busy}
-          onOpenChange={setMoving}
-          onSubmit={(startAt, note) =>
-            act(
-              () => meetingsApi.requestReschedule(m, startAt, note),
-              "moving",
-              "New time requested.",
-              () => {
-                setMoving(false);
-                router.refresh();
-              },
-            )
-          }
-        />
-      ) : null}
+      <div className="flex flex-wrap items-center gap-2">{buttons}</div>
 
       <Dialog open={!!open} onOpenChange={(next) => !busy && !next && setAsking(null)}>
         {open ? (
