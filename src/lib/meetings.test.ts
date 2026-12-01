@@ -379,6 +379,24 @@ assert.equal(
   "Requested",
 );
 assert.equal(meetingLabel(meeting({ status: "SCHEDULED" }), "manager"), "Scheduled");
+
+// Reschedule (Dec 1): a pending ask waits on the manager, not the client.
+const movePending = {
+  status: "SCHEDULED",
+  rescheduleRequest: {
+    startAt: "2026-12-31T09:30:00.000Z",
+    endAt: "2026-12-31T10:00:00.000Z",
+    reason: "Clash",
+    requestedBy: CUSTOMER,
+  },
+};
+assert.equal(meeting(movePending).reschedule?.reason, "Clash");
+assert.equal(meeting(movePending).reschedule?.by, CUSTOMER.name ?? CUSTOMER.email);
+assert.equal(meetingLabel(meeting({ ...movePending, canRespondToReschedule: true }), "manager"), "Reply Needed");
+assert.equal(meetingLabel(meeting({ ...movePending, canWithdrawReschedule: true }), "customer"), "New Time Requested");
+assert.equal(meeting({ status: "SCHEDULED" }).reschedule, null);
+assert.equal(parseMeetingNote("x [[meeting:12:rescheduleDeclined]]")?.event, "rescheduleDeclined");
+assert.equal(parseMeetingNote("x [[meeting:12:reschedule]]")?.event, "reschedule");
 assert.equal(
   meetingLabel(meeting({ status: "SCHEDULED", canRespond: true }), "customer"),
   "Reply Needed",

@@ -12,10 +12,15 @@ export type MeetingEvent =
   | "canceled"
   | "withdrawn"
   /** The customer changed their request before it was answered. */
-  | "updated";
+  | "updated"
+  /** Reschedule (Dec 1): the client asked for a new time, and the answers. */
+  | "reschedule"
+  | "rescheduled"
+  | "rescheduleDeclined"
+  | "rescheduleWithdrawn";
 
 const MARKER =
-  /\s*\[\[meeting:(\d+):(scheduled|requested|accepted|declined|canceled|withdrawn|updated)\]\]\s*$/;
+  /\s*\[\[meeting:(\d+):(scheduled|requested|accepted|declined|canceled|withdrawn|updated|reschedule|rescheduled|rescheduleDeclined|rescheduleWithdrawn)\]\]\s*$/;
 
 /** A note `meetingNote` wrote, or null. Anything else in a thread is just text. */
 export function parseMeetingNote(

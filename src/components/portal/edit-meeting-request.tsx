@@ -28,6 +28,10 @@ type Slot = { startAt: string; endAt: string };
  * manager hasn't answered it — the title, the note, or the time, picked from
  * the manager's free slots as on the booking page. Leaving the day unpicked
  * keeps the time.
+ *
+ * With `reschedule`, the same picker asks to move a SCHEDULED meeting instead:
+ * a new time is required, the title and note aren't editable, and an optional
+ * reason goes with the ask. The meeting stays put until the manager accepts.
  */
 export function EditMeetingRequest({
   meeting,
@@ -35,12 +39,15 @@ export function EditMeetingRequest({
   busy,
   onOpenChange,
   onSubmit,
+  reschedule = false,
 }: {
   meeting: Meeting;
   open: boolean;
   busy: boolean;
   onOpenChange: (open: boolean) => void;
-  onSubmit: (changes: MeetingChanges) => void;
+  /** The changes; with `reschedule`, `startAt` and the reason. */
+  onSubmit: (changes: MeetingChanges, reason?: string) => void;
+  reschedule?: boolean;
 }) {
   const timeZone = useTimeZone();
   const [title, setTitle] = React.useState(meeting.title);
@@ -48,6 +55,7 @@ export function EditMeetingRequest({
   const [date, setDate] = React.useState<Date | undefined>();
   const [slot, setSlot] = React.useState<Slot | null>(null);
   const [problem, setProblem] = React.useState<string | null>(null);
+  const [reason, setReason] = React.useState("");
   const day = date ? format(date, "yyyy-MM-dd") : "";
 
   // The day's free times, read once per day picked.
@@ -75,10 +83,16 @@ export function EditMeetingRequest({
       setDate(undefined);
       setSlot(null);
       setProblem(null);
+      setReason("");
     }
   }
 
   function save() {
+    if (reschedule) {
+      if (!slot) return setProblem("Pick a day and a free time.");
+      setProblem(null);
+      return onSubmit({ startAt: slot.startAt }, reason);
+    }
     const changes: MeetingChanges = {};
     if (title.trim() !== meeting.title) changes.title = title.trim();
     if (description.trim() !== meeting.description) changes.description = description.trim();
@@ -97,38 +111,45 @@ export function EditMeetingRequest({
     <Dialog open={open} onOpenChange={close}>
       <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl" showCloseButton={!busy}>
         <DialogHeader>
-          <DialogTitle>Edit Request</DialogTitle>
+          <DialogTitle>{reschedule ? "Request New Time" : "Edit Request"}</DialogTitle>
           <DialogDescription>
-            Now {formatWhen(meeting.startAt, meeting.endAt, timeZone)}. {meeting.organizer.name} sees the
-            change before answering.
+            Now {formatWhen(meeting.startAt, meeting.endAt, timeZone)}.{" "}
+            {reschedule
+              ? `${meeting.organizer.name} is asked to move it; it stays at this time until they accept.`
+              : `${meeting.organizer.name} sees the change before answering.`}
           </DialogDescription>
         </DialogHeader>
 
-        <div className="grid grid-cols-1 gap-2">
-          <Label htmlFor={`edit-title-${meeting.id}`}>Title</Label>
-          <Input
-            id={`edit-title-${meeting.id}`}
-            value={title}
-            maxLength={200}
-            onChange={(e) => setTitle(e.target.value)}
-          />
-        </div>
-        <div className="grid grid-cols-1 gap-2">
-          <Label htmlFor={`edit-description-${meeting.id}`}>
-            Description <span className="font-normal text-muted-foreground">(optional)</span>
-          </Label>
-          <Textarea
-            id={`edit-description-${meeting.id}`}
-            value={description}
-            maxLength={2000}
-            rows={2}
-            onChange={(e) => setDescription(e.target.value)}
-          />
-        </div>
+        {reschedule ? null : (
+          <>
+            <div className="grid grid-cols-1 gap-2">
+              <Label htmlFor={`edit-title-${meeting.id}`}>Title</Label>
+              <Input
+                id={`edit-title-${meeting.id}`}
+                value={title}
+                maxLength={200}
+                onChange={(e) => setTitle(e.target.value)}
+              />
+            </div>
+            <div className="grid grid-cols-1 gap-2">
+              <Label htmlFor={`edit-description-${meeting.id}`}>
+                Description <span className="font-normal text-muted-foreground">(optional)</span>
+              </Label>
+              <Textarea
+                id={`edit-description-${meeting.id}`}
+                value={description}
+                maxLength={2000}
+                rows={2}
+                onChange={(e) => setDescription(e.target.value)}
+              />
+            </div>
+          </>
+        )}
 
         <fieldset className="grid grid-cols-1 gap-4 sm:grid-cols-[auto_minmax(0,1fr)]">
           <legend className="mb-2 text-sm font-medium">
-            New Time <span className="font-normal text-muted-foreground">(optional)</span>
+            New Time{" "}
+            {reschedule ? null : <span className="font-normal text-muted-foreground">(optional)</span>}
           </legend>
           <Calendar
             mode="single"
@@ -173,7 +194,7 @@ export function EditMeetingRequest({
                 })}
               </div>
             )}
-            {date ? (
+            {date && !reschedule ? (
               <Button
                 type="button"
                 variant="ghost"
@@ -190,6 +211,22 @@ export function EditMeetingRequest({
           </section>
         </fieldset>
 
+        {reschedule ? (
+          <div className="grid grid-cols-1 gap-2">
+            <Label htmlFor={`reschedule-reason-${meeting.id}`}>
+              Reason <span className="font-normal text-muted-foreground">(optional)</span>
+            </Label>
+            <Textarea
+              id={`reschedule-reason-${meeting.id}`}
+              value={reason}
+              maxLength={1000}
+              rows={2}
+              onChange={(e) => setReason(e.target.value)}
+              placeholder="For example, a clash that day"
+            />
+          </div>
+        ) : null}
+
         {problem ? (
           <p role="alert" className="text-sm text-destructive">
             {problem}
@@ -202,7 +239,7 @@ export function EditMeetingRequest({
           </Button>
           <Button disabled={busy} onClick={save}>
             {busy ? <Spinner className="size-4" /> : null}
-            Save Changes
+            {reschedule ? "Send Request" : "Save Changes"}
           </Button>
         </DialogFooter>
       </DialogContent>

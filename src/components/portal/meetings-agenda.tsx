@@ -25,6 +25,7 @@ const TONE: Record<MeetingLabel, string> = {
   Expired: "bg-muted text-muted-foreground",
   "Reply Needed": "bg-[#fef3c7] text-[#92400e]",
   Requested: "bg-[#fef3c7] text-[#92400e]",
+  "New Time Requested": "bg-[#fef3c7] text-[#92400e]",
   Scheduled: "bg-[#dcfce7] text-[#166534]",
   Declined: "bg-destructive/10 text-destructive",
   Canceled: "bg-destructive/10 text-destructive",
