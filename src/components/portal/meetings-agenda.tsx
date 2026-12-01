@@ -205,7 +205,7 @@ export function MeetingsAgenda({
                   </span>
                   <span className="truncate text-xs text-muted-foreground">
                     {viewer === "manager"
-                      ? `Requested by ${m.createdBy.name}${showCompany && m.companyName ? ` · ${m.companyName}` : ""}`
+                      ? `${m.reschedule ? `${m.reschedule.by || m.createdBy.name} asked to move it` : `Requested by ${m.createdBy.name}`}${showCompany && m.companyName ? ` · ${m.companyName}` : ""}`
                       : `${m.organizer.name} invited you${m.description ? ` · ${m.description}` : ""}`}
                   </span>
                 </div>

@@ -116,10 +116,14 @@ export function MeetingNote({
   const meeting = meetings.byId.get(note.meetingId);
   const who = message.mine ? "You" : otherName;
 
-  if (note.event === "scheduled" || note.event === "requested") {
+  // A new-time ask stays a live card, with its answer buttons, until answered;
+  // after that it reads as the status line below.
+  const pendingAsk = note.event === "reschedule" && !!meeting?.reschedule;
+  if (note.event === "scheduled" || note.event === "requested" || pendingAsk) {
     if (!meeting) return <Fallback message={message} text={note.text} />;
-    const label =
-      note.event === "requested"
+    const label = pendingAsk
+      ? `${who} asked for a new time`
+      : note.event === "requested"
         ? `${who} requested a meeting`
         : viewer === "customer" && !message.mine
           ? `${who} invited you to a meeting`

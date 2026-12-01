@@ -306,10 +306,13 @@ export function MeetingActions({
   return (
     <>
       {asked ? (
-        <p className="text-xs text-muted-foreground">
-          {m.canWithdrawReschedule ? "You asked" : `${asked.by || "The client"} asked`} to move it to{" "}
-          <span className="font-medium text-foreground">{formatWhen(asked.startAt, asked.endAt, timeZone)}</span>
-          {asked.reason ? ` · ${asked.reason}` : ""}
+        <p className="w-full basis-full rounded-lg border border-[#fde68a] bg-[#fffbeb] px-3 py-2 text-sm text-[#92400e]">
+          {m.canWithdrawReschedule ? "You asked" : `${asked.by || "The client"} asked`} to move this meeting to{" "}
+          <span className="font-semibold">{formatWhen(asked.startAt, asked.endAt, timeZone)}</span>
+          {asked.reason ? ` · ${asked.reason}` : ""}.{" "}
+          {m.canAnswerReschedule
+            ? "Accept to move it, or keep the current time."
+            : "It stays at the current time until the accounting manager accepts."}
         </p>
       ) : null}
       <div className="flex flex-wrap items-center gap-2">{buttons}</div>
