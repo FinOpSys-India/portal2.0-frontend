@@ -107,7 +107,10 @@ export function TaskTable({
             // detail's copy of this column.
             className: "w-96",
             cell: (task) => (
-              <span className="text-muted-foreground">{task.description}</span>
+              // Free text: three lines, breaking even a run with no spaces.
+              <span className="line-clamp-3 text-muted-foreground wrap-anywhere">
+                {task.description}
+              </span>
             ),
           },
           {
@@ -164,7 +167,7 @@ export function TaskTable({
                 </div>
                 <div>
                   <dt className="text-sm text-muted-foreground">Description</dt>
-                  <dd className="mt-0.5 text-sm">{open.description}</dd>
+                  <dd className="mt-0.5 text-sm wrap-anywhere">{open.description}</dd>
                 </div>
                 <div>
                   <dt className="text-sm text-muted-foreground">Deadline</dt>
