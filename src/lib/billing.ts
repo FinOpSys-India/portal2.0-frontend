@@ -18,7 +18,7 @@
  * keeps reading $249 after the list price moves.
  */
 
-import { ApiError, get, post } from "@/lib/http";
+import { ApiError, get } from "@/lib/http";
 import {
   BOOKKEEPING_TIERS,
   PAYROLL,
@@ -319,19 +319,4 @@ export async function payments(
     if (err instanceof ApiError && err.status === 403) return { payments: [], more: false };
     throw err;
   }
-}
-
-/**
- * Stripe's hosted billing page for the company (Dec 1): update the card, see
- * and pay invoices. Answers a one-time URL; Stripe returns the browser to
- * `/billing` (see `src/app/billing/page.tsx`).
- */
-export async function billingPortal(companyId: string): Promise<string> {
-  const data = await post<{ portalUrl: string }>("/billing/portal", {
-    companyId: Number(companyId),
-  });
-  // Only ever followed to Stripe over https, never to whatever came back.
-  const url = new URL(data.portalUrl);
-  if (url.protocol !== "https:") throw new Error("Couldn't open the billing page. Try again.");
-  return url.href;
 }

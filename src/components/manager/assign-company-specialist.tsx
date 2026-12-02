@@ -155,10 +155,11 @@ export function AssignCompanySpecialist({
             size="sm"
             aria-label={`Reassign specialists, now ${assigned.join(", ")}`}
             title="Reassign Specialists"
-            className="relative z-10 font-normal"
+            // Wraps: four or five names ran past the table's card (Dec 2).
+            className="relative z-10 h-auto min-h-8 py-1 text-left font-normal whitespace-normal"
           >
-            {assigned.join(", ")}
-            <ChevronsUpDown className="size-3.5 text-muted-foreground" aria-hidden />
+            <span>{assigned.join(", ")}</span>
+            <ChevronsUpDown className="size-3.5 shrink-0 text-muted-foreground" aria-hidden />
           </Button>
         ) : (
           <Button
