@@ -156,7 +156,9 @@ export function AssignCompanySpecialist({
             aria-label={`Reassign specialists, now ${assigned.join(", ")}`}
             title="Reassign Specialists"
             // Wraps: four or five names ran past the table's card (Dec 2).
-            className="relative z-10 h-auto min-h-8 py-1 text-left font-normal whitespace-normal"
+            // `shrink min-w-0` too: a button is `shrink-0`, so without them it
+            // kept its one-line width and the names never wrapped.
+            className="relative z-10 h-auto min-h-8 min-w-0 shrink py-1 text-left font-normal whitespace-normal"
           >
             <span>{assigned.join(", ")}</span>
             <ChevronsUpDown className="size-3.5 shrink-0 text-muted-foreground" aria-hidden />
