@@ -57,6 +57,9 @@ export interface FileRow {
 export const fileColumns = (viewer: string): Column<FileRow>[] => [
   {
     header: "Document Name",
+    wrap: true,
+    // A floor, or a name that may break anywhere is squeezed to a letter a line.
+    className: "min-w-48",
     // The name alone: the chip beside it renders the extension, which would
     // otherwise group the column by file type before name.
     sortValue: (row) => row.name,
@@ -70,7 +73,7 @@ export const fileColumns = (viewer: string): Column<FileRow>[] => [
             name={row.name}
             href={documentPath(row)}
             size={row.size}
-            className="block max-w-full font-medium"
+            className="block max-w-full font-medium whitespace-normal wrap-anywhere"
           />
           <span className="block text-sm text-muted-foreground tabular-nums">
             {formatFileSize(row.size)}
@@ -81,6 +84,7 @@ export const fileColumns = (viewer: string): Column<FileRow>[] => [
   },
   {
     header: "Project Name",
+    wrap: true,
     // A finite list on any real company, so it filters as a checklist.
     filter: "enum",
     // Files arrive before there is a project to attach them to.
@@ -89,6 +93,7 @@ export const fileColumns = (viewer: string): Column<FileRow>[] => [
   },
   {
     header: "Service",
+    wrap: true,
     // As on the projects table: a company runs a handful of service lines, so
     // the checklist is short and closed.
     filter: "enum",

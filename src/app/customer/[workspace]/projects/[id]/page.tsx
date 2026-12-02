@@ -186,6 +186,9 @@ export default async function CustomerProjectPage({
               columns={[
                 {
                   header: "Document Name",
+                  wrap: true,
+                  // A floor, or a name that may break anywhere is squeezed to a letter a line.
+                  className: "min-w-48",
                   // The cell is a client component, so the text it renders cannot
                   // be walked for a sort key — the name is passed instead.
                   sortValue: (row) => row.name,
@@ -196,7 +199,7 @@ export default async function CustomerProjectPage({
                         name={row.name}
                         href={documentPath(row)}
                         size={row.size}
-                        className="block max-w-full font-medium"
+                        className="block max-w-full font-medium whitespace-normal wrap-anywhere"
                       />
                     </span>
                   ),

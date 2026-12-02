@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { redirect } from "next/navigation";
 
 import {
   DataTable,
@@ -12,6 +13,7 @@ import { ProjectDeadline } from "@/components/portal/project-deadline";
 import { ProjectTabs } from "@/components/portal/project-tabs";
 import {
   companyScope,
+  companyServiceGroups,
   managerApi,
   parseDeadline,
   scoped,
@@ -22,7 +24,15 @@ import {
 import { NewProject } from "./new-project";
 import { parseFilters } from "@/lib/table-filter";
 import { ProjectRowActions } from "@/components/portal/record-controls";
-import { parseProjectTab, projectTab, tabHref, viewerId } from "@/lib/portal";
+import {
+  onServiceTab,
+  parseProjectTab,
+  parseServiceTab,
+  projectTab,
+  serviceHref,
+  tabHref,
+  viewerId,
+} from "@/lib/portal";
 
 export const metadata: Metadata = { title: "Projects" };
 
@@ -37,10 +47,12 @@ export default async function ManagerProjectsPage({
     dir?: string;
     f?: string | string[];
     tab?: string;
+    service?: string;
   }>;
 }) {
   const {
     tab: rawTab,
+    service: rawService,
     company: picked,
     page: rawPage,
     size: rawSize,
@@ -51,6 +63,16 @@ export default async function ManagerProjectsPage({
   const page = parsePage(rawPage);
   const size = parsePageSize(rawSize);
   const company = await companyScope(picked);
+  const service = parseServiceTab(rawService);
+  const base = scoped("/manager/projects", company);
+
+  // As the customer's list (Dec 2): the sidebar's service groups are the way
+  // in, so a URL naming no service (the logo, the switcher, a bell link) goes
+  // to the company's first. A company with no groups keeps the whole list.
+  if (service === "all") {
+    const [first] = await companyServiceGroups(company);
+    if (first) redirect(serviceHref(base, first));
+  }
   const [projects, companies, viewer] = await Promise.all([
     managerApi.projects(company),
     managerApi.companies(),
@@ -65,7 +87,9 @@ export default async function ManagerProjectsPage({
   // is not a column there, it lives on the project detail.
   const scope = await scopeName(company);
   const tab = parseProjectTab(rawTab);
-  const rows = projects.filter((p) => projectTab(p) === tab);
+  // The service is the sidebar's pick; the tabs count inside it.
+  const inService = projects.filter((p) => onServiceTab(p, service));
+  const rows = inService.filter((p) => projectTab(p) === tab);
 
   return (
     <DataTable<ManagedProject>
@@ -81,8 +105,8 @@ export default async function ManagerProjectsPage({
       tabs={
         <ProjectTabs
           current={tab}
-          projects={projects}
-          href={(t) => tabHref(scoped("/manager/projects", company), t)}
+          projects={inService}
+          href={(t) => tabHref(serviceHref(base, service), t)}
         />
       }
       exportCsv={(filtered) => (
@@ -103,21 +127,24 @@ export default async function ManagerProjectsPage({
         />
       }
       rows={rows}
-      rowHref={(row) => scoped(`/manager/projects/${row.id}`, company)}
+      // Carries the service, so the sidebar row stays lit on the project page.
+      rowHref={(row) => serviceHref(scoped(`/manager/projects/${row.id}`, company), service)}
       empty={
         tab === "active" ? "No projects for this company." : `No ${tab} projects.`
       }
       columns={[
         {
           header: "Project Name",
+          wrap: true,
           cell: (row) => <span className="font-medium">{row.name}</span>,
         },
         {
           header: "Service",
+          wrap: true,
           filter: "enum",
           cell: (row) => row.service,
         },
-        { header: "Created By", cell: (row) => row.createdBy },
+        { header: "Created By", wrap: true, cell: (row) => row.createdBy },
         {
           header: "Deadline",
           filter: "date",

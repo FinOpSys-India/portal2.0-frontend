@@ -91,6 +91,7 @@ export default async function SpecialistProjectsPage({
       columns={[
         {
           header: "Project Name",
+          wrap: true,
           cell: (row) => <span className="font-medium">{row.name}</span>,
         },
         {

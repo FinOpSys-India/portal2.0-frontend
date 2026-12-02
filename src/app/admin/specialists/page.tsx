@@ -81,7 +81,7 @@ export default async function SpecialistsPage({
           sortValue: (row) => row.name,
           cell: (row) => <PersonCell name={row.name} avatarUrl={row.avatarUrl} />,
         },
-        { header: "Service Specialty", cell: (row) => row.speciality },
+        { header: "Service Specialty", wrap: true, cell: (row) => row.speciality },
         {
           header: "Email",
           cell: (row) => (

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { redirect } from "next/navigation";
 
 import {
   DataTable,
@@ -18,10 +19,18 @@ import {
   SelectionBar,
 } from "@/components/portal/delete-documents";
 import { ProjectFilter } from "@/components/portal/project-filter";
-import { companyScope, managerApi, scoped } from "@/lib/manager";
+import {
+  companyScope,
+  companyServiceGroups,
+  managerApi,
+  scoped,
+} from "@/lib/manager";
 import {
   isOpenProject,
   lockInactive,
+  onServiceTab,
+  parseServiceTab,
+  serviceHref,
   viewerId,
   withService,
 } from "@/lib/portal";
@@ -55,10 +64,12 @@ export default async function ManagerDocumentsPage({
     dir?: string;
     f?: string | string[];
     view?: string;
+    service?: string;
   }>;
 }) {
   const {
     company: picked,
+    service: rawService,
     page: rawPage,
     size: rawSize,
     project,
@@ -70,6 +81,15 @@ export default async function ManagerDocumentsPage({
   const view = parseDocumentsView((await searchParams).view);
   const size = parsePageSize(rawSize);
   const company = await companyScope(picked);
+  const service = parseServiceTab(rawService);
+  const base = scoped("/manager/documents", company);
+
+  // As on Projects (Dec 2): a URL naming no service goes to the company's
+  // first service group. Not when it names a project, which it would lose.
+  if (service === "all" && !project) {
+    const [first] = await companyServiceGroups(company);
+    if (first) redirect(serviceHref(base, first));
+  }
 
   const [documents, projects, companies, viewer] = await Promise.all([
     // The Archive tab reads the reader's own archive; Documents leaves it out.
@@ -87,12 +107,16 @@ export default async function ManagerDocumentsPage({
   // From the company list, not from the projects: a company with no projects
   // yet would otherwise leave the breadcrumb blank while scoped to it.
 
-  const rows = withService(lockInactive(documents, allProjects), allProjects);
+  const rows = withService(lockInactive(documents, allProjects), allProjects).filter((r) =>
+    onServiceTab(r, service),
+  );
 
   return (
     <>
       <div className="mb-6 flex flex-wrap items-center gap-3">
-        <ProjectFilter projects={projects.map((p) => p.name)} />
+        <ProjectFilter
+          projects={projects.filter((p) => onServiceTab(p, service)).map((p) => p.name)}
+        />
       </div>
 
       <DocumentSelection>
@@ -109,7 +133,7 @@ export default async function ManagerDocumentsPage({
           tabs={
             <DocumentTabs
               current={view}
-              href={(v) => viewHref(scoped("/manager/documents", company), v)}
+              href={(v) => viewHref(serviceHref(base, service), v)}
             />
           }
           action={
@@ -117,10 +141,9 @@ export default async function ManagerDocumentsPage({
               <SelectionBar archived={view === "archive"} />
               <ManagerUploadFile
                 companies={companies.map(({ id, name }) => ({ id, name }))}
-                projects={allProjects.filter(isOpenProject).map(({ name, companyId }) => ({
-                  name,
-                  companyId,
-                }))}
+                projects={allProjects
+                  .filter((p) => isOpenProject(p) && onServiceTab(p, service))
+                  .map(({ name, companyId }) => ({ name, companyId }))}
               />
             </>
           }

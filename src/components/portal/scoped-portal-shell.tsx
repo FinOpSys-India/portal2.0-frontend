@@ -33,7 +33,12 @@ export type ScopedShellProps = {
   /** Where the logo links to, unscoped. */
   home: string;
   groupLabel?: string;
-  nav: NavItem[];
+  /**
+   * The sidebar, or a function of the company in scope when it differs per
+   * company: the manager's service groups (Dec 2). Called with the picked
+   * company, else the first on the book, which is the pages' own default.
+   */
+  nav: NavItem[] | ((company: string) => NavItem[]);
   /** The reader's own record, which the scope does not filter. */
   profileHref: string;
   user: { name: string; email: string; avatarUrl?: string | null };
@@ -90,12 +95,20 @@ function Shell({
   children,
 }: ScopedShellProps & { company: string }) {
   const query = company ? `?company=${encodeURIComponent(company)}` : "";
+  // A group's pages already carry `?service=`, so the scope may be the second param.
+  const scope = (href: string) =>
+    company ? `${href}${href.includes("?") ? "&" : "?"}company=${encodeURIComponent(company)}` : href;
+  const items = typeof nav === "function" ? nav(company || companies[0]?.id || "") : nav;
 
   return (
     <PortalShell
       home={`${home}${query}`}
       groupLabel={groupLabel}
-      nav={nav.map((item) => ({ ...item, href: `${item.href}${query}` }))}
+      nav={items.map((item) => ({
+        ...item,
+        href: scope(item.href),
+        children: item.children?.map((child) => ({ ...child, href: scope(child.href) })),
+      }))}
       sections={sections}
       headerRight={
         <>

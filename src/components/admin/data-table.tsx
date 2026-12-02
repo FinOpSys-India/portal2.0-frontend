@@ -60,6 +60,12 @@ export type Column<T> = {
    */
   className?: string;
   /**
+   * Lets this column's text break onto a second line when the table runs out
+   * of room: names and lists, which are what make a table too wide. Every
+   * other cell stays on one line (dates, emails, badges, buttons).
+   */
+  wrap?: boolean;
+  /**
    * What this column sorts on. Defaults to the text the cell renders, which is
    * what the reader sees and therefore what they expect to be sorted — EXCEPT
    * for dates: 1.0 writes them M/DD/YY, and "8/03/26" sorts before "7/28/26" as
@@ -614,7 +620,10 @@ export function DataTable<T>({
                     className={cn(href && "relative cursor-pointer")}
                   >
                     {columns.map((column, columnIndex) => (
-                      <TableCell key={column.header}>
+                      <TableCell
+                        key={column.header}
+                        className={column.wrap ? "whitespace-normal" : undefined}
+                      >
                         {/* The link wraps the first cell's content and is
                             stretched across the row, so the whole row is
                             clickable while remaining one real anchor for
@@ -674,12 +683,12 @@ export function DataTable<T>({
   );
 }
 
-/** Comma-joined list with a muted dash when empty. */
+/** Comma-joined list with a muted dash when empty. Wraps, like `ChipsCell`. */
 export function ListCell({ items }: { items: string[] }) {
   if (items.length === 0) {
     return <span className="text-muted-foreground">—</span>;
   }
-  return <span>{items.join(", ")}</span>;
+  return <span className="whitespace-normal">{items.join(", ")}</span>;
 }
 
 /**
@@ -697,14 +706,14 @@ export function ChipsCell({ items }: { items: string[] }) {
 
   return (
     /*
-     * A WIDTH, because without one this barely wraps. The table lays out on
-     * content, so a manager on
+     * A WIDTH, because without one this never wraps. `TableCell` sets
+     * `whitespace-nowrap` and the table lays out on content, so a manager on
      * nine companies made one column as wide as all nine chips and pushed every
      * column after it off to the right. Capped here, the flex wraps to a second
      * line and the row grows instead of the table.
      *
-     * `whitespace-normal` keeps the chip labels themselves breakable, so a
-     * long company name breaks rather than widening the cap.
+     * `whitespace-normal` undoes the cell's nowrap for the chip labels
+     * themselves, so a long company name breaks rather than widening the cap.
      */
     <span className="flex max-w-[38rem] flex-wrap items-center gap-1 whitespace-normal">
       {items.map((item) => (

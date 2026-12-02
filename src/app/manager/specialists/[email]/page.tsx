@@ -145,7 +145,7 @@ export default async function ManagerSpecialistPage({
                   <TableRow key={task.id}>
                     <TableCell className="font-medium">{task.name}</TableCell>
                     <TableCell className="text-muted-foreground">
-                      <span className="line-clamp-3 wrap-anywhere">{task.description}</span>
+                      <span className="line-clamp-3 whitespace-normal wrap-anywhere">{task.description}</span>
                     </TableCell>
                     <TableCell>{task.project}</TableCell>
                     <TableCell>

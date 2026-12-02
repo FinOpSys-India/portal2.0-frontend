@@ -145,10 +145,13 @@ export function FilePreview({
       <button
         type="button"
         aria-label={`Preview ${name}`}
-        // The name is truncated to its column; hover gives it back whole.
+        // The name is truncated to its column; hover gives it back whole. A
+        // table passes `whitespace-normal` to let a long name break instead,
+        // which is why this is spelled out rather than `truncate`: twMerge
+        // drops `whitespace-nowrap` for it but keeps `truncate`.
         title={name}
         className={cn(
-          "truncate text-left underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/30",
+          "overflow-hidden text-ellipsis whitespace-nowrap text-left underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/30",
           className,
         )}
       >
