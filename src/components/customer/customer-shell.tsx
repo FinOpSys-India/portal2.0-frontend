@@ -4,20 +4,13 @@ import * as React from "react";
 
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import {
-  Banknote,
-  BookOpen,
   Building2,
-  ChartColumn,
   CreditCard,
   FolderKanban,
-  Folders,
-  HandCoins,
   MessageSquare,
   Paperclip,
-  Receipt,
   UserRound,
   Users,
-  Wallet,
 } from "lucide-react";
 
 import { AskAi } from "@/components/customer/ask-ai";
@@ -28,6 +21,7 @@ import {
 import { LiveBell } from "@/components/portal/live-bell";
 import { AccountMenu } from "@/components/portal/portal-chrome";
 import { PortalShell, type NavItem } from "@/components/portal/portal-shell";
+import { SERVICE_ICONS } from "@/components/portal/service-icons";
 import { SwitchLabel, WorkspacePill } from "@/components/portal/workspace-pill";
 import { assistantEnabled } from "@/lib/assistant";
 import type { Workspace } from "@/lib/customer";
@@ -60,22 +54,11 @@ const SEGMENTS = [
   { segment: "profile", label: "Profile", icon: UserRound },
 ];
 
-/**
+/*
  * A company's services are its sidebar: each one it pays for is a row with its
  * own Projects and Documents under it, in place of the two flat rows above.
  * They are the same two pages, narrowed by `?service=`.
  */
-const SERVICE_ICONS = {
-  all: FolderKanban,
-  bookkeeping: BookOpen,
-  payroll: Banknote,
-  tax: Receipt,
-  "accounts-payable": Wallet,
-  "accounts-receivable": HandCoins,
-  analytics: ChartColumn,
-  other: Folders,
-} satisfies Record<ServiceTab, NavItem["icon"]>;
-
 const SERVICE_PAGES: { segment: ServicePage; label: string }[] = [
   { segment: "projects", label: "Projects" },
   { segment: "files", label: "Documents" },

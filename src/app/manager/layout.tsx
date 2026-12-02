@@ -7,7 +7,7 @@ import { NotificationBell } from "@/components/portal/portal-chrome";
 import { ReassignNotice } from "@/components/portal/reassignment";
 import { dayLabel, managerApi, unreadConversations } from "@/lib/manager";
 import { groupMeetings, meetingsApi, meetingsEnabled } from "@/lib/meetings";
-import { reassignmentNotifications } from "@/lib/portal";
+import { reassignmentNotifications, serviceGroups } from "@/lib/portal";
 
 export const metadata: Metadata = {
   title: { default: "Manager – FinOpSys", template: "%s – Manager – FinOpSys" },
@@ -111,14 +111,24 @@ export default async function ManagerLayout({
     managerApi.reassignments().catch(() => []),
   ]);
 
+  // Inactive companies are frozen (Nov 16): off the switcher, name kept
+  // on the Companies list.
+  const open = companies.filter((c) => !c.inactive);
+
   return (
     <ManagerShell
       user={{ name: profile.fullName, email: profile.email, avatarUrl: profile.avatarUrl }}
-      // Inactive companies are frozen (Nov 16): off the switcher, name kept
-      // on the Companies list.
-      companies={companies
-        .filter((c) => !c.inactive)
-        .map(({ id, name }) => ({ id, name }))}
+      companies={open.map(({ id, name }) => ({ id, name }))}
+      /*
+       * Each company's service groups for the sidebar (Dec 2), from the
+       * services it pays for. Not from its projects too, as the customer's
+       * are: that is a project read per company before the frame can paint.
+       *
+       * ponytail: a project under a service the company no longer pays for
+       * has no group; its list still opens by URL. Add the projects here if
+       * lapsed services turn out to matter.
+       */
+      services={Object.fromEntries(open.map((c) => [c.id, serviceGroups(c.activeServices, [])]))}
       notifications={
         <Suspense fallback={<NotificationBell />}>
           <UnreadBell />

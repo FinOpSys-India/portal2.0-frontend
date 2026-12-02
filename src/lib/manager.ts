@@ -47,6 +47,8 @@ import {
   type BackendMessage,
   type BackendProject,
   type BackendTask,
+  serviceGroups,
+  type ServiceTab,
 } from "@/lib/portal";
 
 export type ProjectStatus = "Not started" | "In progress" | "In review" | "Completed";
@@ -489,6 +491,16 @@ export async function companyScope(
   return (
     companyId ?? (await managerApi.companies()).find((c) => !c.inactive)?.id
   );
+}
+
+/**
+ * The scoped company's service groups (Dec 2): the sidebar's groups, from the
+ * services it pays for, so a list opened without `?service=` can go to the
+ * first one. The layout builds the sidebar the same way; see there.
+ */
+export async function companyServiceGroups(companyId?: string): Promise<ServiceTab[]> {
+  const company = (await managerApi.companies()).find((c) => c.id === companyId);
+  return serviceGroups(company?.activeServices ?? [], []);
 }
 
 /**
