@@ -155,10 +155,13 @@ export function AssignCompanySpecialist({
             size="sm"
             aria-label={`Reassign specialists, now ${assigned.join(", ")}`}
             title="Reassign Specialists"
-            className="relative z-10 font-normal"
+            // Wraps: four or five names ran past the table's card (Dec 2).
+            // `shrink min-w-0` too: a button is `shrink-0`, so without them it
+            // kept its one-line width and the names never wrapped.
+            className="relative z-10 h-auto min-h-8 min-w-0 shrink py-1 text-left font-normal whitespace-normal"
           >
-            {assigned.join(", ")}
-            <ChevronsUpDown className="size-3.5 text-muted-foreground" aria-hidden />
+            <span>{assigned.join(", ")}</span>
+            <ChevronsUpDown className="size-3.5 shrink-0 text-muted-foreground" aria-hidden />
           </Button>
         ) : (
           <Button
@@ -206,7 +209,8 @@ export function AssignCompanySpecialist({
             </p>
           )
         ) : (
-          <div className="space-y-4">
+          // A light rule between services, so each before → after reads as one row.
+          <div className="divide-y divide-border/60">
             {lines.map((line) => {
               // Before → after per service (Nov 17). The holder is named from
               // the line's own options, or `replacing` when they are Inactive.
@@ -221,7 +225,7 @@ export function AssignCompanySpecialist({
                 browsing?.code === line.code ? browsing.id : chosen;
               const shown = line.options.find((o) => o.userId === shownId);
               return (
-                <div key={line.code} className="space-y-2">
+                <div key={line.code} className="space-y-2 py-3 first:pt-0 last:pb-0">
                   <p className="text-center text-xs font-medium tracking-wide text-muted-foreground uppercase">
                     {line.name}
                   </p>
@@ -244,7 +248,7 @@ export function AssignCompanySpecialist({
                           )
                         }
                       >
-                        <span className="max-w-full truncate text-sm font-medium">
+                        <span className="max-w-full text-sm font-medium break-words">
                           {was?.name ?? "Nobody yet"}
                         </span>
                         {was?.inactive ? (

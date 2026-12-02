@@ -132,6 +132,7 @@ export default async function ManagerCompaniesPage({
         },
         {
           header: "Assigned Specialists",
+          wrap: true,
           // Names once staffed, an Assign button until then. Nothing to order
           // by either way.
           sortValue: false,
