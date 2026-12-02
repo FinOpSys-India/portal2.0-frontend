@@ -71,6 +71,7 @@ export default async function SpecialistCompaniesPage({
       columns={[
         {
           header: "Company Name",
+          wrap: true,
           // A checklist, like every other place a list is narrowed by company:
           // picking three companies is one filter, where Contains can only ask
           // about one spelling at a time.

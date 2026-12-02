@@ -108,9 +108,10 @@ export default async function ProjectsPage({
       columns={[
         {
           header: "Project Name",
+          wrap: true,
           cell: (row) => <span className="font-medium">{row.name}</span>,
         },
-        { header: "Service", filter: "enum", cell: (row) => row.service },
+        { header: "Service", wrap: true, filter: "enum", cell: (row) => row.service },
         {
           header: "Deadline",
           filter: "date",

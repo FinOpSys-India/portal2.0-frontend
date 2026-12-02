@@ -60,6 +60,12 @@ export type Column<T> = {
    */
   className?: string;
   /**
+   * Lets this column's text break onto a second line when the table runs out
+   * of room: names and lists, which are what make a table too wide. Every
+   * other cell stays on one line (dates, emails, badges, buttons).
+   */
+  wrap?: boolean;
+  /**
    * What this column sorts on. Defaults to the text the cell renders, which is
    * what the reader sees and therefore what they expect to be sorted — EXCEPT
    * for dates: 1.0 writes them M/DD/YY, and "8/03/26" sorts before "7/28/26" as
@@ -614,7 +620,10 @@ export function DataTable<T>({
                     className={cn(href && "relative cursor-pointer")}
                   >
                     {columns.map((column, columnIndex) => (
-                      <TableCell key={column.header}>
+                      <TableCell
+                        key={column.header}
+                        className={column.wrap ? "whitespace-normal" : undefined}
+                      >
                         {/* The link wraps the first cell's content and is
                             stretched across the row, so the whole row is
                             clickable while remaining one real anchor for
@@ -674,12 +683,12 @@ export function DataTable<T>({
   );
 }
 
-/** Comma-joined list with a muted dash when empty. */
+/** Comma-joined list with a muted dash when empty. Wraps, like `ChipsCell`. */
 export function ListCell({ items }: { items: string[] }) {
   if (items.length === 0) {
     return <span className="text-muted-foreground">—</span>;
   }
-  return <span>{items.join(", ")}</span>;
+  return <span className="whitespace-normal">{items.join(", ")}</span>;
 }
 
 /**

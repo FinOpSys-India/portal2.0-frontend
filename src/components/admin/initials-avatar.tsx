@@ -137,7 +137,8 @@ export function PersonCell({
         src={avatarUrl}
         className={cn("ring-2 ring-card", muted && "opacity-60 grayscale")}
       />
-      <span className={cn("font-medium", muted && "text-muted-foreground")}>
+      {/* A long name breaks beside the avatar rather than widening the column. */}
+      <span className={cn("font-medium whitespace-normal", muted && "text-muted-foreground")}>
         {name}
       </span>
     </span>

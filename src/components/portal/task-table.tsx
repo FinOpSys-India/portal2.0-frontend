@@ -83,6 +83,7 @@ export function TaskTable({
         columns={[
           {
             header: "Task",
+            wrap: true,
             sortValue: (task) => task.name,
             cell: (task) => (
               <>
@@ -116,6 +117,7 @@ export function TaskTable({
           },
           {
             header: "Project Name",
+            wrap: true,
             filter: "enum",
             cell: (task) => task.project,
           },

@@ -91,9 +91,10 @@ export default async function TeamPage({
         },
         // What they are on this account. A checklist: a handful of values,
         // and "just the specialists" is one tick.
-        { header: "Role", cell: (row) => row.role, filter: "enum" },
+        { header: "Role", wrap: true, cell: (row) => row.role, filter: "enum" },
         {
           header: "Title",
+          wrap: true,
           cell: (row) =>
             row.title || <span className="text-muted-foreground">—</span>,
         },
@@ -104,7 +105,7 @@ export default async function TeamPage({
          * one workspace, and a checklist of two is how a reader asks for "just
          * my people" without typing their own company's name.
          */
-        { header: "Company", cell: (row) => row.company, filter: "enum" },
+        { header: "Company", wrap: true, cell: (row) => row.company, filter: "enum" },
         {
           header: "Email Address",
           cell: (row) => (
