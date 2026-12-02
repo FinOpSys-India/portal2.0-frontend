@@ -86,9 +86,9 @@ async function scopeIds(companyId?: string): Promise<string[]> {
 export async function companyScope(
   companyId?: string,
 ): Promise<string | undefined> {
-  return (
-    companyId ?? (await specialistApi.companies()).find((c) => !c.inactive)?.id
-  );
+  // Only an open company on this specialist's book, as the switcher shows.
+  const open = (await specialistApi.companies()).filter((c) => !c.inactive);
+  return (open.find((c) => c.id === companyId) ?? open[0])?.id;
 }
 
 /**

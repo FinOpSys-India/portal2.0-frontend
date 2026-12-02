@@ -483,14 +483,18 @@ export function scopeSwitch({
  * time — so every page resolves its scope through here before it asks for data.
  * `companies()` is request-cached, so the fallback costs nothing extra.
  *
- * `undefined` only when the manager holds no companies at all.
+ * A URL company that isn't an open one on this book (another manager's, or
+ * frozen) falls back too (Dec 2). The switcher already showed the first company
+ * then, while the page read the URL's: Companies said "No companies assigned to
+ * you yet" under a pill naming one of them.
+ *
+ * `undefined` only when the manager holds no open companies at all.
  */
 export async function companyScope(
   companyId?: string,
 ): Promise<string | undefined> {
-  return (
-    companyId ?? (await managerApi.companies()).find((c) => !c.inactive)?.id
-  );
+  const open = (await managerApi.companies()).filter((c) => !c.inactive);
+  return (open.find((c) => c.id === companyId) ?? open[0])?.id;
 }
 
 /**
