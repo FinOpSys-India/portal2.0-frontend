@@ -209,7 +209,8 @@ export function AssignCompanySpecialist({
             </p>
           )
         ) : (
-          <div className="space-y-4">
+          // A light rule between services, so each before → after reads as one row.
+          <div className="divide-y divide-border/60">
             {lines.map((line) => {
               // Before → after per service (Nov 17). The holder is named from
               // the line's own options, or `replacing` when they are Inactive.
@@ -224,7 +225,7 @@ export function AssignCompanySpecialist({
                 browsing?.code === line.code ? browsing.id : chosen;
               const shown = line.options.find((o) => o.userId === shownId);
               return (
-                <div key={line.code} className="space-y-2">
+                <div key={line.code} className="space-y-2 py-3 first:pt-0 last:pb-0">
                   <p className="text-center text-xs font-medium tracking-wide text-muted-foreground uppercase">
                     {line.name}
                   </p>
@@ -247,7 +248,7 @@ export function AssignCompanySpecialist({
                           )
                         }
                       >
-                        <span className="max-w-full truncate text-sm font-medium">
+                        <span className="max-w-full text-sm font-medium break-words">
                           {was?.name ?? "Nobody yet"}
                         </span>
                         {was?.inactive ? (

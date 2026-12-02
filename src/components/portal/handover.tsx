@@ -77,7 +77,9 @@ export function Side({
     <div
       className={cn(
         "flex min-w-0 flex-col items-center text-center",
-        compact ? "w-32 gap-1" : "w-40 gap-2",
+        // Compact rows share the popup's width (Dec 2): a fixed 8rem cut
+        // "Accounts Receivable Specialist" short with room to spare.
+        compact ? "flex-1 gap-1" : "w-40 gap-2",
       )}
     >
       {label ? (
