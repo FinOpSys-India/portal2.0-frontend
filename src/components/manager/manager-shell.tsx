@@ -19,7 +19,9 @@ import { SERVICE_ICONS } from "@/components/portal/service-icons";
 import { SERVICE_TABS, serviceHref, type ServiceTab } from "@/lib/portal";
 
 /**
- * 1.0's seven items, in 1.0's order.
+ * 1.0's seven items. Not in 1.0's order since Dec 2: the work comes first (the
+ * service groups that replace Projects and Documents, then Connect), and the
+ * directories after it.
  *
  * NOT 1.0's labels. 1.0 names five of them in the singular — "Customer",
  * "File" — while every one of those screens is a LIST and titles itself in the
@@ -40,11 +42,11 @@ import { SERVICE_TABS, serviceHref, type ServiceTab } from "@/lib/portal";
  * are the specialist's screen.
  */
 const NAV: NavItem[] = [
+  { href: "/manager/projects", label: "Projects", icon: FolderKanban },
+  { href: "/manager/documents", label: "Documents", icon: FileText },
+  { href: "/manager/connect", label: "Connect", icon: MessageSquare },
   { href: "/manager/customers", label: "Customers", icon: Users },
   { href: "/manager/specialists", label: "Specialists", icon: Wrench },
-  { href: "/manager/projects", label: "Projects", icon: FolderKanban },
-  { href: "/manager/connect", label: "Connect", icon: MessageSquare },
-  { href: "/manager/documents", label: "Documents", icon: FileText },
   { href: "/manager/companies", label: "Companies", icon: Building2 },
   { href: "/manager/profile", label: "Profile", icon: UserRound },
 ];
