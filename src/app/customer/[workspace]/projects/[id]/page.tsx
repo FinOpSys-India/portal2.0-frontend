@@ -187,6 +187,8 @@ export default async function CustomerProjectPage({
                 {
                   header: "Document Name",
                   wrap: true,
+                  // A floor, or a name that may break anywhere is squeezed to a letter a line.
+                  className: "min-w-48",
                   // The cell is a client component, so the text it renders cannot
                   // be walked for a sort key — the name is passed instead.
                   sortValue: (row) => row.name,

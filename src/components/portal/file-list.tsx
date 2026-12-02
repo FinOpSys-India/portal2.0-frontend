@@ -58,6 +58,8 @@ export const fileColumns = (viewer: string): Column<FileRow>[] => [
   {
     header: "Document Name",
     wrap: true,
+    // A floor, or a name that may break anywhere is squeezed to a letter a line.
+    className: "min-w-48",
     // The name alone: the chip beside it renders the extension, which would
     // otherwise group the column by file type before name.
     sortValue: (row) => row.name,
