@@ -197,7 +197,7 @@ export default async function CustomerProjectPage({
                         name={row.name}
                         href={documentPath(row)}
                         size={row.size}
-                        className="block max-w-full font-medium wrap-anywhere"
+                        className="block max-w-full font-medium whitespace-normal wrap-anywhere"
                       />
                     </span>
                   ),

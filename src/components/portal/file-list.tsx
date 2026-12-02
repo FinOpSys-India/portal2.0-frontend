@@ -71,7 +71,7 @@ export const fileColumns = (viewer: string): Column<FileRow>[] => [
             name={row.name}
             href={documentPath(row)}
             size={row.size}
-            className="block max-w-full font-medium wrap-anywhere"
+            className="block max-w-full font-medium whitespace-normal wrap-anywhere"
           />
           <span className="block text-sm text-muted-foreground tabular-nums">
             {formatFileSize(row.size)}
