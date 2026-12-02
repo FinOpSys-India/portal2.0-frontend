@@ -107,8 +107,9 @@ export function TaskTable({
             // detail's copy of this column.
             className: "w-96",
             cell: (task) => (
-              // Free text: three lines, breaking even a run with no spaces.
-              <span className="line-clamp-3 text-muted-foreground wrap-anywhere">
+              // Free text: the one column that wraps (cells are one line) — three
+              // lines, breaking even a run with no spaces.
+              <span className="line-clamp-3 whitespace-normal text-muted-foreground wrap-anywhere">
                 {task.description}
               </span>
             ),

@@ -72,7 +72,7 @@ function TableHead({ className, ...props }: React.ComponentProps<"th">) {
     <th
       data-slot="table-head"
       className={cn(
-        "h-12 px-4 text-left align-middle font-medium break-words whitespace-normal text-foreground [&:has([role=checkbox])]:pr-0",
+        "h-12 px-4 text-left align-middle font-medium whitespace-nowrap text-foreground [&:has([role=checkbox])]:pr-0",
         className
       )}
       {...props}
@@ -81,36 +81,47 @@ function TableHead({ className, ...props }: React.ComponentProps<"th">) {
 }
 
 /**
- * CELLS WRAP, SO A TABLE FITS ITS CARD INSTEAD OF SCROLLING (Dec 1).
+ * A CEILING ON EVERY CELL, so no value can break the page it is drawn on.
  *
- * Text breaks at spaces onto the next line, and a group inside a cell — a
- * date and its Overdue badge, an avatar and a name — drops its second half to
- * the next line when the column is narrow. A row of buttons or links, which
- * is every Actions column, stays on one line (Dec 1): stacked icons read as a
- * broken row, not a narrow one. At a
- * desktop width nothing wraps; at 1024px or 200% zoom the rows grow taller
- * rather than the table growing wider than the page. Words are never split
- * mid-word: breaking anywhere turned "Bookkeeping" into "Bookkee / ping".
+ * `whitespace-nowrap` is right for the names, dates and badges these tables
+ * hold, and catastrophic without a cap: text that cannot wrap has a min-content
+ * width as wide as the string, nothing in the layout may shrink below
+ * min-content, and so one 200-character task description pushed a project page
+ * 200px wider than the viewport and slid the 320px rail on top of the table.
+ * With the cap that page measures 2560px — exactly the viewport.
  *
- * Until now every cell was `whitespace-nowrap` with an ellipsis, and the sum
- * of those unbreakable widths pushed the Documents table 190px past its card.
+ * AN OVERFLOW GUARD, NOT A COLUMN WIDTH. These tables are `w-full` under
+ * `table-layout: auto`, and once the required widths are met the browser hands
+ * every remaining pixel to the column with the largest max-content — `max-width`
+ * on a cell does not bind during that distribution. The same description cell
+ * measured 1062px wide with this 384px cap in force. What the cap does is trim
+ * the column's preferred width enough that the table no longer demands more
+ * than the page has. A column that needs a real width says so with `w-*` in its
+ * `className`, which lands on the header cell and is what the distribution is
+ * computed against.
  *
- * THE CAP STAYS. `max-w-96` trims a long column's preferred width so the
- * remaining space is shared out; it does not bind during the table's width
- * distribution on its own, which is why wrapping is what actually fits it.
- * One unbroken run longer than the column (a 100-letter "word") can still
- * widen it, and the container's `overflow-x-auto` is the backstop for that.
+ * The cap only bites what would have broken the layout anyway. 24rem is far
+ * past the longest real value in the product — an email such as
+ * `testuser1_bookkeepingspecialist@finopsys.ai` sits well inside it — so
+ * ordinary rows are untouched and the ellipsis appears only where the
+ * alternative was a broken page. The full text stays reachable: the task tables
+ * open a row in a dialog.
  *
  * NOT ON A SPANNING CELL. The empty-state row is one `colSpan` cell carrying a
  * centered sentence across the whole table; capped, it would center that
  * sentence inside the first 24rem and leave the rest of the row blank.
+ *
+ * ponytail: ONE CAP FOR EVERY COLUMN, not a width per column. A table whose
+ * columns genuinely all run long could still total more than the screen — the
+ * container's `overflow-x-auto` is the backstop, and a per-column width is the
+ * fix if one table ever needs it.
  */
 function TableCell({ className, ...props }: React.ComponentProps<"td">) {
   return (
     <td
       data-slot="table-cell"
       className={cn(
-        "max-w-96 px-4 py-4 align-middle break-words whitespace-normal [&>*]:flex-wrap [&>*:has(>a)]:flex-nowrap [&>*:has(>button)]:flex-nowrap [&[colspan]]:max-w-none [&:has([role=checkbox])]:pr-0",
+        "max-w-96 overflow-hidden px-4 py-4 align-middle text-ellipsis whitespace-nowrap [&[colspan]]:max-w-none [&:has([role=checkbox])]:pr-0",
         className
       )}
       {...props}
