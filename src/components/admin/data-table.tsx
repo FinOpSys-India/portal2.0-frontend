@@ -683,12 +683,16 @@ export function DataTable<T>({
   );
 }
 
-/** Comma-joined list with a muted dash when empty. Wraps, like `ChipsCell`. */
+/**
+ * Comma-joined list with a muted dash when empty. Wraps, like `ChipsCell`, and
+ * at 16rem: without a width the list's one-line length is what the table
+ * shares space by, so names in the other columns broke first.
+ */
 export function ListCell({ items }: { items: string[] }) {
   if (items.length === 0) {
     return <span className="text-muted-foreground">—</span>;
   }
-  return <span className="whitespace-normal">{items.join(", ")}</span>;
+  return <span className="block max-w-64 whitespace-normal">{items.join(", ")}</span>;
 }
 
 /**
