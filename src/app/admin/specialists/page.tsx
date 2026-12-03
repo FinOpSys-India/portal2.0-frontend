@@ -48,7 +48,10 @@ export default async function SpecialistsPage({
   const specialistRoles =
     catalog
       .find((r) => r.code === "SPECIALIST")
-      ?.specificRoles.map((s) => s.name) ?? [];
+      // FP&A (`SPECIALIST_4`) hidden (Dec 3): it duplicates Analytics, and no
+      // sellable service maps to it, so its specialists could never be assigned.
+      ?.specificRoles.filter((s) => s.code !== "SPECIALIST_4")
+      .map((s) => s.name) ?? [];
 
   return (
     <DataTable<Specialist>
