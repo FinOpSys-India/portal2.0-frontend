@@ -48,9 +48,9 @@ export default async function SpecialistsPage({
   const specialistRoles =
     catalog
       .find((r) => r.code === "SPECIALIST")
-      // Analytics (`SPECIALIST_7`) hidden (Dec 3): it duplicates FP&A, which
-      // is the role the existing specialist and their mailbox are set up under.
-      ?.specificRoles.filter((s) => s.code !== "SPECIALIST_7")
+      // FP&A (`SPECIALIST_4`) hidden (Dec 3): it duplicates Analytics, and no
+      // sellable service maps to it, so its specialists could never be assigned.
+      ?.specificRoles.filter((s) => s.code !== "SPECIALIST_4")
       .map((s) => s.name) ?? [];
 
   return (
