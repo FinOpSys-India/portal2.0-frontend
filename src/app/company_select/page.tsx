@@ -42,6 +42,12 @@ export default async function WorkspaceSelectPage() {
   ]);
   const unpaid = unpaidCompanyIds(status);
 
+  // Every company Inactive: nothing here would open, so sign out with the
+  // reason rather than offer a picker of dead ends. Same as the portal layout.
+  if (workspaces.length && workspaces.every((w) => w.inactive)) {
+    redirect("/login/inactive?reason=company");
+  }
+
   /*
    * NOTHING TO PICK MEANS TWO DIFFERENT THINGS, and only one of them is
    * onboarding.
@@ -78,7 +84,7 @@ export default async function WorkspaceSelectPage() {
       <AuthShell>
         <AuthCard>
           <AuthHeading title="No Workspaces Yet">
-            Your account isn't linked to a company yet. Ask whoever invited you to
+            Your account isn&apos;t linked to a company yet. Ask whoever invited you to
             give you access, then log in again.
           </AuthHeading>
         </AuthCard>

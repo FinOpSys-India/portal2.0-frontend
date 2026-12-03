@@ -131,8 +131,8 @@ export function AddTask({
           // against. Said here rather than by disabling the trigger: a dead
           // button is the same dead end without the reason.
           <p className="text-sm text-muted-foreground">
-            You don't have any projects at this company yet. A task belongs to a
-            project, so there's nothing to add one to.
+            You don&apos;t have any projects at this company yet. A task belongs to a
+            project, so there&apos;s nothing to add one to.
           </p>
         ) : (
           <Form {...form}>

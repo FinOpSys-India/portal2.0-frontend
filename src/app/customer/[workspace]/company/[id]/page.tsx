@@ -64,7 +64,7 @@ export default async function CustomerCompanyPage({
           <Alert variant="destructive" className="items-start">
             <AlertCircle className="size-4" aria-hidden />
             <AlertDescription>
-              Payment for this company is pending, so it isn't active yet.{" "}
+              Payment for this company is pending, so it isn&apos;t active yet.{" "}
               <Link
                 href={`/on_boarding_form_part_2?compID=${encodeURIComponent(id)}`}
               >

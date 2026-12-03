@@ -205,7 +205,7 @@ export function AssignCompanySpecialist({
           // answer that never arrived.
           failure ? null : (
             <p className="py-2 text-sm text-muted-foreground">
-              No active services on this company, so there's no one to assign.
+              No active services on this company, so there&apos;s no one to assign.
             </p>
           )
         ) : (

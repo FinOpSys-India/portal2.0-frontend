@@ -8,20 +8,30 @@ import { EndSession } from "./end-session";
 export const metadata: Metadata = { title: "Signed Out – FinOpSys" };
 
 /**
- * Where src/lib/http.ts sends a session whose account an admin made Inactive.
+ * Where src/lib/http.ts sends a session whose account an admin made Inactive,
+ * and where a customer lands when every company they belong to is Inactive
+ * (`?reason=company`): with no switcher and nothing to open, the portal is a
+ * dead end, so they are signed out the same way.
  *
  * Its own page rather than a message on /login: the proxy sends a request for
  * /login that still holds an access cookie straight back to the portal, and the
  * portal answers 403 again — so the session has to be cleared first, from here,
  * which the proxy never guards (see the `login` exclusion in its matcher).
  */
-export default function InactiveAccountPage() {
+export default async function InactiveAccountPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ reason?: string }>;
+}) {
+  const company = (await searchParams).reason === "company";
+
   return (
     <AuthShell panel={AUTH_PANELS.login}>
       <AuthCard>
         <AuthHeading title="You have been signed out">
-          Your account was made inactive by an administrator. Please contact
-          your administrator for help.
+          {company
+            ? "Your company was made inactive by an administrator, so there is nothing to open. Please contact your administrator for help."
+            : "Your account was made inactive by an administrator. Please contact your administrator for help."}
         </AuthHeading>
 
         <Link

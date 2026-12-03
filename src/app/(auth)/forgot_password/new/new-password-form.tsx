@@ -58,7 +58,7 @@ export function NewPasswordForm({ resetToken }: { resetToken: string }) {
         <BackToLogin />
 
         <AuthHeading title="Set a New Password">
-          Pick a password you haven't used here before.
+          Pick a password you haven&apos;t used here before.
         </AuthHeading>
       </div>
 
