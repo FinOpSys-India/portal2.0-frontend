@@ -39,6 +39,7 @@ import {
   dayLabel,
   formatFileSize,
   MAX_UPLOAD_BYTES,
+  MAX_UPLOAD_LABEL,
   messageTime,
   type ChatAttachment,
   type ChatMessage,
@@ -327,7 +328,8 @@ export function ChatThread({
       setDraft("");
     } catch (err) {
       if (refused(err)) return;
-      setFailure(err instanceof Error ? err.message : "Couldn't send. Try again.");
+      console.error(err);
+      setFailure("We couldn’t send your message. Try again.");
     } finally {
       setSending(false);
     }
@@ -352,7 +354,7 @@ export function ChatThread({
     // Worth one question: it is not undoable, and it is not private to the
     // person clicking — the other side's bubble becomes a tombstone too. Same
     // native prompt the document delete asks with.
-    if (!window.confirm("Delete this message? This cannot be undone.")) return;
+    if (!window.confirm("Delete this message? This action can’t be undone.")) return;
 
     const previous = messages;
     setMessages((rows) =>
@@ -366,7 +368,8 @@ export function ChatThread({
       await chatApi.deleteMessage(message.id);
     } catch (err) {
       setMessages(previous);
-      setFailure(err instanceof Error ? err.message : "Couldn't delete that. Try again.");
+      console.error(err);
+      setFailure("We couldn’t delete your message. Try again.");
     }
   }
 
@@ -428,7 +431,8 @@ export function ChatThread({
       if (served) patch(served);
     } catch (err) {
       patch(previous);
-      setFailure(err instanceof Error ? err.message : "Couldn't add that reaction. Try again.");
+      console.error(err);
+      setFailure("We couldn’t add your reaction. Try again.");
     }
   }
 
@@ -436,7 +440,7 @@ export function ChatThread({
     if (!sendFile || sending) return;
 
     if (file.size > MAX_UPLOAD_BYTES) {
-      setFailure(`That file is ${formatFileSize(file.size)}. The limit is 500 MB.`);
+      setFailure(tooLarge(file.size));
       return;
     }
 
@@ -446,7 +450,13 @@ export function ChatThread({
       merge(await sendFile(file));
     } catch (err) {
       if (refused(err)) return;
-      setFailure(err instanceof Error ? err.message : "Couldn't send that file. Try again.");
+      // The server's own ceiling, should it be lower than the one checked above.
+      if (err instanceof ApiError && err.code === "FILE_TOO_LARGE") {
+        setFailure(tooLarge(file.size));
+        return;
+      }
+      console.error(err);
+      setFailure("We couldn’t send the attachment. Try again.");
     } finally {
       setSending(false);
     }
@@ -463,7 +473,9 @@ export function ChatThread({
     <div className="flex min-w-0 flex-1 flex-col overflow-hidden rounded-xl border border-border bg-card">
       <div className="flex items-center gap-3 border-b border-border p-4">
         <InitialsAvatar name={contact} src={contactAvatarUrl} />
-        <span className="font-semibold">{contact}</span>
+        <span title={contact} className="min-w-0 truncate font-semibold">
+          {contact}
+        </span>
         {badge}
         {meta ? (
           <span className="ml-auto truncate text-sm text-muted-foreground">
@@ -592,6 +604,13 @@ export function ChatThread({
   );
 }
 
+/**
+ * Catalog 50.1. The limit is the server's (`MAX_UPLOAD_LABEL`), not the
+ * catalog's 500 MB, which no deployment accepts.
+ */
+const tooLarge = (size: number) =>
+  `This file is ${formatFileSize(size)}. The limit is ${MAX_UPLOAD_LABEL}.`;
+
 /** True when this message starts a different calendar day than the one before. */
 function isNewDay(message: ChatMessage, previous: ChatMessage | undefined) {
   if (!previous) return true;
@@ -641,7 +660,7 @@ function Bubble({
     return (
       <div className={cn("flex", message.mine && "flex-row-reverse")}>
         <div className="flex w-fit max-w-[70%] items-end gap-2 rounded-xl border border-dashed border-border px-3 py-1.5 text-muted-foreground">
-          <p className="text-sm italic">This message was deleted</p>
+          <p className="text-sm italic">This message was deleted.</p>
           <span className="ml-auto shrink-0 text-[11px] leading-5 tabular-nums">
             {messageTime(message.sentAt)}
           </span>
@@ -680,7 +699,10 @@ function Bubble({
             {/* An attachment-only message has no body. Rendering an empty
                 paragraph would add a blank line under the file. */}
             {message.body ? (
-              <p className="text-sm break-words">
+              // `wrap-anywhere`, not `break-words`: only "anywhere" lowers the
+              // bubble's min-content width, so an unbroken run (a long URL)
+              // wraps inside the bubble instead of stretching it off the pane.
+              <p className="min-w-0 text-sm wrap-anywhere">
                 {/* Text stays text; only http(s) runs become links, and they
                     open outside the portal. */}
                 {splitLinks(message.body).map((part, i) =>

@@ -328,13 +328,13 @@ export const assistantQuestionSchema = z
   .string()
   .trim()
   .min(1, "Describe the document you need.")
-  .max(500, "Use at most 500 characters.");
+  .max(500, "Enter 500 characters or fewer.");
 
 export const chatTitleSchema = z
   .string()
   .trim()
   .min(1, "Enter a name for this chat.")
-  .max(80, "Use at most 80 characters.");
+  .max(80, "Enter 80 characters or fewer.");
 
 export type UserInfoValues = z.infer<typeof userInfoSchema>;
 export type LoginValues = z.infer<typeof loginSchema>;

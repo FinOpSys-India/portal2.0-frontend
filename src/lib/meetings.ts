@@ -380,14 +380,15 @@ const EVENT_LINE: Record<MeetingEvent, string> = {
   scheduled: "Meeting scheduled",
   requested: "Meeting requested",
   accepted: "Meeting accepted",
-  declined: "Meeting declined",
+  // A declined invitation; a declined request is worded in meetingNote.
+  declined: "Meeting invitation declined",
   canceled: "Meeting canceled",
-  withdrawn: "Request withdrawn",
-  updated: "Request updated",
+  withdrawn: "Meeting request withdrawn",
+  updated: "Meeting request updated",
   reschedule: "New time requested",
   rescheduled: "Meeting rescheduled",
   rescheduleDeclined: "Reschedule request declined",
-  rescheduleWithdrawn: "New time request withdrawn",
+  rescheduleWithdrawn: "Reschedule request withdrawn",
 };
 
 /**
@@ -408,9 +409,19 @@ export function meetingNote(
   // An ask names the time asked for; everything else, the meeting's own.
   const at = event === "reschedule" && m.reschedule ? m.reschedule : m;
   // A declined REQUEST ends canceled; a declined invitation stays scheduled.
+  // An invitation is the manager's own meeting; a request, the client's.
   const line =
-    event === "declined" && m.status === "CANCELLED" ? "Meeting request declined" : EVENT_LINE[event];
+    event === "declined" && m.status === "CANCELLED"
+      ? "Meeting request declined"
+      : event === "accepted" && m.createdBy.userId === m.organizer.userId
+        ? "Meeting invitation accepted"
+        : EVENT_LINE[event];
   return `${line}: ${m.title}, ${formatWhen(at.startAt, at.endAt, timeZone)}${why} [[meeting:${m.id}:${event}]]`;
+}
+
+/** The manager's name mid-sentence, or who they are when none is on file. */
+export function managerName(m: Meeting): string {
+  return m.organizer.name.trim() || "your accounting manager";
 }
 
 /** The customer-side person on a meeting: who asked, or who was invited. */

@@ -85,7 +85,8 @@ export function ProfileForm({
       // looking at is not the one place still showing the old number.
       router.refresh();
     } catch (err) {
-      setFailure(err instanceof Error ? err.message : "Couldn't save. Try again.");
+      console.error(err);
+      setFailure("We couldn’t save your profile details. Try again.");
     }
   }
 
@@ -171,7 +172,7 @@ export function ProfileForm({
         {saved ? (
           <Alert className="items-start">
             <CheckCircle2 className="size-4 text-success" aria-hidden />
-            <AlertDescription>Your details are saved.</AlertDescription>
+            <AlertDescription>Profile details saved.</AlertDescription>
           </Alert>
         ) : null}
 

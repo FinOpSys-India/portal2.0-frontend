@@ -48,6 +48,7 @@ import {
   type AssistantMessage,
   type Conversation,
 } from "@/lib/assistant";
+import { ApiError } from "@/lib/http";
 import { documentPath } from "@/lib/portal";
 import { assistantQuestionSchema, chatTitleSchema } from "@/lib/schemas";
 import { cn, plural } from "@/lib/utils";
@@ -65,11 +66,7 @@ import { cn, plural } from "@/lib/utils";
  */
 
 /** What the "Searching" bubble walks through while the one request is out. */
-const STEPS = (company: string) => [
-  "Understanding what you need",
-  `Looking through ${company}'s files`,
-  "Picking the best matches",
-];
+const STEPS = ["Reading your request…", "Finding matching files…"];
 
 /**
  * The steps are paced, not reported: the server answers in one response.
@@ -82,6 +79,17 @@ const EXAMPLES = [
   "Payroll files uploaded last month",
   "Bank statements from March",
 ];
+
+const CONNECTION = "Check your internet connection and try again.";
+const CHAT_LOAD_FAILED = "We couldn’t load this chat.";
+
+/** Why a question got no answer, as the failed bubble says it. */
+function askFailure(err: unknown): string {
+  // The chat was deleted elsewhere, or its company is no longer open to this person.
+  if (err instanceof ApiError && err.code === "CONVERSATION_NOT_FOUND") return CHAT_LOAD_FAILED;
+  console.error(err);
+  return CONNECTION;
+}
 
 /* ------------------------------------------------------------- speech -- */
 
@@ -133,8 +141,8 @@ export function AskAi({ workspace }: { workspace: { id: string; name: string } }
   const [conversationId, setConversationId] = React.useState<string | null>(null);
   const [busy, setBusy] = React.useState(false);
   const [step, setStep] = React.useState(0);
-  /** The question that failed, kept so Try again can send it as it was. */
-  const [failed, setFailed] = React.useState<string | null>(null);
+  /** The question that failed, kept so Try again can send it as it was, and why. */
+  const [failed, setFailed] = React.useState<{ question: string; message: string } | null>(null);
   const [chatState, setChatState] = React.useState<"ready" | "loading" | "error">("ready");
   const [draft, setDraft] = React.useState("");
   const [draftError, setDraftError] = React.useState<string | null>(null);
@@ -174,7 +182,8 @@ export function AskAi({ workspace }: { workspace: { id: string; name: string } }
     try {
       setConversations(await assistantApi.list(companyId));
       setListState("idle");
-    } catch {
+    } catch (err) {
+      console.error(err);
       setListState("error");
     }
   }
@@ -205,8 +214,8 @@ export function AskAi({ workspace }: { workspace: { id: string; name: string } }
       { id: `local-${Date.now()}`, role: "user", text, documents: [], found: null },
     ]);
     setStep(0);
-    timers.current = [1, 2].map((n) =>
-      window.setTimeout(() => setStep(n), STEP_MS * n),
+    timers.current = STEPS.slice(1).map((_, i) =>
+      window.setTimeout(() => setStep(i + 1), STEP_MS * (i + 1)),
     );
 
     try {
@@ -227,8 +236,9 @@ export function AskAi({ workspace }: { workspace: { id: string; name: string } }
       if (generation.current !== asked) return;
       setCurrent(id);
       setMessages((m) => [...m, reply]);
-    } catch {
-      if (generation.current === asked) setFailed(text);
+    } catch (err) {
+      const message = askFailure(err);
+      if (generation.current === asked) setFailed({ question: text, message });
     } finally {
       timers.current.forEach(clearTimeout);
       busyRef.current = false;
@@ -240,7 +250,7 @@ export function AskAi({ workspace }: { workspace: { id: string; name: string } }
     if (!failed) return;
     // The failed question is still on screen; the retry puts it back itself.
     setMessages((m) => m.slice(0, -1));
-    void ask(failed);
+    void ask(failed.question);
   }
 
   /** Point the window at another chat, or none, without changing the view. */
@@ -269,7 +279,8 @@ export function AskAi({ workspace }: { workspace: { id: string; name: string } }
       if (generation.current !== mine) return;
       setMessages(read);
       setChatState("ready");
-    } catch {
+    } catch (err) {
+      console.error(err);
       if (generation.current === mine) setChatState("error");
     }
   }
@@ -289,7 +300,7 @@ export function AskAi({ workspace }: { workspace: { id: string; name: string } }
     };
     r.onerror = (event) => {
       if (event.error === "not-allowed" || event.error === "service-not-allowed") {
-        setDraftError("Microphone access is blocked. Allow it in your browser settings, or type instead.");
+        setDraftError("Allow microphone access in your browser settings, or type your request.");
       }
     };
     r.onend = () => {
@@ -355,8 +366,8 @@ export function AskAi({ workspace }: { workspace: { id: string; name: string } }
               Document assistant
               <Badge className="h-4 rounded px-1.5 text-[10px] font-bold">AI</Badge>
             </DialogTitle>
-            <DialogDescription className="truncate text-xs text-muted-foreground">
-              Finds files in {company}
+            <DialogDescription className="truncate text-xs text-muted-foreground" title={company}>
+              Find files for {company}
             </DialogDescription>
           </div>
           <Hint label="Chat history">
@@ -427,7 +438,7 @@ export function AskAi({ workspace }: { workspace: { id: string; name: string } }
 
               {chatState === "error" ? (
                 <div role="alert" className="py-10 text-center text-sm">
-                  <p className="text-muted-foreground">This chat couldn&apos;t be loaded.</p>
+                  <p className="text-muted-foreground">{CHAT_LOAD_FAILED}</p>
                   <Button
                     variant="outline"
                     size="sm"
@@ -462,7 +473,7 @@ export function AskAi({ workspace }: { workspace: { id: string; name: string } }
                 <div role="alert" className="flex items-start gap-2">
                   <BotMark className="mt-0.5 size-6 rounded-lg" />
                   <div className="rounded-2xl rounded-bl-sm border border-destructive/30 bg-card px-3 py-2 text-sm">
-                    <p>I couldn&apos;t search just now. Check your connection and try again.</p>
+                    <p>{failed.message}</p>
                     <Button variant="outline" size="sm" className="mt-2" onClick={retry}>
                       Try again
                     </Button>
@@ -496,7 +507,7 @@ export function AskAi({ workspace }: { workspace: { id: string; name: string } }
                       />
                     ))}
                   </span>
-                  <span className="min-w-0 flex-1 truncate text-sm text-accent-foreground">
+                  <span className="min-w-0 flex-1 truncate text-sm text-accent-foreground" title={heard || undefined}>
                     {heard || "Listening…"}
                   </span>
                   <Hint label="Stop listening">
@@ -521,7 +532,7 @@ export function AskAi({ workspace }: { workspace: { id: string; name: string } }
                       setDraft(event.target.value);
                       if (draftError) setDraftError(null);
                     }}
-                    placeholder="Describe the file you need"
+                    placeholder="Describe the document you need"
                     aria-label="Describe the document"
                     aria-invalid={draftError ? true : undefined}
                     aria-describedby={draftError ? "ask-ai-error" : undefined}
@@ -559,7 +570,7 @@ export function AskAi({ workspace }: { workspace: { id: string; name: string } }
 
               <p className="mt-2 flex items-center gap-1.5 text-xs text-muted-foreground">
                 <Lock className="size-3" aria-hidden />
-                AI reads file names and details only, never what&apos;s inside.
+                The assistant searches file names and file details.
               </p>
             </form>
           </>
@@ -603,9 +614,9 @@ function Welcome({
     <div className="grid grid-cols-1 gap-4">
       <div className="pt-4 text-center">
         <BotMark className="mx-auto mb-3 size-12 rounded-2xl" />
-        <h3 className="text-base font-semibold">Find a document in seconds</h3>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Describe the file you&apos;re looking for and I&apos;ll search every document in {company}.
+        <h3 className="text-base font-semibold">Find a document</h3>
+        <p className="mt-1 text-sm break-words text-muted-foreground">
+          Describe the file you need, and I’ll search the documents you can access for {company}.
         </p>
       </div>
 
@@ -617,7 +628,9 @@ function Welcome({
           {recent.map((c) => (
             <button key={c.id} type="button" className={cn(row, "border-dashed")} onClick={() => onOpen(c)}>
               <History className="size-3.5 shrink-0 text-muted-foreground" aria-hidden />
-              <span className="truncate">{c.title}</span>
+              <span className="truncate" title={c.title}>
+                {c.title}
+              </span>
             </button>
           ))}
         </section>
@@ -625,7 +638,7 @@ function Welcome({
 
       <section aria-labelledby="ask-ai-examples" className="grid grid-cols-1 gap-2">
         <h4 id="ask-ai-examples" className="text-xs text-muted-foreground">
-          Try asking
+          Example searches
         </h4>
         {EXAMPLES.map((q) => (
           <button key={q} type="button" className={row} onClick={() => onAsk(q)}>
@@ -641,12 +654,12 @@ function Finding({ company, step }: { company: string; step: number }) {
   return (
     <div className="flex items-start gap-2">
       <BotMark className="mt-0.5 size-6 rounded-lg" />
-      <div className="min-w-60 rounded-2xl rounded-bl-sm border border-border bg-card px-3 py-2.5">
+      <div className="min-w-60 rounded-2xl rounded-bl-sm border border-border bg-card px-3 py-2.5 break-words">
         <p className="text-sm font-semibold text-primary motion-safe:animate-pulse">
-          Searching {company}&apos;s documents…
+          Searching documents for {company}…
         </p>
         <ol aria-hidden className="mt-2 grid gap-2">
-          {STEPS(company).map((label, i) => (
+          {STEPS.map((label, i) => (
             <li
               key={label}
               className={cn(
@@ -678,7 +691,7 @@ function Reply({ message }: { message: AssistantMessage }) {
         {message.found && message.documents.length ? (
           <p className="flex items-center gap-1 text-xs text-muted-foreground">
             <Check className="size-3.5 text-success" aria-hidden />
-            Found {plural(message.found, "document")}
+            Found {plural(message.found, "document")}.
           </p>
         ) : null}
         <p className="max-w-[95%] justify-self-start rounded-2xl rounded-bl-sm border border-border bg-card px-3 py-2 text-sm whitespace-pre-wrap break-words">
@@ -704,7 +717,7 @@ function DocumentCard({ doc }: { doc: AssistantDocument }) {
     <li className="flex min-w-0 items-center gap-3 rounded-xl border border-border bg-card p-2.5">
       <FileChip name={doc.name} />
       <span className="min-w-0 flex-1">
-        <FilePreview name={doc.name} href={href} size={doc.size} className="block max-w-full text-sm font-medium" />
+        <FilePreview name={doc.name} href={href} size={doc.size} className="block max-w-full text-sm font-medium break-words" />
         <span className="block truncate text-xs text-muted-foreground" title={meta}>
           {meta}
         </span>
@@ -779,22 +792,29 @@ function ChatHistory({
     rename(parsed.data);
     try {
       await assistantApi.rename(c.id, parsed.data);
-    } catch {
+    } catch (err) {
+      console.error(err);
       rename(c.title);
-      toast.error("This chat couldn't be renamed. Try again.");
+      toast.error("We couldn’t rename this chat. Try again.");
     }
   }
 
   async function remove(c: Conversation) {
     setRemoving(true);
     try {
-      await assistantApi.remove(c.id);
+      try {
+        await assistantApi.remove(c.id);
+      } catch (err) {
+        // Already gone (deleted in another tab): what was asked for is done.
+        if (!(err instanceof ApiError && err.code === "CONVERSATION_NOT_FOUND")) throw err;
+      }
       onChange((list) => list?.filter((x) => x.id !== c.id) ?? list);
       setDeleting(null);
       if (c.id === current) onDeletedCurrent();
       requestAnimationFrame(() => headingRef.current?.focus());
-    } catch {
-      toast.error("This chat couldn't be deleted. Try again.");
+    } catch (err) {
+      console.error(err);
+      toast.error("We couldn’t delete this chat. Try again.");
     } finally {
       setRemoving(false);
     }
@@ -847,7 +867,7 @@ function ChatHistory({
           </p>
         ) : listState === "error" ? (
           <div role="alert" className="py-10 text-center text-sm">
-            <p className="text-muted-foreground">Your chats couldn&apos;t be loaded.</p>
+            <p className="text-muted-foreground">We couldn’t load your recent chats.</p>
             <Button variant="outline" size="sm" className="mt-3" onClick={onRetry}>
               Try again
             </Button>
@@ -871,8 +891,8 @@ function ChatHistory({
                       className="my-1 rounded-lg border border-destructive/30 bg-destructive/5 p-3 text-sm"
                     >
                       <p id={`ask-ai-delete-${c.id}`}>
-                        Delete <b className="font-semibold break-words">{c.title}</b>? This
-                        can&apos;t be undone. Your documents stay where they are.
+                        Delete “<b className="font-semibold break-words">{c.title}</b>”? This
+                        permanently deletes the chat. Your documents will still be available.
                       </p>
                       <div className="mt-3 flex justify-end gap-2">
                         <Button

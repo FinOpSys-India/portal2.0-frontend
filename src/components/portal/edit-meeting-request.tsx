@@ -18,10 +18,19 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Spinner } from "@/components/ui/spinner";
 import { Textarea } from "@/components/ui/textarea";
-import { formatClock, formatWhen, meetingsApi, type Meeting, type MeetingChanges } from "@/lib/meetings";
+import {
+  formatClock,
+  formatWhen,
+  managerName,
+  meetingsApi,
+  type Meeting,
+  type MeetingChanges,
+} from "@/lib/meetings";
 import { cn } from "@/lib/utils";
 
 type Slot = { startAt: string; endAt: string };
+
+const upperFirst = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 /**
  * Edit Request (Dec 1): the customer changes their own request while the
@@ -89,7 +98,7 @@ export function EditMeetingRequest({
 
   function save() {
     if (reschedule) {
-      if (!slot) return setProblem("Pick a day and a free time.");
+      if (!slot) return setProblem("Select a date and an available time.");
       setProblem(null);
       return onSubmit({ startAt: slot.startAt }, reason);
     }
@@ -98,8 +107,8 @@ export function EditMeetingRequest({
     if (description.trim() !== meeting.description) changes.description = description.trim();
     if (slot) changes.startAt = slot.startAt;
     if (!title.trim()) return setProblem("Enter a title.");
-    if (date && !slot) return setProblem("Pick a free time on that day, or clear the day to keep the time.");
-    if (!Object.keys(changes).length) return setProblem("Change something first.");
+    if (date && !slot) return setProblem("Select an available time for this date or clear the date to keep the current time.");
+    if (!Object.keys(changes).length) return setProblem("Make a change before saving.");
     setProblem(null);
     onSubmit(changes);
   }
@@ -108,12 +117,12 @@ export function EditMeetingRequest({
     <Dialog open={open} onOpenChange={close}>
       <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl" showCloseButton={!busy}>
         <DialogHeader>
-          <DialogTitle>{reschedule ? "Reschedule" : "Edit"}</DialogTitle>
+          <DialogTitle>{reschedule ? "Request a new meeting time" : "Edit meeting request"}</DialogTitle>
           <DialogDescription>
-            Now {formatWhen(meeting.startAt, meeting.endAt, timeZone)}.{" "}
+            Current time: {formatWhen(meeting.startAt, meeting.endAt, timeZone)}.{" "}
             {reschedule
-              ? `${meeting.organizer.name} is asked to move it; it stays at this time until they accept.`
-              : `${meeting.organizer.name} sees the change before answering.`}
+              ? `The meeting will stay at this time until ${managerName(meeting)} accepts your request.`
+              : `${upperFirst(managerName(meeting))} will see your changes before responding.`}
           </DialogDescription>
         </DialogHeader>
 
@@ -163,7 +172,7 @@ export function EditMeetingRequest({
               {date ? format(date, "EEE, MMM d") : "Times"}
             </h3>
             {!date ? (
-              <p className="text-sm text-muted-foreground">Pick a day to change the time.</p>
+              <p className="text-sm text-muted-foreground">Select a date to see available times.</p>
             ) : !current ? (
               <Spinner className="mx-auto mt-4" />
             ) : slots === null ? (
@@ -202,7 +211,7 @@ export function EditMeetingRequest({
                   setSlot(null);
                 }}
               >
-                Keep the current time
+                Keep current time
               </Button>
             ) : null}
           </section>
@@ -219,7 +228,7 @@ export function EditMeetingRequest({
               maxLength={1000}
               rows={2}
               onChange={(e) => setReason(e.target.value)}
-              placeholder="For example, a clash that day"
+              placeholder="For example, I have a scheduling conflict."
             />
           </div>
         ) : null}

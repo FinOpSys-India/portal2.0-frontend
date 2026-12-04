@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useRouter } from "next/navigation";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -14,6 +15,7 @@ import {
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/components/ui/toast";
+import { ApiError } from "@/lib/http";
 import { requestReactivation } from "@/lib/portal";
 
 /**
@@ -22,6 +24,7 @@ import { requestReactivation } from "@/lib/portal";
  * the row stays Inactive and the button says the request went.
  */
 export function RequestReactivation({ companyId, name }: { companyId: string; name: string }) {
+  const router = useRouter();
   const [open, setOpen] = React.useState(false);
   const [message, setMessage] = React.useState("");
   const [busy, setBusy] = React.useState(false);
@@ -31,12 +34,20 @@ export function RequestReactivation({ companyId, name }: { companyId: string; na
     setBusy(true);
     try {
       await requestReactivation(companyId, message);
-      toast.success("Request sent. Our support team will get back to you soon.");
+      toast.success("Your reactivation request was sent to FinOpSys Support.");
       setSent(true);
       setOpen(false);
       setMessage("");
     } catch (err) {
-      toast.error(err instanceof Error && err.message ? err.message : "The request didn't go through. Try again.");
+      if (err instanceof ApiError && err.code === "COMPANY_NOT_INACTIVE") {
+        // Someone switched it back on meanwhile: the row is stale, not the request.
+        toast.error("This company is already active.");
+        setOpen(false);
+        router.refresh();
+      } else {
+        console.error(err);
+        toast.error("We couldn’t send your reactivation request. Try again.");
+      }
     }
     setBusy(false);
   }
@@ -53,11 +64,12 @@ export function RequestReactivation({ companyId, name }: { companyId: string; na
       >
         {sent ? "Request sent" : "Request reactivation"}
       </Button>
-      <DialogContent className="sm:max-w-md" showCloseButton={!busy}>
+      <DialogContent className="sm:w-fit sm:min-w-md sm:max-w-xl" showCloseButton={!busy}>
         <DialogHeader>
-          <DialogTitle>Request reactivation</DialogTitle>
+          <DialogTitle>Request company reactivation</DialogTitle>
           <DialogDescription>
-            We’ll email our support team to reactivate {name}. It stays inactive until they do.
+            We’ll send your request to FinOpSys Support. {name} will stay inactive until our team
+            reactivates it.
           </DialogDescription>
         </DialogHeader>
         <div className="grid grid-cols-1 gap-2">
@@ -70,7 +82,7 @@ export function RequestReactivation({ companyId, name }: { companyId: string; na
             maxLength={1000}
             rows={4}
             onChange={(e) => setMessage(e.target.value)}
-            placeholder="Anything support should know"
+            placeholder="Add any details our support team should know."
           />
         </div>
         <DialogFooter className="sm:grid sm:grid-cols-2">

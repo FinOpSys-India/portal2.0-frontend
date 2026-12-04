@@ -266,17 +266,18 @@ export function BookingView(props: Props) {
             return false;
           },
         );
-      if (noted) toast.success(schedule ? "Meeting scheduled." : "Request sent.");
+      if (noted) toast.success(schedule ? "Meeting scheduled." : "Meeting request sent.");
       else
         toast.error(
           schedule
             ? "We scheduled the meeting but couldn’t send the chat notification."
-            : "The meeting is saved, but the chat note wasn't sent.",
+            : "We saved your meeting request but couldn’t send the chat notification.",
         );
       router.push(backHref);
     } catch (err) {
-      // The request side (the client's) keeps its own wording.
-      const fallback = schedule ? "We couldn’t schedule the meeting. Try again." : "That didn’t go through. Try again.";
+      const fallback = schedule
+        ? "We couldn’t schedule the meeting. Try again."
+        : "We couldn’t send your meeting request. Try again.";
       if (!(err instanceof ApiError)) {
         console.error(err);
         fail({}, fallback);
@@ -284,12 +285,13 @@ export function BookingView(props: Props) {
         setSlot(null);
         setRetry((n) => n + 1);
         fail({ time: "That time is no longer available. Select another time." });
+      } else if (err.code === "NOT_ENOUGH_NOTICE") {
+        setSlot(null);
+        fail({ time: "Select a time at least 24 hours from now." });
       } else if (err.code === "MICROSOFT_NOT_CONNECTED" || err.code === "MICROSOFT_RECONNECT_REQUIRED") {
         fail({}, "Connect your Microsoft account from the Meetings page before scheduling.");
-      } else if (schedule && meetingsOff(err)) {
-        fail({}, "Meeting scheduling is currently unavailable.");
-      } else if (err.status === 404) {
-        fail({}, "Meetings aren’t available yet. Try again once the server supports them.");
+      } else if (meetingsOff(err)) {
+        fail({}, schedule ? "Meeting scheduling is currently unavailable." : "Meeting actions are currently unavailable.");
       } else {
         const found: Errors = {};
         for (const [key, message] of Object.entries(err.fields ?? {})) {
@@ -297,8 +299,8 @@ export function BookingView(props: Props) {
           if (mine) found[mine] = message;
         }
         const named = Object.keys(found).length > 0;
-        if (schedule && !named) console.error(err);
-        fail(found, named ? undefined : schedule ? fallback : err.message);
+        if (!named) console.error(err);
+        fail(found, named ? undefined : fallback);
       }
     } finally {
       setBusy(false);
@@ -526,9 +528,10 @@ export function BookingView(props: Props) {
           ) : slotsState === "closed" ? (
             <Alert>
               <AlertDescription>
-                Your accounting manager hasn’t opened their calendar for booking yet.{" "}
+                Your accounting manager hasn’t made their calendar available for booking. Send them a message
+                to arrange a meeting.{" "}
                 <Link href={`/customer/${companyId}/connect/chat`} className="font-medium underline underline-offset-2">
-                  Message them in chat
+                  Message your accounting manager
                 </Link>
               </AlertDescription>
             </Alert>

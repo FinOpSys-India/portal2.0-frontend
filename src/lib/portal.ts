@@ -715,16 +715,14 @@ export interface BackendConversation {
 
 /**
  * Why a thread is read-only, keyed by the code the backend sends as
- * `cannotSendReason` and as the 409 on a send. Worded as `CANNOT_SEND` in the
- * backend's chatService, so the banner and a refused send say the same thing.
+ * `cannotSendReason` and as the 409 on a send, in the message catalog's words
+ * (50.2), so the banner and a refused send say the same thing.
  */
 const CANNOT_SEND: Record<string, string> = {
-  CONVERSATION_ARCHIVED:
-    "This conversation is read-only because the account has been reassigned.",
+  CONVERSATION_ARCHIVED: "This chat is read-only because the company was reassigned.",
   ACCOUNTING_MANAGER_INACTIVE:
-    "Your accounting manager is currently unavailable. Messages can't be sent until a new manager is assigned.",
-  PARTICIPANT_INACTIVE:
-    "This person's account is inactive. Messages can't be sent to them.",
+    "You can send messages once a new accounting manager is assigned.",
+  PARTICIPANT_INACTIVE: "This account is inactive, so you can’t send messages to this person.",
 };
 
 /** The read-only reason for a code, or null when the code is not one. */

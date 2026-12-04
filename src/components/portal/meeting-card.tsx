@@ -82,11 +82,11 @@ const VERB: Record<Exclude<MeetingEvent, "scheduled" | "requested">, string> = {
   declined: "declined",
   canceled: "canceled",
   withdrawn: "withdrew the request for",
-  updated: "changed the request for",
-  reschedule: "asked for a new time for",
+  updated: "updated the request for",
+  reschedule: "requested a new time for",
   rescheduled: "rescheduled",
   rescheduleDeclined: "kept the current time for",
-  rescheduleWithdrawn: "withdrew the new time request for",
+  rescheduleWithdrawn: "withdrew the reschedule request for",
 };
 
 /**
@@ -125,7 +125,7 @@ export function MeetingNote({
   if (note.event === "scheduled" || note.event === "requested" || pendingAsk) {
     if (!meeting) return <Fallback message={message} text={note.text} />;
     const label = pendingAsk
-      ? `${who} asked for a new time.`
+      ? `${who} requested a new meeting time.`
       : note.event === "requested"
         ? `${who} requested a meeting.`
         : viewer === "customer" && !message.mine

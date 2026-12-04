@@ -337,13 +337,21 @@ const declined = meetingNote(m, "declined", "Asia/Kolkata", "Out of office");
 assert.ok(declined.includes("Out of office"));
 assert.ok(declined.includes("Need help with GST"));
 assert.equal(parseMeetingNote(declined)?.event, "declined");
-assert.match(declined, /^Meeting declined: Need help with GST, .+\. Reason: Out of office \[\[/);
+assert.match(declined, /^Meeting invitation declined: Need help with GST, .+\. Reason: Out of office \[\[/);
 assert.match(
   meetingNote(meeting({ status: "CANCELLED" }), "declined", "UTC"),
   /^Meeting request declined: /,
   "a declined request says so",
 );
 assert.match(meetingNote(m, "rescheduled", "UTC"), /^Meeting rescheduled: /);
+assert.match(meetingNote(m, "accepted", "UTC"), /^Meeting accepted: /, "the manager accepts a request");
+assert.match(
+  meetingNote(meeting({ createdBy: AM }), "accepted", "UTC"),
+  /^Meeting invitation accepted: /,
+  "the client accepts an invitation",
+);
+assert.match(meetingNote(m, "withdrawn", "UTC"), /^Meeting request withdrawn: /);
+assert.match(meetingNote(m, "rescheduleWithdrawn", "UTC"), /^Reschedule request withdrawn: /);
 assert.match(meetingNote(m, "rescheduleDeclined", "UTC"), /^Reschedule request declined: /);
 
 // Meetings switched off where the portal runs, versus a call that failed.
@@ -553,7 +561,7 @@ assert.deepEqual(settleMeetings([]), { meetings: [], unavailable: false });
 /* ------------------------------------------------------- edit request -- */
 
 const edited = meetingNote(m, "updated", "UTC");
-assert.match(edited, /^Request updated: Need help with GST/);
+assert.match(edited, /^Meeting request updated: Need help with GST, /);
 assert.equal(parseMeetingNote(edited)?.event, "updated");
 // An edit note never makes a canceled meeting read as live, or the reverse.
 assert.equal(noteFits(m, "updated"), true);

@@ -37,6 +37,8 @@ export function AddCompany({ accountEmail }: { accountEmail: string }) {
   const router = useRouter();
   const [open, setOpen] = React.useState(false);
   const [failure, setFailure] = React.useState<string | null>(null);
+  /** The server rejected fields: the summary goes above the form, not below it. */
+  const [rejected, setRejected] = React.useState(false);
 
   /**
    * One key per opened dialog, so a double-submit or a retry after a dropped
@@ -75,6 +77,7 @@ export function AddCompany({ accountEmail }: { accountEmail: string }) {
 
   async function onSubmit(values: CompanyValues) {
     setFailure(null);
+    setRejected(false);
     try {
       const { company } = await api.createCompany(
         companyInput(values),
@@ -86,13 +89,21 @@ export function AddCompany({ accountEmail }: { accountEmail: string }) {
         `/on_boarding_form_part_2?email=${encodeURIComponent(accountEmail)}&compID=${encodeURIComponent(company.id)}`,
       );
     } catch (err) {
-      // Anything the server named a field for lands on that field; what is
-      // left — a rejection about something this form does not render — is
-      // appended to the alert rather than dropped.
-      const stray = applyCompanyFieldErrors(err, form.setError);
-      const message =
-        err instanceof Error ? err.message : "Couldn't save your company. Try again.";
-      setFailure(stray.length ? `${message} (${stray.join("; ")})` : message);
+      // Anything the server named a field for lands on that field, and the
+      // first of them takes focus. A rejection about a field this form does not
+      // render has nowhere to go, so it is logged and read as the fallback.
+      const placed: (keyof CompanyValues)[] = [];
+      const stray = applyCompanyFieldErrors(err, (field, error) => {
+        placed.push(field);
+        form.setError(field, error);
+      });
+      const first = placed[0];
+      if (first) {
+        setRejected(true);
+        form.setFocus(first);
+      }
+      if (!first || stray.length) console.error(err);
+      if (!first) setFailure("We couldn’t save your company details. Try again.");
     }
   }
 
@@ -104,6 +115,7 @@ export function AddCompany({ accountEmail }: { accountEmail: string }) {
         if (!next) {
           form.reset();
           setFailure(null);
+          setRejected(false);
           setIdempotencyKey(crypto.randomUUID());
         }
       }}
@@ -117,9 +129,9 @@ export function AddCompany({ accountEmail }: { accountEmail: string }) {
 
       <DialogContent className="max-h-[85dvh] overflow-y-auto sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>Add company</DialogTitle>
+          <DialogTitle>Add a company</DialogTitle>
           <DialogDescription>
-            Tell us about the business, then pick its plan.
+            Enter your company details to continue to plan selection.
           </DialogDescription>
         </DialogHeader>
 
@@ -129,12 +141,16 @@ export function AddCompany({ accountEmail }: { accountEmail: string }) {
             noValidate
             className="space-y-4"
           >
+            <FormAlert>
+              {rejected ? "Review the highlighted fields and try again." : null}
+            </FormAlert>
+
             <CompanyFields control={form.control} autoFocus />
 
             <FormAlert>{failure}</FormAlert>
 
             <SubmitButton pending={form.formState.isSubmitting}>
-              Choose your plan
+              Choose a plan
             </SubmitButton>
           </form>
         </Form>

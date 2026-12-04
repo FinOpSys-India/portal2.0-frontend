@@ -74,10 +74,10 @@ export const avatarApi = {
  */
 export function avatarProblem(file: File): string | null {
   if (!AVATAR_TYPES.includes(file.type)) {
-    return "Pick a JPEG, PNG or WebP image.";
+    return "Choose a JPEG, PNG, or WebP image.";
   }
   if (file.size > MAX_AVATAR_BYTES) {
-    return `That image is over ${MAX_AVATAR_LABEL}. Pick a smaller one.`;
+    return `Choose an image that’s ${MAX_AVATAR_LABEL} or smaller.`;
   }
   return null;
 }
