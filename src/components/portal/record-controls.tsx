@@ -8,12 +8,15 @@ import {
   CalendarDays,
   CirclePause,
   FolderKanban,
+  History,
   Lock,
   Pencil,
   Snowflake,
   Trash2,
   TriangleAlert,
   Undo2,
+  UserRoundPlus,
+  type LucideIcon,
 } from "lucide-react";
 import { useForm } from "react-hook-form";
 
@@ -204,7 +207,9 @@ function ActiveSwitch({
       </button>
 
       <Dialog open={confirming} onOpenChange={(open) => !pending && setConfirming(open)}>
-        <DialogContent className="sm:max-w-md" showCloseButton={!pending}>
+        {/* As wide as its content needs, between md and xl: a long name gets
+            room before it wraps, and nothing ever runs past the card. */}
+        <DialogContent className="sm:w-fit sm:min-w-md sm:max-w-xl" showCloseButton={!pending}>
           <DialogHeader>
             <DialogTitle>Make {name} inactive?</DialogTitle>
           </DialogHeader>
@@ -278,11 +283,25 @@ export function StaffActiveSwitch({
     <ActiveSwitch
       name={name}
       inactive={inactive}
-      warning={`${name} will lose sign-in access and can no longer receive assignments. Past work will show their name with the label “inactive.” ${
-        manager
-          ? "Assign a new accounting manager to each of their companies."
-          : "Each company’s accounting manager must assign a new specialist."
-      }`}
+      // The company popup's laid-out note (Dec 4), so all three read alike.
+      warning={
+        <InactiveNote
+          heading="While they’re inactive"
+          lines={[
+            {
+              icon: Lock,
+              text: `${name} will lose sign-in access and can no longer receive assignments.`,
+            },
+            { icon: History, text: "Past work will show their name with the label “inactive.”" },
+            {
+              icon: UserRoundPlus,
+              text: manager
+                ? "Assign a new accounting manager to each of their companies."
+                : "Each company’s accounting manager must assign a new specialist.",
+            },
+          ]}
+        />
+      }
       unavailable="Staff status changes are currently unavailable."
       onSave={(active) => adminApi.setStaffActive(userId, active, manager)}
     />
@@ -313,26 +332,36 @@ export function CompanyActiveSwitch({
       inactive={inactive}
       compact={compact}
       leaveTo={leaveTo}
-      warning={<CompanyInactiveNote />}
+      warning={
+        <InactiveNote
+          heading="While the company is inactive"
+          lines={[
+            {
+              icon: Lock,
+              text: "Everyone, including the client’s team, loses access to projects, tasks, documents, and chat.",
+            },
+            { icon: CirclePause, text: "Billing pauses." },
+            { icon: Undo2, text: "You can restore access by reactivating the company." },
+          ]}
+        />
+      }
       unavailable="Company status changes are currently unavailable."
       onSave={(active) => setCompanyActive(companyId, active)}
     />
   );
 }
 
-/** What a company's Inactive does, one line each, under "While the company is inactive". */
-function CompanyInactiveNote() {
-  const lines = [
-    {
-      icon: Lock,
-      text: "Everyone, including the client’s team, loses access to projects, tasks, documents, and chat.",
-    },
-    { icon: CirclePause, text: "Billing pauses." },
-    { icon: Undo2, text: "You can restore access by reactivating the company." },
-  ];
+/** What Inactive does, one line each under a heading: a company's, or a staff member's. */
+function InactiveNote({
+  heading,
+  lines,
+}: {
+  heading: string;
+  lines: { icon: LucideIcon; text: string }[];
+}) {
   return (
     <div className="space-y-3 rounded-xl border border-border bg-muted p-4 text-sm">
-      <p className="text-muted-foreground">While the company is inactive</p>
+      <p className="text-muted-foreground">{heading}</p>
       <ul className="space-y-2.5">
         {lines.map(({ icon: Icon, text }) => (
           <li key={text} className="flex gap-3">
