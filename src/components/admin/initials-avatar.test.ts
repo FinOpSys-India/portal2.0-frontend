@@ -13,6 +13,8 @@ assert.equal(initialsOf("Maya Reyes"), "MR");
 
 // Middle names must not take the second slot; the last name does.
 assert.equal(initialsOf("Ada Beatrice King"), "AK");
+// The " (inactive)" suffix is a label, not a surname.
+assert.equal(initialsOf("AR Specialist (inactive)"), "AS");
 
 // Single word: two letters beats one lonely character.
 assert.equal(initialsOf("Cher"), "CH");
