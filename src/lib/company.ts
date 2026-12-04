@@ -189,15 +189,17 @@ export function companyValues(company: CompanyRecord): CompanyValues {
  *
  * `countryCode` is derived from the country the user picked, so it points at
  * the picker rather than at a box that does not exist. `revenueCurrency` is
- * deliberately absent: it is hard-coded to USD, so nothing on the form can fix
- * it and pinning it to a field would send the user to correct something they
- * did not choose — it stays on the form-level alert instead.
+ * hard-coded to USD, so it lands on the revenue picker beside it under the
+ * catalog's own line rather than the validator's. `company_email` is the
+ * snake_case key 409 COMPANY_EMAIL_IN_USE reports the duplicate under.
  */
 const COMPANY_FIELD_OF: Record<string, keyof CompanyValues> = {
   companyName: "name",
   enNumber: "enNumber",
   companyType: "type",
   companyEmail: "email",
+  company_email: "email",
+  revenueCurrency: "revenue",
   companyPhone: "phone",
   employeeCount: "employees",
   lastYearRevenue: "revenue",
@@ -230,8 +232,12 @@ export function applyCompanyFieldErrors(
   if (!(err instanceof ApiError) || !err.fields) return [];
 
   const unplaced: string[] = [];
-  for (const [name, message] of Object.entries(err.fields)) {
+  for (const [name, raw] of Object.entries(err.fields)) {
     const field = COMPANY_FIELD_OF[name];
+    const message =
+      name === "revenueCurrency"
+        ? "Select a currency for last year’s revenue."
+        : raw;
     if (field) setError(field, { message });
     else unplaced.push(`${name}: ${message}`);
   }

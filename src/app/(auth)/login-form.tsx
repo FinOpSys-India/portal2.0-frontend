@@ -16,7 +16,32 @@ import { AuthHeading, AuthLink } from "@/components/auth/auth-shell";
 import { FormAlert } from "@/components/auth/form-alert";
 import { Form } from "@/components/ui/form";
 import { api } from "@/lib/api";
+import { ApiError } from "@/lib/http";
 import { loginSchema, type LoginValues } from "@/lib/schemas";
+
+/**
+ * Step-one failures, by the backend's code.
+ *
+ * ONE LINE FOR EVERY BAD CREDENTIAL. The backend tells a real account how many
+ * tries it has left (`details.attemptsRemaining`) and answers 423
+ * ACCOUNT_LOCKED once they are spent, while an unknown address only ever gets a
+ * bare INVALID_CREDENTIALS (authService.login). Showing either of the first two
+ * would tell anyone typing addresses which ones are registered, so all three
+ * read the same. The catalog's remaining-attempts and lockout lines wait on the
+ * backend answering an unknown address the same way.
+ */
+export function loginFailure(err: unknown): string {
+  if (err instanceof ApiError) {
+    if (err.code === "INVALID_CREDENTIALS" || err.code === "ACCOUNT_LOCKED") {
+      return "The email address or password is incorrect.";
+    }
+    if (err.code === "OTP_DELIVERY_UNAVAILABLE") {
+      return "We couldn’t complete sign-in right now. Try again later.";
+    }
+  }
+  console.error(err);
+  return "We couldn’t sign you in. Try again.";
+}
 
 export function LoginForm() {
   const router = useRouter();
@@ -45,7 +70,7 @@ export function LoginForm() {
           `&email=${encodeURIComponent(challenge.maskedEmail)}`,
       );
     } catch (err) {
-      setFailure(err instanceof Error ? err.message : "Couldn't sign you in. Try again.");
+      setFailure(loginFailure(err));
     }
   }
 

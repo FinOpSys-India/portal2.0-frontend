@@ -17,6 +17,7 @@ import { AuthHeading } from "@/components/auth/auth-shell";
 import { FormAlert } from "@/components/auth/form-alert";
 import { Form } from "@/components/ui/form";
 import { api, landingPathFor } from "@/lib/api";
+import { ApiError } from "@/lib/http";
 import { NAME_MAX, signupSchema, type SignupValues } from "@/lib/schemas";
 import { cn } from "@/lib/utils";
 
@@ -54,6 +55,44 @@ function strengthOf(password: string) {
  * signing-up user is not. So the invite email has to carry the details, and
  * `POST /auth/signup` requires every one of them.
  */
+const INCOMPLETE_LINK =
+  "This invitation link is incomplete. Ask the person who invited you for a new link.";
+
+/**
+ * `POST /auth/signup` throws these with only the status's default code
+ * (VALIDATION_ERROR, CONFLICT, GONE), so the backend's own message is the only
+ * thing that tells them apart. Keyed on it until the API gives each its own
+ * code; anything that stops matching falls through to the generic line.
+ */
+const SIGNUP_FAILURES: Record<string, string> = {
+  // A token cut short in the email client hashes to nothing, so this is
+  // almost always a truncated link.
+  "Invalid invitation token.": INCOMPLETE_LINK,
+  "This invitation has already been used.":
+    "This invitation was already used. Sign in if you’ve already created your account.",
+  "This invitation has been revoked.":
+    "This invitation was revoked. Ask the person who invited you for a new invitation.",
+  "This invitation has expired.":
+    "This invitation expired. Ask the person who invited you for a new invitation.",
+  "The email does not match this invitation.":
+    "Use the email address that received the invitation.",
+  "An account with this email already exists.":
+    "An account already exists for this email address. Sign in or reset your password.",
+};
+
+function signupFailure(err: unknown): string {
+  if (err instanceof ApiError && Object.hasOwn(SIGNUP_FAILURES, err.message)) {
+    return SIGNUP_FAILURES[err.message];
+  }
+  console.error(err);
+  // `storeAccessToken` throws a plain Error once the account exists but the
+  // session cookie could not be set; network faults are TypeErrors.
+  if (!(err instanceof ApiError) && err instanceof Error && err.name === "Error") {
+    return "We couldn’t sign you in on this browser. Try signing in again.";
+  }
+  return "We couldn’t create your account. Try again.";
+}
+
 export interface Invite {
   token: string;
   email: string;
@@ -90,7 +129,7 @@ export function SignupForm({ invite }: { invite: Invite }) {
   async function onSubmit(values: SignupValues) {
     setFailure(null);
     if (!invite.token) {
-      setFailure("This invitation link is incomplete. Ask for a new one.");
+      setFailure(INCOMPLETE_LINK);
       return;
     }
     try {
@@ -105,9 +144,7 @@ export function SignupForm({ invite }: { invite: Invite }) {
       });
       router.replace(await landingPathFor(session));
     } catch (err) {
-      setFailure(
-        err instanceof Error ? err.message : "Couldn't create your account. Try again.",
-      );
+      setFailure(signupFailure(err));
     }
   }
 

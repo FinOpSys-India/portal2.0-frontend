@@ -11,6 +11,7 @@ import {
   companySchema,
   inviteTeammateSchema,
   loginSchema,
+  newPasswordSchema,
   newProjectSchema,
   otpSchema,
   profileSchema,
@@ -56,8 +57,8 @@ const signup = {
   email: "invited@example.com",
   firstName: "In",
   lastName: "Vited",
-  password: "longenough",
-  confirm: "longenough",
+  password: "Longenough1",
+  confirm: "Longenough1",
 };
 
 assert.ok(signupSchema.safeParse(signup).success);
@@ -82,13 +83,26 @@ for (const field of ["firstName", "lastName"] as const) {
 
 // Mismatch must be reported on the confirm field, not the password field.
 const mismatch = signupSchema.safeParse({ ...signup, confirm: "different" });
-assert.equal(errorFor(mismatch, "confirm"), "Passwords don't match.");
+assert.equal(errorFor(mismatch, "confirm"), "Passwords don’t match.");
 assert.equal(
   errorFor(
     signupSchema.safeParse({ ...signup, password: "short", confirm: "short" }),
     "password",
   ),
   "Use at least 8 characters.",
+);
+
+// The backend's composition rule and bcrypt's 72-byte cap, shared with resets.
+for (const password of ["longenough1", "LONGENOUGH1", "Longenough"]) {
+  assert.equal(
+    errorFor(newPasswordSchema.safeParse({ password, confirm: password }), "password"),
+    "Include an uppercase letter, a lowercase letter, and a number.",
+  );
+}
+const tooLong = `Aa1${"é".repeat(35)}`; // 38 characters, 73 bytes
+assert.equal(
+  errorFor(newPasswordSchema.safeParse({ password: tooLong, confirm: tooLong }), "password"),
+  "Use a shorter password.",
 );
 
 /* ------------------------------------------------------------------ otp -- */

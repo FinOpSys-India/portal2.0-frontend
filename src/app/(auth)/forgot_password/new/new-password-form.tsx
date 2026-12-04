@@ -12,6 +12,7 @@ import { FormAlert } from "@/components/auth/form-alert";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Form } from "@/components/ui/form";
 import { api } from "@/lib/api";
+import { ApiError } from "@/lib/http";
 import { newPasswordSchema, type NewPasswordValues } from "@/lib/schemas";
 
 /**
@@ -23,6 +24,13 @@ import { newPasswordSchema, type NewPasswordValues } from "@/lib/schemas";
  * may be that somebody else had the old password. So this lands on the login
  * screen, and says why before it does.
  */
+const RESET_FAILURES: Record<string, string> = {
+  RESET_TOKEN_EXPIRED: "This password reset request expired. Start a new password reset.",
+  RESET_TOKEN_NOT_ACTIVE:
+    "This password reset request is no longer active. Start a new reset if needed.",
+  ACCOUNT_INACTIVE: "Your account is inactive. Contact your portal administrator for help.",
+};
+
 export function NewPasswordForm({ resetToken }: { resetToken: string }) {
   const router = useRouter();
   const [failure, setFailure] = React.useState<string | null>(null);
@@ -42,13 +50,22 @@ export function NewPasswordForm({ resetToken }: { resetToken: string }) {
       setDone(true);
       // Long enough to read the confirmation, short enough not to strand
       // anyone on a screen with nothing left to do.
-      setTimeout(() => router.replace("/login"), 1500);
+      setTimeout(() => router.replace("/login"), 4000);
     } catch (err) {
-      setFailure(
-        err instanceof Error
-          ? err.message
-          : "Couldn't set your password. Start over.",
-      );
+      if (err instanceof ApiError && err.code === "PASSWORD_UNCHANGED") {
+        form.setError(
+          "password",
+          { message: "Choose a password that’s different from your current password." },
+          { shouldFocus: true },
+        );
+        return;
+      }
+      if (err instanceof ApiError && err.code && Object.hasOwn(RESET_FAILURES, err.code)) {
+        setFailure(RESET_FAILURES[err.code]);
+        return;
+      }
+      console.error(err);
+      setFailure("We couldn’t set your password. Start a new password reset.");
     }
   }
 
@@ -58,7 +75,7 @@ export function NewPasswordForm({ resetToken }: { resetToken: string }) {
         <BackToLogin />
 
         <AuthHeading title="Set a new password">
-          Pick a password you haven&apos;t used here before.
+          Choose a password you haven’t used for this account.
         </AuthHeading>
       </div>
 
@@ -91,8 +108,8 @@ export function NewPasswordForm({ resetToken }: { resetToken: string }) {
             <Alert className="items-start">
               <CheckCircle2 className="size-4 text-success" aria-hidden />
               <AlertDescription>
-                Password changed. Signing you out everywhere — sign in again
-                with the new one.
+                Password changed. You’ll be signed out on all devices. Sign in
+                again with your new password.
               </AlertDescription>
             </Alert>
           ) : null}

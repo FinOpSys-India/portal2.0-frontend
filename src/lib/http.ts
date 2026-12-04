@@ -66,7 +66,7 @@ export class ApiError extends Error {
  * code arrives, so the OTP and password-reset screens say the same thing.
  */
 export const ACCOUNT_INACTIVE_MESSAGE =
-  "Your account is inactive. You can no longer sign in to FinOpSys. Please contact your administrator if you think this is a mistake.";
+  "Your account is inactive. Contact your portal administrator for help.";
 
 /**
  * An admin made this account Inactive while it was signed in.

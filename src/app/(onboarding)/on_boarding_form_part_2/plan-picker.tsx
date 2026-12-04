@@ -11,6 +11,8 @@ import {
   Dialog,
   DialogClose,
   DialogContent,
+  DialogDescription,
+  DialogFooter,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
@@ -116,8 +118,13 @@ export function PlanPicker({
         return;
       }
 
+      console.error(err);
+      // 503 STRIPE_NOT_CONFIGURED: billing is switched off on the server, so
+      // trying again now will not help.
       setFailure(
-        err instanceof Error ? err.message : "Couldn't start checkout. Try again.",
+        err instanceof ApiError && err.code === "STRIPE_NOT_CONFIGURED"
+          ? "Payment is temporarily unavailable. Try again later."
+          : "We couldn’t start checkout. Try again.",
       );
       setPending(false);
     }
@@ -136,7 +143,7 @@ export function PlanPicker({
       </div>
 
       <AuthHeading title="Your plan">
-        Pick the services you need. Change them any time.
+        Choose the services you need. You can change them later.
       </AuthHeading>
 
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
@@ -270,7 +277,7 @@ export function PlanPicker({
 
             {empty ? (
               <p className="mt-4 text-sm text-muted-foreground">
-                Select a service to see your total.
+                Select a service to see your monthly total.
               </p>
             ) : (
               <dl className="mt-4 space-y-3 text-sm">
@@ -320,7 +327,7 @@ export function PlanPicker({
             </div>
 
             <p className="mt-3 text-xs text-muted-foreground">
-              You&rsquo;ll confirm payment on the next screen.
+              You’ll confirm your payment on the next screen.
             </p>
           </div>
 
@@ -333,7 +340,7 @@ export function PlanPicker({
 
 /**
  * The custom-plan request, shared by the two places that file one: the sidebar
- * card and the "Talk to us" line under the tax tiers.
+ * card and the "Ask about custom pricing." link under the tax tiers.
  *
  * One request, one confirmation, one failure — a screen where the same ask has
  * two behaviors depending on which sentence it was asked from is a screen
@@ -352,9 +359,8 @@ function useCustomPlanRequest(companyId: string) {
       await api.requestCustomPlan(Number(companyId));
       setOpen(true);
     } catch (err) {
-      setFailure(
-        err instanceof Error ? err.message : "Couldn't send your request. Try again.",
-      );
+      console.error(err);
+      setFailure("We couldn’t send your custom plan request. Try again.");
     } finally {
       setPending(false);
     }
@@ -373,23 +379,20 @@ function CustomPlanDialog({
 }) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="text-center">
+      <DialogContent className="sm:w-fit sm:min-w-md sm:max-w-xl">
         <DialogHeader>
-          <DialogTitle className="text-center text-success">
-            Thank you!
-          </DialogTitle>
+          <DialogTitle>Custom plan request sent</DialogTitle>
+          <DialogDescription>
+            We received your request. The FinOpSys team will contact you to
+            discuss your custom plan.
+          </DialogDescription>
         </DialogHeader>
 
-        <p className="text-muted-foreground">
-          We&rsquo;ve sent your details to our team. They&rsquo;ll connect with
-          you shortly to discuss your custom plan.
-        </p>
-
-        <DialogClose asChild>
-          <Button size="lg" className="w-full">
-            Return
-          </Button>
-        </DialogClose>
+        <DialogFooter>
+          <DialogClose asChild>
+            <Button>Back to plans</Button>
+          </DialogClose>
+        </DialogFooter>
       </DialogContent>
     </Dialog>
   );
@@ -412,8 +415,8 @@ function CustomPlanCard({ companyId }: { companyId: string }) {
     <div className="mt-4 rounded-xl border border-border p-5">
       <h2 className="text-sm font-semibold">Custom plan</h2>
       <p className="mt-1 text-sm text-muted-foreground">
-        Our team will help you customize your requirements. Book a sales call
-        and we&rsquo;ll price it around you.
+        Tell us which services you need, and we’ll discuss options and pricing
+        for your business.
       </p>
 
       <FormAlert>{failure}</FormAlert>
@@ -429,7 +432,7 @@ function CustomPlanCard({ companyId }: { companyId: string }) {
         onClick={send}
         disabled={pending}
       >
-        {pending ? "Sending…" : "Connect with us"}
+        {pending ? "Sending…" : "Request a custom plan"}
       </Button>
 
       <CustomPlanDialog open={open} onOpenChange={setOpen} />
@@ -449,16 +452,15 @@ function TalkToUs({ companyId }: { companyId: string }) {
   return (
     <>
       <p className="mt-3 text-sm text-muted-foreground">
-        Over $10M in revenue?{" "}
+        More than $10 million in annual revenue?{" "}
         <button
           type="button"
           onClick={send}
           disabled={pending}
           className="rounded-xs font-medium text-primary underline-offset-4 transition-colors duration-150 hover:underline focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/30 disabled:opacity-60"
         >
-          {pending ? "Sending…" : "Talk to us"}
-        </button>{" "}
-        about custom pricing.
+          {pending ? "Sending…" : "Ask about custom pricing."}
+        </button>
       </p>
 
       {/* Inline rather than in the sidebar's alert: the person who pressed this

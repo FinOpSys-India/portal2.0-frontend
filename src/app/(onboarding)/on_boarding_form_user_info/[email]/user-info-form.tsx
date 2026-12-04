@@ -20,6 +20,7 @@ import { Form } from "@/components/ui/form";
 import { api, type User as Me } from "@/lib/api";
 import { withDialCode } from "@/lib/phone";
 import { COUNTRIES } from "@/lib/countries";
+import { ApiError } from "@/lib/http";
 import { userInfoSchema, type UserInfoValues } from "@/lib/schemas";
 
 /**
@@ -81,9 +82,20 @@ export function UserInfoForm({ email, me }: { email: string; me: Me }) {
         `/on_boarding_form_part_1?email=${encodeURIComponent(email)}`,
       );
     } catch (err) {
-      setFailure(
-        err instanceof Error ? err.message : "Couldn't save your details. Try again.",
-      );
+      // The phone is the one entered field the server can still refuse
+      // (`common.phone`: 7 to 15 digits), and it names it. That lands on the
+      // field; anything else is logged and read as the fallback.
+      if (
+        err instanceof ApiError &&
+        err.code === "VALIDATION_ERROR" &&
+        err.fields?.phone
+      ) {
+        form.setError("phone", { message: "Enter a valid phone number." });
+        form.setFocus("phone");
+        return;
+      }
+      console.error(err);
+      setFailure("We couldn’t save your details. Try again.");
     }
   }
 
@@ -96,7 +108,8 @@ export function UserInfoForm({ email, me }: { email: string; me: Me }) {
       </div>
 
       <AuthHeading title="Your details">
-        We filled in what your invite already told us. Two things left.
+        Review the details from your invitation and fill in the remaining
+        fields.
       </AuthHeading>
 
       <Form {...form}>

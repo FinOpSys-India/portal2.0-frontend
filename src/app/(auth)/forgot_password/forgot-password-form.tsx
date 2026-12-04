@@ -12,6 +12,7 @@ import { FormAlert } from "@/components/auth/form-alert";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Form } from "@/components/ui/form";
 import { api } from "@/lib/api";
+import { ApiError } from "@/lib/http";
 import {
   forgotPasswordSchema,
   type ForgotPasswordValues,
@@ -31,29 +32,37 @@ export function ForgotPasswordForm() {
 
   async function onSubmit(values: ForgotPasswordValues) {
     setFailure(null);
+    let challengeId: string;
     try {
       /*
        * The `challengeId` is what makes the rest of the flow possible, and it
        * was being thrown away: this screen said "an email is on its way" and
        * went no further, so the code that arrived had nowhere to be typed.
        *
-       * The address is deliberately NOT carried onward. This endpoint answers
-       * the same whether or not the account exists, and putting the address in
-       * the next URL would leak nothing new — but there is also nothing to show
-       * with it, since no masked address comes back.
+       * The address is deliberately NOT carried onward: no masked address
+       * comes back to show with it.
        */
-      const { challengeId } = await api.requestPasswordReset(
-        values.email.trim(),
-      );
-      setSent(true);
-      router.replace(
-        `/forgot_password/verify?challenge=${encodeURIComponent(challengeId)}`,
-      );
+      ({ challengeId } = await api.requestPasswordReset(values.email.trim()));
     } catch (err) {
-      setFailure(
-        err instanceof Error ? err.message : "Couldn't send the email. Try again.",
-      );
+      if (err instanceof ApiError && err.code === "EMAIL_NOT_REGISTERED") {
+        /*
+         * An unknown address gets exactly what a known one gets: the same line
+         * and the same code screen, on an id that verifies against nothing —
+         * the decoy the backend already hands INVITED and HIBERNATED accounts.
+         * Saying "not registered" here would tell anyone who types an address
+         * whether that person has an account.
+         */
+        challengeId = crypto.randomUUID();
+      } else {
+        console.error(err);
+        setFailure("We couldn’t process your request. Try again.");
+        return;
+      }
     }
+    setSent(true);
+    router.replace(
+      `/forgot_password/verify?challenge=${encodeURIComponent(challengeId)}`,
+    );
   }
 
   return (
@@ -65,8 +74,7 @@ export function ForgotPasswordForm() {
             builds no URL — promising a link sends people hunting for one that
             was never in the message. */}
         <AuthHeading title="Forgot your password?">
-          Happens to all of us. Enter your email and we&rsquo;ll send a
-          verification code.
+          Enter your email address to request a password reset code.
         </AuthHeading>
       </div>
 
@@ -89,14 +97,13 @@ export function ForgotPasswordForm() {
             placeholder="Enter your email address"
           />
 
-          {/* Deliberately does not confirm whether the address exists — and
-              neither does the next screen, which is why it is safe to send
-              everyone on to it. */}
+          {/* The same line whether or not the address has an account. */}
           {sent ? (
             <Alert className="items-start">
               <CheckCircle2 className="size-4 text-success" aria-hidden />
               <AlertDescription>
-                If that address has an account, a recovery code is on its way.
+                If an account is associated with that email address, we’ll
+                send a password reset code.
               </AlertDescription>
             </Alert>
           ) : null}

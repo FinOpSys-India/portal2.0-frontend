@@ -47,16 +47,31 @@ export const loginSchema = z.object({
  * read-only; when it does not, they have to be typed, so they are validated
  * either way rather than submitted blank.
  */
+/*
+ * The backend's own policy (`validatePassword`), mirrored so it is reported on
+ * the field: the server's 400 for it is not shown, so without this a password
+ * it refuses would end at the screen's generic failure. 72 is bcrypt's limit,
+ * in bytes.
+ */
+const newPassword = z
+  .string()
+  .min(8, "Use at least 8 characters.")
+  .refine((v) => new TextEncoder().encode(v).length <= 72, "Use a shorter password.")
+  .refine(
+    (v) => /[a-z]/.test(v) && /[A-Z]/.test(v) && /\d/.test(v),
+    "Include an uppercase letter, a lowercase letter, and a number.",
+  );
+
 export const signupSchema = z
   .object({
     email,
     firstName: personName("Enter your first name."),
     lastName: personName("Enter your last name."),
-    password: z.string().min(8, "Use at least 8 characters."),
+    password: newPassword,
     confirm: z.string().min(1, "Re-enter your password."),
   })
   .refine((v) => v.password === v.confirm, {
-    message: "Passwords don't match.",
+    message: "Passwords don’t match.",
     path: ["confirm"],
   });
 
@@ -280,11 +295,11 @@ export type ProfileValues = z.infer<typeof profileSchema>;
  */
 export const newPasswordSchema = z
   .object({
-    password: z.string().min(8, "Use at least 8 characters."),
+    password: newPassword,
     confirm: z.string().min(1, "Re-enter your password."),
   })
   .refine((v) => v.password === v.confirm, {
-    message: "Passwords don't match.",
+    message: "Passwords don’t match.",
     path: ["confirm"],
   });
 

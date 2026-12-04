@@ -28,10 +28,10 @@ export default async function InactiveAccountPage({
   return (
     <AuthShell panel={AUTH_PANELS.login}>
       <AuthCard>
-        <AuthHeading title="You have been signed out">
+        <AuthHeading title="You’ve been signed out">
           {company
-            ? "Your company was made inactive by an administrator, so there is nothing to open. Please contact your administrator for help."
-            : "Your account was made inactive by an administrator. Please contact your administrator for help."}
+            ? "You don’t have access to an active company. Contact your portal administrator for help."
+            : "An administrator made your account inactive. Contact your portal administrator for help."}
         </AuthHeading>
 
         <Link

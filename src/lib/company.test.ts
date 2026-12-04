@@ -124,19 +124,26 @@ console.log("company: all checks passed");
       postalCode: "Enter a valid postal code for the selected country.",
       countryCode: "Use a valid 2-letter country code, e.g. US.",
       revenueCurrency: "Use a 3-letter code, e.g. USD.",
+      company_email: "This email is already registered. Use a different one.",
+      parentCompany: "Not a field this form renders.",
     }),
     (field, error) => placed.push([field, error.message]),
   );
 
   assert.deepEqual(
     placed.map(([field]) => field).sort(),
-    ["country", "phone", "zip"],
+    ["country", "email", "phone", "revenue", "zip"],
     "each named field must land on its form box",
   );
   assert.equal(placed.find(([f]) => f === "phone")?.[1], "Required.");
-  // Nothing on the form sets the currency, so it stays on the alert.
+  // The currency is fixed to USD, so it sits on the revenue picker in the
+  // catalog's words, not the validator's.
+  assert.equal(
+    placed.find(([f]) => f === "revenue")?.[1],
+    "Select a currency for last year’s revenue.",
+  );
   assert.equal(stray.length, 1, "unmappable fields are handed back");
-  assert.match(stray[0], /^revenueCurrency: /);
+  assert.match(stray[0], /^parentCompany: /);
 }
 
 // Every name companyInput can produce must be mappable, or a rejection about

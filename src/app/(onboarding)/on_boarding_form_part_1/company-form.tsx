@@ -30,6 +30,8 @@ export function CompanyForm({
 }) {
   const router = useRouter();
   const [failure, setFailure] = React.useState<string | null>(null);
+  /** The server rejected fields: the summary goes above the form, not below it. */
+  const [rejected, setRejected] = React.useState(false);
 
   /**
    * One key per mounted form, so a double-submit or a retry after a dropped
@@ -66,6 +68,7 @@ export function CompanyForm({
 
   async function onSubmit(values: CompanyValues) {
     setFailure(null);
+    setRejected(false);
     try {
       // Create the first time through, correct it on every later one. Posting
       // again would leave the user owning two companies, and the idempotency
@@ -85,13 +88,22 @@ export function CompanyForm({
         `/on_boarding_form_part_2?email=${encodeURIComponent(accountEmail)}&compID=${encodeURIComponent(id)}`,
       );
     } catch (err) {
-      // Anything the server named a field for lands on that field; what is
-      // left — a rejection about something this form does not render — is
-      // appended to the alert rather than dropped.
-      const stray = applyCompanyFieldErrors(err, form.setError);
-      const message =
-        err instanceof Error ? err.message : "Couldn't save your company. Try again.";
-      setFailure(stray.length ? `${message} (${stray.join("; ")})` : message);
+      // Anything the server named a field for lands on that field, and the
+      // first of them takes focus. A rejection about a field this form does not
+      // render has nowhere to go, so it is logged and read as the fallback —
+      // the same handling as the portal's Add a company dialog.
+      const placed: (keyof CompanyValues)[] = [];
+      const stray = applyCompanyFieldErrors(err, (field, error) => {
+        placed.push(field);
+        form.setError(field, error);
+      });
+      const first = placed[0];
+      if (first) {
+        setRejected(true);
+        form.setFocus(first);
+      }
+      if (!first || stray.length) console.error(err);
+      if (!first) setFailure("We couldn’t save your company details. Try again.");
     }
   }
 
@@ -108,22 +120,26 @@ export function CompanyForm({
       </div>
 
       <AuthHeading title="Your company">
-        Tell us about the business we&rsquo;ll be working on.
+        Enter the details for the company FinOpSys will support.
       </AuthHeading>
 
       <Form {...form}>
         <form
-          onSubmit={form.handleSubmit(onSubmit)}
+          onSubmit={form.handleSubmit(onSubmit, () => setRejected(true))}
           noValidate
           className="space-y-4"
         >
+          <FormAlert>
+            {rejected ? "Review the highlighted fields and try again." : null}
+          </FormAlert>
+
           <CompanyFields control={form.control} autoFocus />
 
           <FormAlert>{failure}</FormAlert>
 
           <div className="pt-2">
             <SubmitButton pending={form.formState.isSubmitting}>
-              Choose your plan
+              Choose a plan
             </SubmitButton>
           </div>
         </form>
