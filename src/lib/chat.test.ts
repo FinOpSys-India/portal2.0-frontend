@@ -11,7 +11,7 @@
  */
 import assert from "node:assert/strict";
 
-import { toContact } from "./chat";
+import { toContact, withClosedThreads } from "./chat";
 
 const fresh = toContact({
   id: 13,
@@ -76,5 +76,39 @@ assert.equal(started.roleLabel, "Payroll");
 // customer and specialist lists on one prop, so a divergence here would be a
 // second render path.
 assert.deepEqual(Object.keys(started).sort(), Object.keys(fresh).sort());
+
+// A specialist made Inactive drops off the roster, but their thread still
+// comes back from GET /chat/conversations, unsendable. It stays in the inbox,
+// read-only, below the roster.
+const thread = (
+  id: number,
+  personId: number,
+  participantKind: string,
+  canSend: boolean,
+) => ({
+  id,
+  companyId: 5,
+  companyName: "Harbor & Pine",
+  participantKind,
+  counterpart: { id: personId, firstName: "Spec", lastName: String(personId), status: "HIBERNATED" },
+  lastMessageAt: null,
+  lastMessage: null,
+  unreadCount: 0,
+  canSend,
+  cannotSendReason: canSend ? null : "PARTICIPANT_INACTIVE",
+});
+const merged = withClosedThreads(
+  [fresh],
+  [
+    thread(30, 13, "SPECIALIST", true), // already listed: not twice
+    thread(31, 40, "SPECIALIST", false), // deactivated: kept
+    thread(32, 41, "CUSTOMER", false), // the other list's
+    thread(33, 42, "SPECIALIST", true), // off the roster, still sendable: out
+  ],
+  "specialist",
+);
+assert.deepEqual(merged.map((c) => c.userId), [13, 40]);
+assert.equal(merged[1].conversationId, "31");
+assert.ok(merged[1].readOnly, "a deactivated specialist's thread opens read-only");
 
 console.log("chat api: all checks passed");
