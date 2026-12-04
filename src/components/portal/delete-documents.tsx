@@ -562,7 +562,7 @@ export function HoldDeleteDialog({
             tone="destructive"
             from={
               <Side avatar={<Face name={name} />}>
-                <span className="text-sm font-medium">{name}</span>
+                <span className="text-sm font-medium wrap-anywhere">{name}</span>
               </Side>
             }
             to={

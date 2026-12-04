@@ -95,6 +95,9 @@ export function toContact(c: BackendContact): ChatContact {
     avatarUrl: personAvatarUrl(c),
     email: c.email,
     roleLabel:
+      // chatService names a client teammate "Team" and falls back to
+      // "Customer"; the portal says "Team member" and "Client".
+      ({ Team: "Team member", Customer: "Client" } as Record<string, string>)[c.roleLabel ?? ""] ??
       c.roleLabel ??
       c.specializations.map((s) => s.specializationName).filter(Boolean).join(", "),
     conversationId: c.conversationId === null ? null : String(c.conversationId),

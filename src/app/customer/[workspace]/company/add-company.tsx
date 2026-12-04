@@ -137,7 +137,7 @@ export function AddCompany({ accountEmail }: { accountEmail: string }) {
 
         <Form {...form}>
           <form
-            onSubmit={form.handleSubmit(onSubmit)}
+            onSubmit={form.handleSubmit(onSubmit, () => setRejected(true))}
             noValidate
             className="space-y-4"
           >

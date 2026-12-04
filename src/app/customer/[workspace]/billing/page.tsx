@@ -153,7 +153,7 @@ export default async function BillingPage({
               <TableBody>
                 {sub.lines.map((line) => (
                   <TableRow key={`${line.service}-${line.component}`}>
-                    <TableCell className="font-medium capitalize">
+                    <TableCell className="font-medium">
                       {serviceLabel(line)}
                     </TableCell>
                     <TableCell>{planLabel(line)}</TableCell>

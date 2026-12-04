@@ -296,8 +296,8 @@ export type OfferItem =
   | { service: Exclude<OfferService, "payroll">; amount: string };
 
 export interface CustomOffer {
-  /** What the backend priced, line by line: "Payroll (5 W-2 employees, …)". */
-  items: { name: string; amount: string; interval: OfferInterval }[];
+  /** What the backend priced, line by line, in cents: one per service. */
+  items: { service: string; name: string; amountMinor: number; interval: OfferInterval }[];
   currency: string;
   /** Where the customer pays. A backend URL that leads to checkout. */
   link: string;
@@ -918,17 +918,20 @@ export const adminApi = {
     const data = await post<
       Omit<Partial<CustomOffer>, "items"> & {
         interval?: OfferInterval;
-        items?: { name?: string; amount?: string; interval?: OfferInterval }[];
+        items?: { service?: string; name?: string; totalAmountMinor?: number }[];
       }
     >(`/admin/companies/${encodeURIComponent(companyId)}/custom-offer`, {
       interval: "month",
       items,
     });
     return {
+      // customOfferService answers `totalAmountMinor` per line; reading an
+      // `amount` it never sends priced every line at $0.00.
       items: (data.items ?? []).map((item) => ({
+        service: item.service ?? "",
         name: item.name ?? "",
-        amount: item.amount ?? "",
-        interval: item.interval ?? data.interval ?? "month",
+        amountMinor: item.totalAmountMinor ?? 0,
+        interval: data.interval ?? "month",
       })),
       currency: data.currency ?? "USD",
       link: data.link ?? "",

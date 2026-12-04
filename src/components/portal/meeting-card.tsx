@@ -192,7 +192,7 @@ function standing(m: Meeting, viewer: Viewer): string {
   }
   if (m.status === "REQUESTED") {
     return viewer === "customer"
-      ? `Waiting for ${m.organizer.name} to accept.`
+      ? `Waiting for ${m.organizer.name || "your accounting manager"} to accept.`
       : "Accept to create the meeting and send the invitation.";
   }
   if (m.status === "SCHEDULED" && viewer === "manager") {
@@ -200,7 +200,7 @@ function standing(m: Meeting, viewer: Viewer): string {
     const answer = m.participants.find((p) => p.userId === person.userId)?.response;
     if (answer === "ACCEPTED") return `Accepted by ${person.name}`;
     if (answer === "DECLINED") return `${person.name} declined`;
-    return `${person.name} hasn't replied yet`;
+    return `${person.name} hasn’t replied yet`;
   }
   if (m.canRespond && answerable(m)) return "Join shows here once you accept.";
   return m.teams ? "Teams meeting" : "";

@@ -64,6 +64,9 @@ export function EditMeetingRequest({
   const [date, setDate] = React.useState<Date | undefined>();
   const [slot, setSlot] = React.useState<Slot | null>(null);
   const [problem, setProblem] = React.useState<string | null>(null);
+  // "Enter a title." belongs to the Title field, not the dialog's alert.
+  const [titleError, setTitleError] = React.useState(false);
+  const titleInput = React.useRef<HTMLInputElement>(null);
   const [reason, setReason] = React.useState("");
   const day = date ? format(date, "yyyy-MM-dd") : "";
 
@@ -92,6 +95,7 @@ export function EditMeetingRequest({
       setDate(undefined);
       setSlot(null);
       setProblem(null);
+      setTitleError(false);
       setReason("");
     }
   }
@@ -106,7 +110,13 @@ export function EditMeetingRequest({
     if (title.trim() !== meeting.title) changes.title = title.trim();
     if (description.trim() !== meeting.description) changes.description = description.trim();
     if (slot) changes.startAt = slot.startAt;
-    if (!title.trim()) return setProblem("Enter a title.");
+    if (!title.trim()) {
+      setProblem(null);
+      setTitleError(true);
+      titleInput.current?.focus();
+      return;
+    }
+    setTitleError(false);
     if (date && !slot) return setProblem("Select an available time for this date or clear the date to keep the current time.");
     if (!Object.keys(changes).length) return setProblem("Make a change before saving.");
     setProblem(null);
@@ -131,11 +141,22 @@ export function EditMeetingRequest({
             <div className="grid grid-cols-1 gap-2">
               <Label htmlFor={`edit-title-${meeting.id}`}>Title</Label>
               <Input
+                ref={titleInput}
                 id={`edit-title-${meeting.id}`}
                 value={title}
                 maxLength={200}
-                onChange={(e) => setTitle(e.target.value)}
+                aria-invalid={titleError || undefined}
+                aria-describedby={titleError ? `edit-title-error-${meeting.id}` : undefined}
+                onChange={(e) => {
+                  setTitle(e.target.value);
+                  if (e.target.value.trim()) setTitleError(false);
+                }}
               />
+              {titleError ? (
+                <p id={`edit-title-error-${meeting.id}`} className="text-sm text-destructive">
+                  Enter a title.
+                </p>
+              ) : null}
             </div>
             <div className="grid grid-cols-1 gap-2">
               <Label htmlFor={`edit-description-${meeting.id}`}>

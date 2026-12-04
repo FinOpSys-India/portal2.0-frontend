@@ -210,12 +210,8 @@ function ReviewDialog({
       await onSave(note);
       onClose();
     } catch (err) {
-      if (err instanceof ApiError && err.fields?.note) {
-        form.setError("note", { message: err.fields.note }, { shouldFocus: true });
-      } else {
-        console.error(err);
-        setError(copy.failed(name));
-      }
+      console.error(err);
+      setError(copy.failed(name));
     }
   }
 

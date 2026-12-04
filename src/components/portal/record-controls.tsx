@@ -158,7 +158,7 @@ function ActiveSwitch({
     } catch (err) {
       console.error(err);
       toast.error(
-        err instanceof ApiError && err.status === 404
+        err instanceof ApiError && err.status === 404 && err.code !== "PROJECT_NOT_FOUND"
           ? unavailable
           : active
             ? `We couldn’t reactivate ${name}. Try again.`
@@ -447,7 +447,7 @@ export function ProjectCompletion({
     } catch (err) {
       console.error(err);
       toast.error(
-        err instanceof ApiError && err.status === 404
+        err instanceof ApiError && err.status === 404 && err.code !== "PROJECT_NOT_FOUND"
           ? "Project status changes are currently unavailable."
           : status === "Completed"
             ? `We couldn’t complete ${name}. Try again.`
@@ -611,7 +611,9 @@ function CompanySubject({
     <div className="flex items-center gap-3">
       <InitialsAvatar name={name} className="size-11 rounded-xl text-sm" />
       <div className="min-w-0">
-        <p className="truncate font-semibold">{name}</p>
+        <p className="truncate font-semibold" title={name}>
+          {name}
+        </p>
         <p className="text-sm text-muted-foreground">{summary}</p>
       </div>
     </div>
@@ -787,7 +789,7 @@ function EditProjectDialog({
           },
           { shouldFocus: true },
         );
-      } else if (err instanceof ApiError && err.status === 404) {
+      } else if (err instanceof ApiError && err.status === 404 && err.code !== "PROJECT_NOT_FOUND") {
         setError("Editing projects is currently unavailable.");
       } else {
         console.error(err);

@@ -29,7 +29,7 @@ export default async function RequestMeetingPage({
     <div className="grid grid-cols-1 gap-4">
       <PageHeader
         title="Request a meeting"
-        description={`Pick a day and one of the free times. ${manager.name} confirms it.`}
+        description={`Pick a day and one of the free times. ${manager.name || "Your accounting manager"} confirms it.`}
       />
       <BookingView
         mode="request"

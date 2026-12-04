@@ -202,7 +202,8 @@ export function sortRows<T>(
   sort?: string,
   dir?: string,
 ): T[] {
-  const column = columns.find((c) => c.header === sort);
+  // Case-blind, so a link saved before the sentence-case headers still sorts.
+  const column = columns.find((c) => c.header.toLowerCase() === sort?.toLowerCase());
   if (!column || column.sortValue === false) return rows;
 
   const cell = column.cell;
@@ -317,7 +318,7 @@ export function filterRows<T>(
   filters: Filter[],
 ): T[] {
   const active = filters.flatMap((filter) => {
-    const column = columns.find((c) => c.header === filter.field);
+    const column = columns.find((c) => c.header.toLowerCase() === filter.field.toLowerCase());
     const spec = column ? filterable(column) : null;
     return spec ? [{ filter, spec }] : [];
   });

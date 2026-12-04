@@ -37,7 +37,9 @@ export default function ErrorBoundary({
         <h1 className="text-lg font-semibold">Something went wrong</h1>
 
         <p className="mt-2 text-sm text-muted-foreground">
-          {error.message || "This page couldn't be loaded."}
+          {/* Never the error's own text: on the client it can be the server's
+              message, written for logs. The console line above keeps it. */}
+          This page couldn’t be loaded.
         </p>
 
         {error.digest ? (

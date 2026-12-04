@@ -238,7 +238,11 @@ export function AskAi({ workspace }: { workspace: { id: string; name: string } }
       setMessages((m) => [...m, reply]);
     } catch (err) {
       const message = askFailure(err);
-      if (generation.current === asked) setFailed({ question: text, message });
+      if (generation.current === asked) {
+        // The chat is gone, so Try again starts a new one instead of failing forever.
+        if (err instanceof ApiError && err.code === "CONVERSATION_NOT_FOUND") setCurrent(null);
+        setFailed({ question: text, message });
+      }
     } finally {
       timers.current.forEach(clearTimeout);
       busyRef.current = false;

@@ -453,12 +453,10 @@ function Sent({
         <ul className="space-y-1.5">
           {offer.items.map((item, i) => (
             <li key={i} className="flex items-baseline justify-between gap-4">
-              <span>{item.name}</span>
+              {/* The form's own name: the backend calls taxes "Tax". */}
+              <span>{SERVICES.find((s) => s.key === item.service)?.label ?? item.name}</span>
               <span className="shrink-0 tabular-nums">
-                {/* Dollars as the backend sends them ("249.5"); shown with cents. */}
-                {Number.isNaN(Number(item.amount))
-                  ? item.amount
-                  : money(Math.round(Number(item.amount) * 100), offer.currency)}
+                {money(item.amountMinor, offer.currency)}
                 <span className="text-muted-foreground"> per {item.interval}</span>
               </span>
             </li>

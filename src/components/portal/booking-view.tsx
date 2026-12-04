@@ -78,15 +78,6 @@ type Props =
 
 const FIELD_ORDER = ["participantEmail", "title", "description", "durationMinutes", "date", "time"];
 
-/** The API's field names onto this form's. */
-const API_FIELD: Record<string, string> = {
-  startAt: "time",
-  participantEmail: "participantEmail",
-  title: "title",
-  description: "description",
-  durationMinutes: "durationMinutes",
-};
-
 const ymd = (d: Date) => format(d, "yyyy-MM-dd");
 
 /** HH:mm in the reader's own zone, for a slot the manager picks. */
@@ -293,14 +284,10 @@ export function BookingView(props: Props) {
       } else if (meetingsOff(err)) {
         fail({}, schedule ? "Meeting scheduling is currently unavailable." : "Meeting actions are currently unavailable.");
       } else {
-        const found: Errors = {};
-        for (const [key, message] of Object.entries(err.fields ?? {})) {
-          const mine = API_FIELD[key];
-          if (mine) found[mine] = message;
-        }
-        const named = Object.keys(found).length > 0;
-        if (!named) console.error(err);
-        fail(found, named ? undefined : fallback);
+        // The server's field text is written for logs ("Must be in the
+        // future."); the form's own checks name fields in the catalog's words.
+        console.error(err);
+        fail({}, fallback);
       }
     } finally {
       setBusy(false);
@@ -365,7 +352,7 @@ export function BookingView(props: Props) {
             <ul className="grid gap-2 text-sm text-muted-foreground">
               <li className="flex gap-2">
                 <Video className="mt-0.5 size-4 shrink-0" aria-hidden />
-                The Teams link arrives once {props.manager.name} accepts.
+                The Teams link arrives once {props.manager.name || "your accounting manager"} accepts.
               </li>
               <li className="flex gap-2">
                 <Globe className="mt-0.5 size-4 shrink-0" aria-hidden />

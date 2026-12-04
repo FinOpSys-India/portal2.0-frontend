@@ -51,7 +51,9 @@ export default async function SpecialistsPage({
       // FP&A (`SPECIALIST_4`) hidden (Dec 3): it duplicates Analytics, and no
       // sellable service maps to it, so its specialists could never be assigned.
       ?.specificRoles.filter((s) => s.code !== "SPECIALIST_4")
-      .map((s) => s.name) ?? [];
+      // Sentence case for the dropdown ("Accounts payable specialist"),
+      // acronyms kept ("AP specialist"). resolveRoleIds matches it case-blind.
+      .map((s) => s.name.replace(/ ([A-Z][a-z]+)/g, (_, word: string) => ` ${word.toLowerCase()}`)) ?? [];
 
   return (
     <DataTable<Specialist>

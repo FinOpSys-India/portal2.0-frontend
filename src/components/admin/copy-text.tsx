@@ -35,7 +35,7 @@ export function CopyText({ value, label }: { value: string; label: string }) {
   return (
     <span className="inline-flex max-w-full items-center gap-1">
       <span className="min-w-0 break-words">{value}</span>
-      <Hint label={copied ? "Copied" : "Copy"}>
+      <Hint label={copied ? "Copied" : label}>
         <button
           type="button"
           onClick={copy}

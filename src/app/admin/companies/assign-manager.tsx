@@ -194,7 +194,9 @@ export function AssignManager({
             </DialogTitle>
             {companyName ? (
               <DialogDescription asChild>
-                <Badge variant="secondary">{companyName}</Badge>
+                <Badge variant="secondary" className="max-w-full truncate" title={companyName}>
+                  {companyName}
+                </Badge>
               </DialogDescription>
             ) : null}
           </DialogHeader>
@@ -231,7 +233,7 @@ export function AssignManager({
                       : { backgroundColor: "var(--muted)" }
                   }
                 >
-                  <span className="truncate">
+                  <span className="truncate" title={current?.name}>
                     {current?.name ?? "No accounting manager assigned"}
                   </span>
                 </span>
@@ -325,7 +327,8 @@ export function AssignManager({
             <Button variant="outline" disabled={pending} onClick={() => setOpen(false)}>
               Cancel
             </Button>
-            <Button disabled={pending || !manager} onClick={onSave}>
+            {/* Not disabled while empty: Save says what is missing (05.2, 06.2). */}
+            <Button disabled={pending} onClick={onSave}>
               {pending ? <Spinner className="size-4" /> : null}
               {replacing ? "Reassign" : "Assign"}
             </Button>

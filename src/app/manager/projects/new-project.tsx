@@ -97,8 +97,10 @@ export function NewProject({
       .then((rows) => {
         if (live) setServices(rows);
       })
-      .catch(() => {
-        if (live) setServices([]);
+      .catch((err) => {
+        // Not "no active services": nothing came back to say so.
+        console.error(err);
+        if (live) setFailure("We couldn’t load the services. Try again.");
       });
 
     return () => {
