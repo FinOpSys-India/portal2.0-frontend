@@ -31,6 +31,7 @@ import {
   type OfferService,
 } from "@/lib/admin";
 import type { PlanCatalog } from "@/lib/billing";
+import { ApiError } from "@/lib/http";
 import { formatMoney, payrollTotal } from "@/lib/plans";
 import { longDate } from "@/lib/dates";
 import { money } from "@/lib/portal";
@@ -58,8 +59,8 @@ const SERVICES: { key: OfferService; label: string }[] = [
   { key: "bookkeeping", label: "Bookkeeping" },
   { key: "payroll", label: "Payroll" },
   { key: "taxes", label: "Taxes" },
-  { key: "accountsPayable", label: "Accounts payable" },
-  { key: "accountsReceivable", label: "Accounts receivable" },
+  { key: "accountsPayable", label: "Accounts Payable" },
+  { key: "accountsReceivable", label: "Accounts Receivable" },
   { key: "analytics", label: "Analytics" },
 ];
 
@@ -86,7 +87,7 @@ const schema = z
             ctx.addIssue({
               code: "custom",
               path: ["lines", key, field],
-              message: "Enter a whole number, 0 or more.",
+              message: "Enter a whole number of 0 or more.",
             });
           }
         }
@@ -107,13 +108,39 @@ const schema = z
         ctx.addIssue({
           code: "custom",
           path: ["lines", key, "amount"],
-          message: "Enter an amount in dollars, like 249 or 249.50.",
+          message: "Enter a dollar amount, such as 249.00 or 249.50.",
         });
       }
     }
   });
 
 type Values = z.infer<typeof schema>;
+
+/**
+ * The message catalog's wording for the refusals `POST /custom-offers` can
+ * name (customOfferService.js); anything else gets the fallback rather than
+ * the server's own text.
+ */
+function offerFailure(err: unknown): string {
+  if (err instanceof ApiError) {
+    switch (err.code) {
+      case "SUBSCRIPTION_ALREADY_ACTIVE":
+        return "This company already has an active subscription.";
+      case "COMPANY_EMAIL_MISSING":
+        return "Add a billing email address for this company before sending an offer.";
+      case "PREVIOUS_OFFER_PAID":
+        return "The company already paid for its previous offer.";
+      case "PREVIOUS_OFFER_NOT_CLOSED":
+        return "We couldn’t close the previous payment link. Try again.";
+      case "AMOUNT_NOT_IN_STRIPE": {
+        const service = SERVICES.find((s) => s.key === err.details?.service);
+        if (service) return `Select an existing Stripe price for ${service.label}.`;
+      }
+    }
+  }
+  console.error(err);
+  return "We couldn’t create the offer. Try again.";
+}
 
 /** The services sold as catalog plans, which get a plan list before an amount. */
 function planned(key: OfferService): key is "bookkeeping" | "taxes" {
@@ -219,7 +246,7 @@ export function CustomOffer({
     try {
       setSent(await adminApi.createCustomOffer(values.companyId, items));
     } catch (err) {
-      setFailure(err instanceof Error ? err.message : "Couldn't create the offer. Try again.");
+      setFailure(offerFailure(err));
     }
   }
 
@@ -252,7 +279,9 @@ export function CustomOffer({
 
       <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-3xl">
         <DialogHeader>
-          <DialogTitle>{sent ? "Custom offer sent" : "Create custom offer"}</DialogTitle>
+          <DialogTitle>
+            {sent ? (sent.emailed ? "Custom offer sent" : "Custom offer created") : "Create a custom offer"}
+          </DialogTitle>
         </DialogHeader>
 
         {sent ? (
@@ -263,8 +292,8 @@ export function CustomOffer({
               {companies.length === 0 ? (
                 // The picker would only say "No matches." with no reason.
                 <p role="status" className="rounded-lg border border-border bg-muted px-3 py-2 text-sm text-muted-foreground">
-                  No new companies right now. Custom offers are for companies that
-                  haven’t subscribed yet.
+                  There are no eligible companies. You can create custom offers for
+                  companies that haven’t subscribed yet.
                 </p>
               ) : null}
               <SearchSelectField
@@ -351,7 +380,7 @@ export function CustomOffer({
                                     options={[
                                       ...plans[key].map((t) => ({
                                         value: t.optionId,
-                                        label: `${t.name} · ${formatMoney(t.priceMinor)}`,
+                                        label: `${t.name}, ${formatMoney(t.priceMinor)} per month`,
                                       })),
                                       { value: CUSTOM, label: "Custom amount" },
                                     ]}
@@ -361,11 +390,11 @@ export function CustomOffer({
                                   <TextField
                                     control={form.control}
                                     name={`lines.${key}.amount`}
-                                    label="Amount per month"
+                                    label="Monthly amount"
                                     icon={DollarSign}
                                     required
                                     inputMode="decimal"
-                                    placeholder="249"
+                                    placeholder="249.00"
                                   />
                                 ) : null}
                               </>
@@ -396,7 +425,7 @@ export function CustomOffer({
 
               <FormAlert>{failure}</FormAlert>
 
-              <SubmitButton pending={form.formState.isSubmitting}>Generate link</SubmitButton>
+              <SubmitButton pending={form.formState.isSubmitting}>Generate payment link</SubmitButton>
             </form>
           </Form>
         )}
@@ -437,15 +466,15 @@ function Sent({
         </ul>
         {offer.emailed ? (
           <p>
-            Emailed to <span className="font-medium">{offer.emailedTo.join(", ")}</span>.
+            Offer emailed to <span className="font-medium">{offer.emailedTo.join(", ")}</span>.
           </p>
         ) : (
           <p className="text-destructive">
-            The offer was created, but the email couldn’t be sent. Share the link below.
+            We created the offer but couldn’t send the email. Share the payment link below.
           </p>
         )}
         {offer.expiresAt ? (
-          <p className="text-muted-foreground">Link expires {longDate(offer.expiresAt)}.</p>
+          <p className="text-muted-foreground">This link expires on {longDate(offer.expiresAt)}.</p>
         ) : null}
       </div>
 

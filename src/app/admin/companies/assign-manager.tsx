@@ -38,6 +38,7 @@ import {
 } from "@/components/ui/select";
 import { toast } from "@/components/ui/toast";
 import { adminApi, type ManagerOption } from "@/lib/admin";
+import { ApiError } from "@/lib/http";
 
 /** Both sides of the popup at one height, so the name and the picker line up. */
 const NAME_CHIP = "inline-flex h-8 max-w-full items-center px-3 text-sm font-medium";
@@ -97,7 +98,7 @@ export function AssignManager({
 
   async function onSave() {
     if (!manager) {
-      setFailure("Pick a manager first.");
+      setFailure(replacing ? "Select a new accounting manager." : "Select an accounting manager.");
       return;
     }
     setFailure(null);
@@ -113,11 +114,18 @@ export function AssignManager({
           ? ""
           : ` ${canceledMeetings} upcoming ${canceledMeetings === 1 ? "meeting was" : "meetings were"} canceled.`;
       toast.success(
-        `${managers.find((m) => String(m.userId) === manager)?.name ?? "The new accounting manager"} now manages this company.${canceled}`,
+        `${managers.find((m) => String(m.userId) === manager)?.name ?? "The new accounting manager"} is now the accounting manager for ${companyName ?? "this company"}.${canceled}`,
       );
       router.refresh();
     } catch (err) {
-      setFailure(err instanceof Error ? err.message : "Couldn't save. Try again.");
+      console.error(err);
+      setFailure(
+        err instanceof ApiError && err.code === "INACTIVE_ACCOUNTING_MANAGER"
+          ? "Select an active accounting manager."
+          : replacing
+            ? "We couldn’t reassign the accounting manager. Try again."
+            : "We couldn’t assign the accounting manager. Try again.",
+      );
     } finally {
       setPending(false);
     }
@@ -182,7 +190,7 @@ export function AssignManager({
               the title as a chip. */}
           <DialogHeader className="-mx-4 -mt-4 flex-row flex-wrap items-center rounded-t-xl border-b bg-muted/50 p-4 pr-12">
             <DialogTitle>
-              {replacing ? "Reassign accounting manager" : "Assign accounting manager"}
+              {replacing ? "Reassign an accounting manager" : "Assign an accounting manager"}
             </DialogTitle>
             {companyName ? (
               <DialogDescription asChild>
@@ -196,7 +204,7 @@ export function AssignManager({
             ready={Boolean(manager)}
             from={
               <Side
-                label={replacing ? "Current AM" : undefined}
+                label={replacing ? "Current accounting manager" : undefined}
                 avatar={
                   current ? (
                     <Face
@@ -224,7 +232,7 @@ export function AssignManager({
                   }
                 >
                   <span className="truncate">
-                    {current?.name ?? "No accounting manager"}
+                    {current?.name ?? "No accounting manager assigned"}
                   </span>
                 </span>
                 {current?.inactive ? (
@@ -234,7 +242,7 @@ export function AssignManager({
             }
             to={
               <Side
-                label={replacing ? "New AM" : undefined}
+                label={replacing ? "New accounting manager" : undefined}
                 avatar={
                   // Keyed by person, so each one browsed to settles in fresh.
                   <Settle key={shown?.userId ?? "nobody"}>
@@ -263,7 +271,7 @@ export function AssignManager({
                     // An outline button, so it reads as something to press.
                     className={`${NAME_CHIP} rounded-lg border-border bg-background shadow-xs hover:bg-muted aria-expanded:bg-muted data-placeholder:text-foreground`}
                   >
-                    <SelectValue placeholder="Choose AM" />
+                    <SelectValue placeholder="Select an accounting manager" />
                   </SelectTrigger>
                   <SelectContent position="popper" align="center">
                     {/* The VALUE is the user id — that is what the write takes.
@@ -287,19 +295,20 @@ export function AssignManager({
 
           {replacing ? (
             <div className="space-y-3 rounded-xl border border-border bg-muted p-4 text-sm">
-              <p className="text-muted-foreground">After reassigning</p>
+              <p className="text-muted-foreground">What happens after reassignment</p>
               <ul className="space-y-2.5">
                 <li className="flex gap-3">
                   <Folder aria-hidden className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
-                  The company’s projects, specialists and documents move to the
-                  new manager.
+                  The company’s projects, specialists, and documents will move to
+                  the new accounting manager.
                 </li>
                 <li className="flex gap-3">
                   <MessageSquare
                     aria-hidden
                     className="mt-0.5 size-4 shrink-0 text-muted-foreground"
                   />
-                  The client starts a new chat with the new manager.
+                  The client will start a new chat with the new accounting
+                  manager.
                 </li>
               </ul>
             </div>

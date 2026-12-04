@@ -50,6 +50,8 @@ export class ApiError extends Error {
      * can put the message on the offending field instead.
      */
     readonly fields?: Record<string, string>,
+    /** The backend's `error.details`, e.g. which service a price was refused for. */
+    readonly details?: Record<string, unknown>,
   ) {
     super(message);
     this.name = "ApiError";
@@ -150,7 +152,12 @@ async function unwrap<T>(res: Response): Promise<T> {
   let body: {
     data?: unknown;
     message?: string;
-    error?: { code?: string; message?: string; fields?: Record<string, string> };
+    error?: {
+      code?: string;
+      message?: string;
+      fields?: Record<string, string>;
+      details?: Record<string, unknown>;
+    };
   } | null = null;
   try {
     body = raw ? JSON.parse(raw) : null;
@@ -183,6 +190,7 @@ async function unwrap<T>(res: Response): Promise<T> {
       res.status,
       error?.code,
       error?.fields,
+      error?.details,
     );
   }
 

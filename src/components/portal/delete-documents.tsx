@@ -490,7 +490,7 @@ export function HoldDeleteDialog({
     setPending(true);
     try {
       await onDelete();
-      toast.success(`${name} deleted.`);
+      toast.success(`${name} was deleted.`);
       if (after) {
         // Replace, not push: Back shouldn't land on a page that's gone. No
         // refresh() either — it re-renders the current (deleted) route and
@@ -501,9 +501,8 @@ export function HoldDeleteDialog({
         router.refresh();
       }
     } catch (err) {
-      toast.error(
-        err instanceof Error && err.message ? err.message : `${name} couldn't be deleted.`,
-      );
+      console.error(err);
+      toast.error(`We couldn’t delete ${name}. Try again.`);
       onOpenChange(false);
     }
     setPending(false);
@@ -549,7 +548,7 @@ export function HoldDeleteDialog({
         <DialogFooter className="sm:grid sm:grid-cols-2">
           {/* First in the DOM so the reversed phone stack puts it under the buttons. */}
           <p className="text-right text-xs text-muted-foreground sm:order-last sm:col-span-2">
-            Press and hold for 2 seconds, or hold Space.
+            Press and hold for 2 seconds, or hold the Space bar.
           </p>
           <Button
             variant="outline"

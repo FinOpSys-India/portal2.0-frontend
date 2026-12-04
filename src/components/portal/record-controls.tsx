@@ -125,6 +125,7 @@ function ActiveSwitch({
   name,
   inactive,
   warning,
+  unavailable,
   onSave,
   compact = false,
   leaveTo,
@@ -133,6 +134,8 @@ function ActiveSwitch({
   inactive: boolean;
   /** A sentence, centered; or a laid-out note, shown as it is. */
   warning: React.ReactNode;
+  /** The toast when the server has no status route yet, e.g. "Company status changes are currently unavailable." */
+  unavailable: string;
   onSave: (active: boolean) => Promise<void>;
   /** A table row's icon button instead of the labeled switch. */
   compact?: boolean;
@@ -152,7 +155,14 @@ function ActiveSwitch({
       if (!active && leaveTo) router.push(leaveTo);
       else router.refresh();
     } catch (err) {
-      toast.error(failure(err, `${name} couldn't be changed.`));
+      console.error(err);
+      toast.error(
+        err instanceof ApiError && err.status === 404
+          ? unavailable
+          : active
+            ? `We couldn’t reactivate ${name}. Try again.`
+            : `We couldn’t make ${name} inactive. Try again.`,
+      );
     } finally {
       setPending(false);
     }
@@ -268,11 +278,12 @@ export function StaffActiveSwitch({
     <ActiveSwitch
       name={name}
       inactive={inactive}
-      warning={`${name} won’t be able to sign in or be assigned to anything. Their name stays on past work as “${name} (inactive)”. ${
+      warning={`${name} will lose sign-in access and can no longer receive assignments. Past work will show their name with the label “inactive.” ${
         manager
-          ? "Their companies need a new accounting manager, which you assign."
-          : "Their companies need a new specialist, which each company’s accounting manager assigns."
+          ? "Assign a new accounting manager to each of their companies."
+          : "Each company’s accounting manager must assign a new specialist."
       }`}
+      unavailable="Staff status changes are currently unavailable."
       onSave={(active) => adminApi.setStaffActive(userId, active, manager)}
     />
   );
@@ -303,24 +314,25 @@ export function CompanyActiveSwitch({
       compact={compact}
       leaveTo={leaveTo}
       warning={<CompanyInactiveNote />}
+      unavailable="Company status changes are currently unavailable."
       onSave={(active) => setCompanyActive(companyId, active)}
     />
   );
 }
 
-/** What a company's Inactive does, one line each, under "While inactive". */
+/** What a company's Inactive does, one line each, under "While the company is inactive". */
 function CompanyInactiveNote() {
   const lines = [
     {
       icon: Lock,
-      text: "Projects, tasks, documents and chat are frozen. No one can open or download them, including the client’s team.",
+      text: "Everyone, including the client’s team, loses access to projects, tasks, documents, and chat.",
     },
-    { icon: CirclePause, text: "Billing is paused." },
-    { icon: Undo2, text: "Nothing is deleted. You can make it active again anytime." },
+    { icon: CirclePause, text: "Billing pauses." },
+    { icon: Undo2, text: "You can restore access by reactivating the company." },
   ];
   return (
     <div className="space-y-3 rounded-xl border border-border bg-muted p-4 text-sm">
-      <p className="text-muted-foreground">While inactive</p>
+      <p className="text-muted-foreground">While the company is inactive</p>
       <ul className="space-y-2.5">
         {lines.map(({ icon: Icon, text }) => (
           <li key={text} className="flex gap-3">
@@ -351,6 +363,7 @@ export function ProjectActiveSwitch({
       inactive={inactive}
       compact={compact}
       warning="It moves to the Inactive tab and becomes read-only: its tasks and documents still open, but nothing on it can be changed until you make it active again. Nothing is deleted."
+      unavailable="Project status changes are currently unavailable."
       onSave={(active) => setProjectActive(projectId, active)}
     />
   );
@@ -533,7 +546,7 @@ function CompanySubject({
     services === 0
       ? "No active services"
       : plural(services, "active service"),
-    billingDate ? `Next billing ${billingDate}` : null,
+    billingDate ? `Next billing date: ${billingDate}` : null,
   ]
     .filter(Boolean)
     .join(" · ");
@@ -562,36 +575,34 @@ function CompanyDeleteWarning({
   services: number;
   counts: CompanyCounts | null;
 }) {
-  const tiles: [string, number | undefined][] = [
-    ["Projects", counts?.projects],
-    ["Tasks", counts?.tasks],
-    ["Documents", counts?.documents],
-    ["Chat history", undefined],
+  // "3 projects" once counted, the bare label until then.
+  const tiles = [
+    counts ? plural(counts.projects, "project") : "Projects",
+    counts ? plural(counts.tasks, "task") : "Tasks",
+    counts ? plural(counts.documents, "document") : "Documents",
+    "Chat history",
   ];
   return (
     <>
       <div className="space-y-3 rounded-xl border border-border bg-muted p-4">
         <p>This permanently deletes</p>
         <ul className="grid grid-cols-2 gap-2">
-          {tiles.map(([item, count]) => (
+          {tiles.map((item) => (
             <li
               key={item}
-              className="flex items-baseline gap-2 rounded-lg bg-card px-3 py-2 text-foreground"
+              className="flex items-baseline gap-2 rounded-lg bg-card px-3 py-2 text-foreground tabular-nums"
             >
-              {count === undefined ? null : (
-                <span className="font-semibold tabular-nums">{count}</span>
-              )}
               {item}
             </li>
           ))}
         </ul>
-        {services > 0 ? <p>Active services end and billing stops.</p> : null}
+        {services > 0 ? <p>Active services will end and billing will stop.</p> : null}
       </div>
       <p className="flex gap-3 rounded-xl bg-destructive/10 p-4 text-foreground">
         <TriangleAlert aria-hidden className="mt-0.5 size-4 shrink-0 text-destructive" />
         <span>
-          Everyone loses access, including the accounting manager and
-          specialist. <strong className="font-semibold">This can’t be undone.</strong>
+          Everyone will lose access, including assigned staff.{" "}
+          <strong className="font-semibold">This action can’t be undone.</strong>
         </span>
       </p>
     </>
