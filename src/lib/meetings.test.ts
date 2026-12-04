@@ -214,7 +214,7 @@ assert.equal(
     "2026-11-24T09:00:00.000Z",
     "America/New_York",
   ),
-  "Tue, Nov 24, 2026 · 3:30 – 4:00 AM EST",
+  "Tue, Nov 24, 2026 · 3:30 – 4:00 AM ET",
   "a US reader sees the same instant in their own time",
 );
 assert.equal(zoneName(new Date("2026-11-24T08:30:00Z"), "Asia/Dubai"), "GST");
@@ -373,7 +373,7 @@ assert.deepEqual(noteTarget(m, "customer"), {
 
 /* ---------------------------------------------------------- meetingLabel -- */
 
-assert.equal(meetingLabel(meeting({ status: "REQUESTED" }), "manager"), "Reply Needed");
+assert.equal(meetingLabel(meeting({ status: "REQUESTED" }), "manager"), "Reply needed");
 assert.equal(
   meetingLabel(meeting({ status: "REQUESTED", canEdit: false }), "customer"),
   "Requested",
@@ -392,14 +392,14 @@ const movePending = {
 };
 assert.equal(meeting(movePending).reschedule?.reason, "Clash");
 assert.equal(meeting(movePending).reschedule?.by, CUSTOMER.name ?? CUSTOMER.email);
-assert.equal(meetingLabel(meeting({ ...movePending, canRespondToReschedule: true }), "manager"), "Reply Needed");
-assert.equal(meetingLabel(meeting({ ...movePending, canWithdrawReschedule: true }), "customer"), "New Time Requested");
+assert.equal(meetingLabel(meeting({ ...movePending, canRespondToReschedule: true }), "manager"), "Reply needed");
+assert.equal(meetingLabel(meeting({ ...movePending, canWithdrawReschedule: true }), "customer"), "New time requested");
 assert.equal(meeting({ status: "SCHEDULED" }).reschedule, null);
 assert.equal(parseMeetingNote("x [[meeting:12:rescheduleDeclined]]")?.event, "rescheduleDeclined");
 assert.equal(parseMeetingNote("x [[meeting:12:reschedule]]")?.event, "reschedule");
 assert.equal(
   meetingLabel(meeting({ status: "SCHEDULED", canRespond: true }), "customer"),
-  "Reply Needed",
+  "Reply needed",
 );
 assert.equal(
   meetingLabel(
@@ -467,7 +467,7 @@ assert.deepEqual(
 );
 assert.deepEqual(lapsedGroups.past.map((x) => x.id), ["30"]);
 assert.equal(meetingLabel(lapsed, "manager", now), "Expired");
-assert.equal(meetingLabel(stillOpen, "manager", now), "Reply Needed");
+assert.equal(meetingLabel(stillOpen, "manager", now), "Reply needed");
 
 /* ------------------------------------------- does a note fit its meeting? -- */
 

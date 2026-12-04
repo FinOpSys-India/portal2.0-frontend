@@ -28,7 +28,7 @@ export default async function AdminLayout({
       }
     >
       <ReassignNotice
-        title="Reassign Accounting Managers"
+        title="Reassign accounting managers"
         description="These companies’ accounting manager is inactive. Assign each one a new accounting manager."
         items={pending}
         hrefBase="/admin/companies/"

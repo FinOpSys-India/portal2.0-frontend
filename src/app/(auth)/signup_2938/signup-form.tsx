@@ -26,7 +26,7 @@ import { cn } from "@/lib/utils";
  * thresholds if the real Bubble rule turns up.
  */
 const LEVELS = [
-  { label: "Too Short", bars: 0, tone: "bg-border" },
+  { label: "Too short", bars: 0, tone: "bg-border" },
   { label: "Weak", bars: 1, tone: "bg-destructive" },
   { label: "Medium", bars: 2, tone: "bg-amber-500" },
   { label: "Strong", bars: 3, tone: "bg-success" },
@@ -113,7 +113,7 @@ export function SignupForm({ invite }: { invite: Invite }) {
 
   return (
     <AuthCard>
-      <AuthHeading title="Create Your Account">
+      <AuthHeading title="Create your account">
         Set a password to finish setting up your FinOpSys account.
       </AuthHeading>
 
@@ -126,7 +126,7 @@ export function SignupForm({ invite }: { invite: Invite }) {
           {knownIdentity ? (
             <>
               <StaticField
-                label="Email Address"
+                label="Email address"
                 value={invite.email}
                 icon={Mail}
               />
@@ -141,7 +141,7 @@ export function SignupForm({ invite }: { invite: Invite }) {
               <TextField
                 control={form.control}
                 name="email"
-                label="Email Address"
+                label="Email address"
                 icon={Mail}
                 required
                 type="email"
@@ -153,7 +153,7 @@ export function SignupForm({ invite }: { invite: Invite }) {
                   control={form.control}
                   name="firstName"
                   maxLength={NAME_MAX}
-                  label="First Name"
+                  label="First name"
                   icon={User}
                   required
                   autoComplete="given-name"
@@ -162,7 +162,7 @@ export function SignupForm({ invite }: { invite: Invite }) {
                   control={form.control}
                   name="lastName"
                   maxLength={NAME_MAX}
-                  label="Last Name"
+                  label="Last name"
                   required
                   autoComplete="family-name"
                 />
@@ -209,7 +209,7 @@ export function SignupForm({ invite }: { invite: Invite }) {
           <PasswordField
             control={form.control}
             name="confirm"
-            label="Confirm Password"
+            label="Confirm password"
             icon={Lock}
             required
             autoComplete="new-password"
@@ -219,7 +219,7 @@ export function SignupForm({ invite }: { invite: Invite }) {
           <FormAlert>{failure}</FormAlert>
 
           <SubmitButton pending={form.formState.isSubmitting}>
-            Create Account
+            Create account
           </SubmitButton>
         </form>
       </Form>

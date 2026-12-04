@@ -8,8 +8,9 @@ import { InitialsAvatar } from "@/components/admin/initials-avatar";
 import { StaffActiveSwitch } from "@/components/portal/record-controls";
 import { adminApi } from "@/lib/admin";
 import { countryLabel } from "@/lib/company";
+import { displayPhone } from "@/lib/phone";
 
-export const metadata: Metadata = { title: "Accounting Manager" };
+export const metadata: Metadata = { title: "Accounting manager" };
 
 /**
  * Accounting manager detail. Phone and address show a dash until the backend
@@ -50,19 +51,19 @@ export default async function AccountingManagerDetailPage({
       </div>
 
       <div className="grid grid-cols-1 gap-6">
-        <DetailSection title="General Information">
-          <DetailRow label="Full Name" value={manager.name} />
+        <DetailSection title="General information">
+          <DetailRow label="Full name" value={manager.name} />
           <DetailRow
-            label="Email Address"
+            label="Email address"
             value={
               manager.email && (
                 <CopyText value={manager.email} label="Copy email address" />
               )
             }
           />
-          <DetailRow label="Phone Number" value={manager.phone} />
+          <DetailRow label="Phone number" value={displayPhone(manager.phone)} />
           <div>
-            <dt className="text-sm text-muted-foreground">Assigned Companies</dt>
+            <dt className="text-sm text-muted-foreground">Assigned companies</dt>
             <dd className="mt-1">
               <ChipsCell items={manager.companies} />
             </dd>
@@ -73,7 +74,7 @@ export default async function AccountingManagerDetailPage({
           <DetailRow label="Address" value={manager.addressLine1} />
           <DetailRow label="City" value={manager.city} />
           <DetailRow label="State" value={manager.state} />
-          <DetailRow label="ZIP Code" value={manager.zip} />
+          <DetailRow label="ZIP code" value={manager.zip} />
           <DetailRow label="Country" value={countryLabel(manager.country)} />
         </DetailSection>
       </div>

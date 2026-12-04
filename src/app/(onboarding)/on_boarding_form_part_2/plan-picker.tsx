@@ -71,7 +71,7 @@ export function PlanPicker({
   // at nothing would otherwise disable the button on a valid selection.
   const empty = !bookkeeping && !taxes && !selection.payroll;
 
-  // Live preview of what Add Payroll would cost, before it is added.
+  // Live preview of what Add payroll would cost, before it is added.
   const previewPayroll = payrollTotal(
     Number(employees) || 0,
     Number(contractors) || 0,
@@ -135,7 +135,7 @@ export function PlanPicker({
         </BackLink>
       </div>
 
-      <AuthHeading title="Your Plan">
+      <AuthHeading title="Your plan">
         Pick the services you need. Change them any time.
       </AuthHeading>
 
@@ -171,7 +171,7 @@ export function PlanPicker({
             <div className="rounded-xl border border-border p-4">
               <div className="grid gap-4 sm:grid-cols-2">
                 <div className="grid grid-cols-1 gap-2">
-                  <Label htmlFor="employees">W-2 Employees</Label>
+                  <Label htmlFor="employees">W-2 employees</Label>
                   <Input
                     id="employees"
                     inputMode="numeric"
@@ -183,7 +183,7 @@ export function PlanPicker({
                   />
                 </div>
                 <div className="grid grid-cols-1 gap-2">
-                  <Label htmlFor="contractors">1099 Contractors</Label>
+                  <Label htmlFor="contractors">1099 contractors</Label>
                   <Input
                     id="contractors"
                     inputMode="numeric"
@@ -225,7 +225,7 @@ export function PlanPicker({
                       : "border-primary bg-primary text-primary-foreground hover:bg-primary/90",
                   )}
                 >
-                  {selection.payroll ? "Added" : "Add Payroll"}
+                  {selection.payroll ? "Added" : "Add payroll"}
                 </button>
               </div>
             </div>
@@ -266,7 +266,7 @@ export function PlanPicker({
 
         <aside className="lg:sticky lg:top-8">
           <div className="rounded-xl border border-border p-5">
-            <h2 className="text-sm font-semibold">Order Summary</h2>
+            <h2 className="text-sm font-semibold">Order summary</h2>
 
             {empty ? (
               <p className="mt-4 text-sm text-muted-foreground">
@@ -302,7 +302,7 @@ export function PlanPicker({
             )}
 
             <div className="mt-5 flex items-baseline justify-between border-t border-border pt-4">
-              <span className="text-sm font-medium">Monthly Total</span>
+              <span className="text-sm font-medium">Monthly total</span>
               <span className="text-xl font-bold tabular-nums">
                 {formatMoney(total, catalog.currency)}
                 <span className="text-sm font-normal text-muted-foreground">
@@ -315,7 +315,7 @@ export function PlanPicker({
 
             <div className="mt-4">
               <SubmitButton pending={pending} disabled={empty}>
-                Get Started
+                Get started
               </SubmitButton>
             </div>
 
@@ -333,7 +333,7 @@ export function PlanPicker({
 
 /**
  * The custom-plan request, shared by the two places that file one: the sidebar
- * card and the "Talk to Us" line under the tax tiers.
+ * card and the "Talk to us" line under the tax tiers.
  *
  * One request, one confirmation, one failure — a screen where the same ask has
  * two behaviors depending on which sentence it was asked from is a screen
@@ -410,7 +410,7 @@ function CustomPlanCard({ companyId }: { companyId: string }) {
 
   return (
     <div className="mt-4 rounded-xl border border-border p-5">
-      <h2 className="text-sm font-semibold">Custom Plan</h2>
+      <h2 className="text-sm font-semibold">Custom plan</h2>
       <p className="mt-1 text-sm text-muted-foreground">
         Our team will help you customize your requirements. Book a sales call
         and we&rsquo;ll price it around you.
@@ -429,7 +429,7 @@ function CustomPlanCard({ companyId }: { companyId: string }) {
         onClick={send}
         disabled={pending}
       >
-        {pending ? "Sending…" : "Connect with Us"}
+        {pending ? "Sending…" : "Connect with us"}
       </Button>
 
       <CustomPlanDialog open={open} onOpenChange={setOpen} />
@@ -456,7 +456,7 @@ function TalkToUs({ companyId }: { companyId: string }) {
           disabled={pending}
           className="rounded-xs font-medium text-primary underline-offset-4 transition-colors duration-150 hover:underline focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/30 disabled:opacity-60"
         >
-          {pending ? "Sending…" : "Talk to Us"}
+          {pending ? "Sending…" : "Talk to us"}
         </button>{" "}
         about custom pricing.
       </p>

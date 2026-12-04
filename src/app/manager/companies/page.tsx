@@ -85,7 +85,7 @@ export default async function ManagerCompaniesPage({
       empty="No companies assigned to you yet."
       columns={[
         {
-          header: "Company Name",
+          header: "Company name",
           wrap: true,
           // A checklist, like every other place a list is narrowed by company:
           // picking three companies is one filter, where Contains can only ask
@@ -100,12 +100,12 @@ export default async function ManagerCompaniesPage({
           ),
         },
         {
-          header: "Company Owner",
+          header: "Company owner",
           sortValue: (row) => row.owner,
           cell: (row) => <PersonCell name={row.owner} avatarUrl={row.ownerAvatarUrl} />,
         },
         {
-          header: "Active Services",
+          header: "Active services",
           sortValue: (row) => row.activeServices.join(", "),
           filter: "list",
           filterValues: (row) => row.activeServices,
@@ -113,7 +113,7 @@ export default async function ManagerCompaniesPage({
         },
         {
           // Blank until a subscription starts, same as 1.0.
-          header: "Next Billing Date",
+          header: "Next billing date",
           filter: "date",
           sortValue: (row) => dateKey(row.billingDate),
           cell: (row) => (
@@ -121,7 +121,7 @@ export default async function ManagerCompaniesPage({
           ),
         },
         {
-          header: "Team Members",
+          header: "Team members",
           // Searched by NAME: the question asked of this column is "which
           // companies is Dana on?", never "which have at least four faces".
           // The cell is an avatar stack, so the names come over separately.
@@ -131,7 +131,7 @@ export default async function ManagerCompaniesPage({
           cell: (row) => <AvatarStack people={row.teamMembers} />,
         },
         {
-          header: "Assigned Specialists",
+          header: "Assigned specialists",
           wrap: true,
           // Names once staffed, an Assign button until then. Nothing to order
           // by either way.
@@ -147,7 +147,7 @@ export default async function ManagerCompaniesPage({
                 {/* A specialist made Inactive (Nov 17) is still named, marked
                     "(inactive)", until the manager reassigns the company. */}
                 {row.inactiveSpecialists.length > 0 ? (
-                  <Badge variant="destructive">Needs Reassignment</Badge>
+                  <Badge variant="destructive">Needs reassignment</Badge>
                 ) : null}
               </span>
             ),

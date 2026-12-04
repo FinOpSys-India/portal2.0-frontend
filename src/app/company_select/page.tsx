@@ -13,7 +13,7 @@ import { api, unpaidCompanyIds } from "@/lib/api";
 import { customerApi } from "@/lib/customer";
 import { myProfile } from "@/lib/portal";
 
-export const metadata: Metadata = { title: "Select Workspace – FinOpSys" };
+export const metadata: Metadata = { title: "Select workspace – FinOpSys" };
 
 /**
  * Workspace picker, the landing route after a verified OTP.
@@ -83,9 +83,9 @@ export default async function WorkspaceSelectPage() {
     return (
       <AuthShell>
         <AuthCard>
-          <AuthHeading title="No Workspaces Yet">
+          <AuthHeading title="No workspaces yet">
             Your account isn&apos;t linked to a company yet. Ask whoever invited you to
-            give you access, then log in again.
+            give you access, then sign in again.
           </AuthHeading>
         </AuthCard>
       </AuthShell>
@@ -98,7 +98,7 @@ export default async function WorkspaceSelectPage() {
           set by an admin shows up without a reload. */}
       <LiveRefresh />
       <AuthCard>
-        <AuthHeading title="Select Workspace">
+        <AuthHeading title="Select workspace">
           Choose a company to continue.
         </AuthHeading>
 
@@ -133,7 +133,7 @@ export default async function WorkspaceSelectPage() {
                     {workspace.name}
                   </span>
                   {workspace.inactive && <Badge variant="secondary">Inactive</Badge>}
-                  {owes && <Badge variant="destructive">Payment Pending</Badge>}
+                  {owes && <Badge variant="destructive">Payment pending</Badge>}
                   <ChevronRight
                     className="size-4 text-muted-foreground"
                     aria-hidden

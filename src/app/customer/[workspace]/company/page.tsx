@@ -89,7 +89,7 @@ export default async function CompanyPage({
       empty="No companies yet."
       columns={[
         {
-          header: "Company Name",
+          header: "Company name",
           wrap: true,
           // A checklist, like every other place a list is narrowed by company:
           // picking three companies is one filter, where Contains can only ask
@@ -105,20 +105,20 @@ export default async function CompanyPage({
                 <RequestReactivation companyId={row.id} name={row.name} />
               ) : null}
               {unpaid.includes(row.id) && (
-                <Badge variant="destructive">Payment Pending</Badge>
+                <Badge variant="destructive">Payment pending</Badge>
               )}
             </span>
           ),
         },
         {
-          header: "Active Services",
+          header: "Active services",
           sortValue: (row) => row.activeServices.join(", "),
           filter: "list",
           filterValues: (row) => row.activeServices,
           cell: (row) => <ListCell items={row.activeServices} />,
         },
         {
-          header: "Next Billing Date",
+          header: "Next billing date",
           // Sortable but not filterable: a customer reads their own handful of
           // companies, and nobody narrows that list by when the next invoice
           // falls.
@@ -130,7 +130,7 @@ export default async function CompanyPage({
             ),
         },
         {
-          header: "Team Members",
+          header: "Team members",
           // Searched by NAME, not by headcount: the question anyone asks of
           // this column is "which company is Dana on?". The cell is an avatar
           // stack, so the names have to be handed over separately.

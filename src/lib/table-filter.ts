@@ -12,6 +12,8 @@
  * do, the parsed filters below are what gets forwarded instead.
  */
 
+import { plural } from "@/lib/utils";
+
 /**
  * How a column's values compare. Decides which operators the bar offers.
  *
@@ -368,5 +370,5 @@ function fold(value: string | number): string {
  */
 export function countLabel(count: number, noun: string): string {
   const one = noun.replace(/ies$/, "y").replace(/([^s])s$/, "$1");
-  return `${count} ${count === 1 ? one : noun}`;
+  return plural(count, one, noun);
 }

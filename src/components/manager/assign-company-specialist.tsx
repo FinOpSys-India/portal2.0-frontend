@@ -154,7 +154,7 @@ export function AssignCompanySpecialist({
             variant="ghost"
             size="sm"
             aria-label={`Reassign specialists, now ${assigned.join(", ")}`}
-            title="Reassign Specialists"
+            title="Reassign specialists"
             // Wraps: four or five names ran past the table's card (Dec 2).
             // `shrink min-w-0` too: a button is `shrink-0`, so without them it
             // kept its one-line width and the names never wrapped.
@@ -185,8 +185,8 @@ export function AssignCompanySpecialist({
         <DialogHeader>
           <DialogTitle>
             {assigned.length > 0
-              ? `Reassign Specialists for ${companyName}`
-              : `Assign Specialists to ${companyName}`}
+              ? `Reassign specialists for ${companyName}`
+              : `Assign specialists to ${companyName}`}
           </DialogTitle>
           <DialogDescription>
             The company’s open projects move to whoever you choose. Completed

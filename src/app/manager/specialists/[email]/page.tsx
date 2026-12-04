@@ -21,6 +21,7 @@ import {
   scoped,
   type SpecialistTask,
 } from "@/lib/manager";
+import { displayPhone } from "@/lib/phone";
 import { isOpenProject, lockInactive } from "@/lib/portal";
 
 const COLUMNS: SortableColumn<SpecialistTask>[] = [
@@ -38,7 +39,7 @@ const COLUMNS: SortableColumn<SpecialistTask>[] = [
     className: "w-[484px]",
     sortValue: (task) => task.description,
   },
-  { header: "Project Name", sortValue: (task) => task.project },
+  { header: "Project name", sortValue: (task) => task.project },
   {
     header: "Deadline",
     sortValue: (task) => parseDeadline(task.deadline).getTime(),
@@ -109,7 +110,7 @@ export default async function ManagerSpecialistPage({
     // Full height, so the two columns run the length of the page instead of
     // stopping wherever the shorter one happens to end.
     <div className="flex h-full flex-col">
-      <PageHeader title="Specialist Details" description={specialist.name} />
+      <PageHeader title="Specialist details" description={specialist.name} />
 
       <div className="grid min-h-0 flex-1 grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
         <section className="overflow-hidden rounded-xl border border-border bg-card">
@@ -186,10 +187,10 @@ export default async function ManagerSpecialistPage({
           </section>
 
           {/* Takes the rest of the rail, so the panel ends where the page does. */}
-          <DetailSection title="Personal Details" className="flex-1">
-            <DetailRow label="Full Name" value={specialist.name} />
-            <DetailRow label="Email Address" value={specialist.email} />
-            <DetailRow label="Phone Number" value={specialist.phone} />
+          <DetailSection title="Personal details" className="flex-1">
+            <DetailRow label="Full name" value={specialist.name} />
+            <DetailRow label="Email address" value={specialist.email} />
+            <DetailRow label="Phone number" value={displayPhone(specialist.phone)} />
             <DetailRow label="Address" value={specialist.address} />
           </DetailSection>
         </div>

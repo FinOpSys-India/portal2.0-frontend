@@ -28,8 +28,10 @@ import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/components/ui/toast";
 import { ApiError } from "@/lib/http";
 import {
+  formatClock,
   formatWhen,
   zoneLongName,
+  zoneName,
   meetingNote,
   meetingStart,
   meetingsApi,
@@ -86,10 +88,6 @@ const API_FIELD: Record<string, string> = {
 
 const ymd = (d: Date) => format(d, "yyyy-MM-dd");
 
-function clock(iso: string, timeZone: string) {
-  return new Intl.DateTimeFormat("en-US", { timeZone, hour: "numeric", minute: "2-digit" }).format(new Date(iso));
-}
-
 /** HH:mm in the reader's own zone, for a slot the manager picks. */
 function localTime(iso: string) {
   return format(new Date(iso), "HH:mm");
@@ -102,7 +100,7 @@ function localTime(iso: string) {
  * (Siddharth, Nov 22: "full view", after Calendly).
  *
  * The customer only ever picks from the manager's free times; the API refuses
- * anything else. The manager may pick any hour — "Other Time" — and the API
+ * anything else. The manager may pick any hour — "Other time" — and the API
  * refuses only a clash.
  */
 export function BookingView(props: Props) {
@@ -301,13 +299,13 @@ export function BookingView(props: Props) {
 
   const today = startOfToday();
   const durations = schedule ? [15, 30, 45, 60] : [30, 60];
-  const chosen = schedule ? (time ? format(new Date(`2000-01-01T${time}`), "h:mm a") : "") : slot ? clock(slot.startAt, timeZone) : "";
+  const chosen = schedule ? (time ? format(new Date(`2000-01-01T${time}`), "h:mm a") : "") : slot ? formatClock(slot.startAt, timeZone) : "";
   const other = schedule ? person?.name : props.manager.name;
   const withWhom = other ? ` · with ${other}` : "";
   const summary = slot
     ? `${formatWhen(slot.startAt, slot.endAt, timeZone)}${withWhom}`
     : date && chosen
-      ? `${format(date, "EEE, MMM d, yyyy")} · ${chosen} · ${duration} min${withWhom}`
+      ? `${format(date, "EEE, MMM d, yyyy")} · ${chosen} ${zoneName(date, timeZone)} · ${duration} min${withWhom}`
       : date
         ? `Pick a time on ${format(date, "EEE, MMM d")}`
         : "Pick a day, then a time";
@@ -335,7 +333,7 @@ export function BookingView(props: Props) {
               <InitialsAvatar name={props.manager.name} />
               <div className="grid">
                 <span className="text-sm font-semibold">{props.manager.name}</span>
-                <span className="text-xs text-muted-foreground">Accounting Manager</span>
+                <span className="text-xs text-muted-foreground">Accounting manager</span>
               </div>
             </div>
           )}
@@ -475,7 +473,7 @@ export function BookingView(props: Props) {
         {/* Day */}
         <section aria-labelledby="booking-day" className="flex min-w-0 flex-[2_1_22rem] flex-col gap-3 border-border p-6 lg:border-r">
           <h2 id="booking-day" tabIndex={-1} className="text-base font-semibold focus-visible:outline-none">
-            Select a Date
+            Select a date
           </h2>
           <Calendar
             id="booking-date"
@@ -539,7 +537,7 @@ export function BookingView(props: Props) {
                       on ? "bg-primary text-primary-foreground" : "bg-card text-primary hover:bg-primary/5",
                     )}
                   >
-                    {clock(s.startAt, timeZone)}
+                    {formatClock(s.startAt, timeZone)}
                   </button>
                 );
               })}
@@ -548,7 +546,7 @@ export function BookingView(props: Props) {
 
           {schedule ? (
             <div className="mt-2 grid gap-2">
-              <Label htmlFor="booking-time">{slots?.length ? "Other Time" : "Time"}</Label>
+              <Label htmlFor="booking-time">{slots?.length ? "Other time" : "Time"}</Label>
               <Input
                 id="booking-time"
                 type="time"
@@ -581,7 +579,7 @@ export function BookingView(props: Props) {
           {/* No Microsoft, no Teams meeting to create: nothing to schedule yet. */}
           <Button type="submit" disabled={busy || (schedule && !teamsReady)}>
             {busy ? <Spinner /> : null}
-            {schedule ? "Schedule" : "Send Request"}
+            {schedule ? "Schedule" : "Send request"}
           </Button>
         </div>
       </div>

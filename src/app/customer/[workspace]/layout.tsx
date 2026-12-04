@@ -77,7 +77,7 @@ export default async function CustomerLayout({
    */
   const body = workspace.inactive ? (
     <div className="grid grid-cols-1 gap-6">
-      <PageHeader title="Company Details" description={workspace.name} />
+      <PageHeader title="Company details" description={workspace.name} />
       <FrozenNotice>
         This company is inactive, so nothing under it can be opened until an
         administrator makes it active again.

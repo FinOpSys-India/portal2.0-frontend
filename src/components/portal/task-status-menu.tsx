@@ -195,7 +195,7 @@ function ReviewDialog({
         }}
       >
         <DialogHeader>
-          <DialogTitle>{move.label} Task</DialogTitle>
+          <DialogTitle>{move.label} task</DialogTitle>
           <DialogDescription>
             {required
               ? `${name} goes back to In progress. Tell the specialist what needs to change.`
@@ -233,7 +233,7 @@ export function ReviewNoteRow({
   if (!review) return null;
   return (
     <div>
-      <dt className="text-sm text-muted-foreground">Review Note</dt>
+      <dt className="text-sm text-muted-foreground">Review note</dt>
       <dd className="mt-0.5 text-sm whitespace-pre-line wrap-anywhere">
         {review.note}
       </dd>

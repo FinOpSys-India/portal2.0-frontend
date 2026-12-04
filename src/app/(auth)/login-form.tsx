@@ -45,14 +45,14 @@ export function LoginForm() {
           `&email=${encodeURIComponent(challenge.maskedEmail)}`,
       );
     } catch (err) {
-      setFailure(err instanceof Error ? err.message : "Couldn't log you in. Try again.");
+      setFailure(err instanceof Error ? err.message : "Couldn't sign you in. Try again.");
     }
   }
 
   return (
     <AuthCard>
-      <AuthHeading title="Log In">
-        Log in to access your FinOpSys account
+      <AuthHeading title="Sign in">
+        Sign in to access your FinOpSys account
       </AuthHeading>
 
       <Form {...form}>
@@ -60,7 +60,7 @@ export function LoginForm() {
           <TextField
             control={form.control}
             name="email"
-            label="Email Address"
+            label="Email address"
             icon={Mail}
             required
             type="email"
@@ -89,7 +89,7 @@ export function LoginForm() {
           <FormAlert>{failure}</FormAlert>
 
           <SubmitButton pending={form.formState.isSubmitting}>
-            Login
+            Sign in
           </SubmitButton>
         </form>
       </Form>

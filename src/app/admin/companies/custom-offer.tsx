@@ -32,7 +32,8 @@ import {
 } from "@/lib/admin";
 import type { PlanCatalog } from "@/lib/billing";
 import { formatMoney, payrollTotal } from "@/lib/plans";
-import { usDate } from "@/lib/portal";
+import { longDate } from "@/lib/dates";
+import { money } from "@/lib/portal";
 import { cn } from "@/lib/utils";
 
 /** Picked from the plan list when the agreed price is none of the catalog's. */
@@ -57,8 +58,8 @@ const SERVICES: { key: OfferService; label: string }[] = [
   { key: "bookkeeping", label: "Bookkeeping" },
   { key: "payroll", label: "Payroll" },
   { key: "taxes", label: "Taxes" },
-  { key: "accountsPayable", label: "Accounts Payable" },
-  { key: "accountsReceivable", label: "Accounts Receivable" },
+  { key: "accountsPayable", label: "Accounts payable" },
+  { key: "accountsReceivable", label: "Accounts receivable" },
   { key: "analytics", label: "Analytics" },
 ];
 
@@ -245,13 +246,13 @@ export function CustomOffer({
       <DialogTrigger asChild>
         <Button size={size} variant={size === "sm" ? "outline" : "default"}>
           <Plus className="size-4" aria-hidden />
-          Create Custom Offer
+          Create custom offer
         </Button>
       </DialogTrigger>
 
       <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-3xl">
         <DialogHeader>
-          <DialogTitle>{sent ? "Custom Offer Sent" : "Create Custom Offer"}</DialogTitle>
+          <DialogTitle>{sent ? "Custom offer sent" : "Create custom offer"}</DialogTitle>
         </DialogHeader>
 
         {sent ? (
@@ -273,7 +274,7 @@ export function CustomOffer({
                 icon={Building2}
                 required
                 placeholder="Select a company"
-                searchPlaceholder="Search by company or customer name"
+                searchPlaceholder="Search by company or client name"
                 disabled={Boolean(companyId)}
                 options={companies.map((c) => ({
                   value: c.id,
@@ -324,7 +325,7 @@ export function CustomOffer({
                                 <TextField
                                   control={form.control}
                                   name={`lines.${key}.employees`}
-                                  label="W-2 Employees"
+                                  label="W-2 employees"
                                   icon={Users}
                                   required
                                   inputMode="numeric"
@@ -332,7 +333,7 @@ export function CustomOffer({
                                 <TextField
                                   control={form.control}
                                   name={`lines.${key}.contractors`}
-                                  label="1099 Contractors"
+                                  label="1099 contractors"
                                   icon={Users}
                                   required
                                   inputMode="numeric"
@@ -360,7 +361,7 @@ export function CustomOffer({
                                   <TextField
                                     control={form.control}
                                     name={`lines.${key}.amount`}
-                                    label="Amount per Month"
+                                    label="Amount per month"
                                     icon={DollarSign}
                                     required
                                     inputMode="decimal"
@@ -388,14 +389,14 @@ export function CustomOffer({
 
               {picked.length > 0 ? (
                 <p className="flex items-baseline justify-between border-t border-border pt-3 text-sm">
-                  <span className="text-muted-foreground">Monthly Total</span>
+                  <span className="text-muted-foreground">Monthly total</span>
                   <span className="text-base font-semibold tabular-nums">{formatMoney(total)}</span>
                 </p>
               ) : null}
 
               <FormAlert>{failure}</FormAlert>
 
-              <SubmitButton pending={form.formState.isSubmitting}>Generate Link</SubmitButton>
+              <SubmitButton pending={form.formState.isSubmitting}>Generate link</SubmitButton>
             </form>
           </Form>
         )}
@@ -425,7 +426,10 @@ function Sent({
             <li key={i} className="flex items-baseline justify-between gap-4">
               <span>{item.name}</span>
               <span className="shrink-0 tabular-nums">
-                ${item.amount}
+                {/* Dollars as the backend sends them ("249.5"); shown with cents. */}
+                {Number.isNaN(Number(item.amount))
+                  ? item.amount
+                  : money(Math.round(Number(item.amount) * 100), offer.currency)}
                 <span className="text-muted-foreground"> per {item.interval}</span>
               </span>
             </li>
@@ -441,7 +445,7 @@ function Sent({
           </p>
         )}
         {offer.expiresAt ? (
-          <p className="text-muted-foreground">Link expires {usDate(offer.expiresAt)}.</p>
+          <p className="text-muted-foreground">Link expires {longDate(offer.expiresAt)}.</p>
         ) : null}
       </div>
 

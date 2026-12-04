@@ -50,7 +50,7 @@ import {
 } from "@/lib/assistant";
 import { documentPath } from "@/lib/portal";
 import { assistantQuestionSchema, chatTitleSchema } from "@/lib/schemas";
-import { cn } from "@/lib/utils";
+import { cn, plural } from "@/lib/utils";
 
 /**
  * Ask AI: the customer's document finder (feature 6), a chat window opened from
@@ -133,7 +133,7 @@ export function AskAi({ workspace }: { workspace: { id: string; name: string } }
   const [conversationId, setConversationId] = React.useState<string | null>(null);
   const [busy, setBusy] = React.useState(false);
   const [step, setStep] = React.useState(0);
-  /** The question that failed, kept so Try Again can send it as it was. */
+  /** The question that failed, kept so Try again can send it as it was. */
   const [failed, setFailed] = React.useState<string | null>(null);
   const [chatState, setChatState] = React.useState<"ready" | "loading" | "error">("ready");
   const [draft, setDraft] = React.useState("");
@@ -145,7 +145,7 @@ export function AskAi({ workspace }: { workspace: { id: string; name: string } }
 
   // Read inside async handlers, where state would be the value from the click.
   const conversationRef = React.useRef<string | null>(null);
-  /** Bumped by New Chat and by opening a chat: a reply for an older one is dropped. */
+  /** Bumped by New chat and by opening a chat: a reply for an older one is dropped. */
   const generation = React.useRef(0);
   const busyRef = React.useRef(false);
   const timers = React.useRef<number[]>([]);
@@ -352,7 +352,7 @@ export function AskAi({ workspace }: { workspace: { id: string; name: string } }
           <BotMark className="size-9 rounded-xl" />
           <div className="min-w-0 flex-1">
             <DialogTitle className="flex items-center gap-1.5 text-base font-semibold">
-              Document Assistant
+              Document assistant
               <Badge className="h-4 rounded px-1.5 text-[10px] font-bold">AI</Badge>
             </DialogTitle>
             <DialogDescription className="truncate text-xs text-muted-foreground">
@@ -438,7 +438,7 @@ export function AskAi({ workspace }: { workspace: { id: string; name: string } }
                       else newChat();
                     }}
                   >
-                    Try Again
+                    Try again
                   </Button>
                 </div>
               ) : null}
@@ -464,7 +464,7 @@ export function AskAi({ workspace }: { workspace: { id: string; name: string } }
                   <div className="rounded-2xl rounded-bl-sm border border-destructive/30 bg-card px-3 py-2 text-sm">
                     <p>I couldn&apos;t search just now. Check your connection and try again.</p>
                     <Button variant="outline" size="sm" className="mt-2" onClick={retry}>
-                      Try Again
+                      Try again
                     </Button>
                   </div>
                 </div>
@@ -603,7 +603,7 @@ function Welcome({
     <div className="grid grid-cols-1 gap-4">
       <div className="pt-4 text-center">
         <BotMark className="mx-auto mb-3 size-12 rounded-2xl" />
-        <h3 className="text-base font-semibold">Find a Document in Seconds</h3>
+        <h3 className="text-base font-semibold">Find a document in seconds</h3>
         <p className="mt-1 text-sm text-muted-foreground">
           Describe the file you&apos;re looking for and I&apos;ll search every document in {company}.
         </p>
@@ -612,7 +612,7 @@ function Welcome({
       {recent.length ? (
         <section aria-labelledby="ask-ai-recent" className="grid grid-cols-1 gap-2">
           <h4 id="ask-ai-recent" className="text-xs text-muted-foreground">
-            Recent Chats
+            Recent chats
           </h4>
           {recent.map((c) => (
             <button key={c.id} type="button" className={cn(row, "border-dashed")} onClick={() => onOpen(c)}>
@@ -625,7 +625,7 @@ function Welcome({
 
       <section aria-labelledby="ask-ai-examples" className="grid grid-cols-1 gap-2">
         <h4 id="ask-ai-examples" className="text-xs text-muted-foreground">
-          Try Asking
+          Try asking
         </h4>
         {EXAMPLES.map((q) => (
           <button key={q} type="button" className={row} onClick={() => onAsk(q)}>
@@ -678,7 +678,7 @@ function Reply({ message }: { message: AssistantMessage }) {
         {message.found && message.documents.length ? (
           <p className="flex items-center gap-1 text-xs text-muted-foreground">
             <Check className="size-3.5 text-success" aria-hidden />
-            Found {message.found} {message.found === 1 ? "document" : "documents"}
+            Found {plural(message.found, "document")}
           </p>
         ) : null}
         <p className="max-w-[95%] justify-self-start rounded-2xl rounded-bl-sm border border-border bg-card px-3 py-2 text-sm whitespace-pre-wrap break-words">
@@ -831,11 +831,11 @@ function ChatHistory({
           </Button>
         </Hint>
         <h3 id="ask-ai-history" ref={headingRef} tabIndex={-1} className="flex-1 text-sm font-semibold outline-none">
-          Chat History
+          Chat history
         </h3>
         <Button variant="outline" size="sm" disabled={busy} onClick={onNew}>
           <Plus aria-hidden />
-          New Chat
+          New chat
         </Button>
       </div>
 
@@ -849,7 +849,7 @@ function ChatHistory({
           <div role="alert" className="py-10 text-center text-sm">
             <p className="text-muted-foreground">Your chats couldn&apos;t be loaded.</p>
             <Button variant="outline" size="sm" className="mt-3" onClick={onRetry}>
-              Try Again
+              Try again
             </Button>
           </div>
         ) : groups.length === 0 ? (
@@ -894,7 +894,7 @@ function ChatHistory({
                           onClick={() => void remove(c)}
                         >
                           {removing ? <Spinner aria-hidden /> : <Trash2 aria-hidden />}
-                          Delete Chat
+                          Delete chat
                         </Button>
                       </div>
                     </li>

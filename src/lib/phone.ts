@@ -1,4 +1,9 @@
-import { getCountryCallingCode, isSupportedCountry, type CountryCode } from "libphonenumber-js";
+import {
+  getCountryCallingCode,
+  isSupportedCountry,
+  parsePhoneNumberFromString,
+  type CountryCode,
+} from "libphonenumber-js";
 
 import { countryCode } from "@/lib/countries";
 
@@ -92,4 +97,20 @@ export function stripDialCode(stored: string, country: string): string {
   if (!code || !value.startsWith(code)) return value;
 
   return value.slice(code.length).trim();
+}
+
+/**
+ * A stored number as people read it: "(215) 555-0123" for the US, the
+ * international form with its country code for everyone else ("+91 88875
+ * 02268"). `+1` alone is not enough to call a number American — Canada shares
+ * it — so the national form is used only when libphonenumber places it in the US.
+ *
+ * Numbers saved before `withDialCode` existed carry no code, and with no
+ * country there is no safe way to format them; they are shown as typed.
+ */
+export function displayPhone(stored: string | null | undefined): string {
+  const value = stored?.trim() ?? "";
+  const parsed = parsePhoneNumberFromString(value);
+  if (!parsed) return value;
+  return parsed.country === "US" ? parsed.formatNational() : parsed.formatInternational();
 }

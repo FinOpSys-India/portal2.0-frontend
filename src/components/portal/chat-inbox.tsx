@@ -115,7 +115,7 @@ export function ChatInbox({
           contact={open.name}
           contactAvatarUrl={open.avatarUrl}
           badge={
-            <Badge variant="secondary" className="capitalize">
+            <Badge variant="secondary">
               {open.roleLabel || role}
             </Badge>
           }

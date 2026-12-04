@@ -29,15 +29,15 @@ assert.deepEqual(
   [
     ["Today", ["now", "early"]],
     ["Yesterday", ["late"]],
-    ["Previous 7 Days", ["week"]],
+    ["Previous 7 days", ["week"]],
     ["Older", ["eight", "old"]],
   ],
 );
 assert.deepEqual(historyGroups([], now), []);
 
-// Today shows the clock; earlier days the date, with the year only once it differs.
+// Today shows the clock; earlier days the compact date, year included.
 assert.match(historyWhen(at(2026, 11, 26, 8), now), /^8:00\sAM$/);
-assert.equal(historyWhen(at(2026, 11, 24), now), "Nov 24");
+assert.equal(historyWhen(at(2026, 11, 24), now), "Nov 24, 2026");
 assert.equal(historyWhen(at(2025, 12, 30), now), "Dec 30, 2025");
 
 // A reply's documents map like a Documents row, take the service off the

@@ -6,7 +6,7 @@
  *   - Company Type is misaligned in 1.0 — picking "S-Corp" stores
  *     `bookkeping_specialist`, "Partnership" stores
  *     `limited_liability_partnership`, and so on down the list. Only
- *     "Sole Proprietor" maps correctly. See docs/customer-onboarding.md.
+ *     "Sole proprietor" maps correctly. See docs/customer-onboarding.md.
  *   - Revenue keys are stale: the label "≤ $500K" stores
  *     `businesses_with_revenue_up_to__250k_year`, from an older price band.
  *
@@ -29,16 +29,16 @@ import type { CompanyValues } from "@/lib/schemas";
  * C_CORPORATION, S_CORPORATION, NON_PROFIT, OTHER — and anything else is a 400,
  * so the label cannot be posted as typed.
  *
- * "Limited Liability Partnership" is the odd one: 1.0 offers it, the backend
+ * "Limited liability partnership" is the odd one: 1.0 offers it, the backend
  * has no such member, and it maps to OTHER rather than being quietly folded
  * into LIMITED_LIABILITY_COMPANY, which is a different legal form.
  */
 export const COMPANY_TYPE_OPTIONS = [
-  { label: "Sole Proprietor", value: "SOLE_PROPRIETORSHIP" },
+  { label: "Sole proprietor", value: "SOLE_PROPRIETORSHIP" },
   { label: "Partnership", value: "PARTNERSHIP" },
-  { label: "Limited Liability Partnership", value: "OTHER" },
+  { label: "Limited liability partnership", value: "OTHER" },
   {
-    label: "Limited Liability Corporation",
+    label: "Limited liability corporation",
     value: "LIMITED_LIABILITY_COMPANY",
   },
   { label: "S-Corp", value: "S_CORPORATION" },
@@ -50,7 +50,9 @@ export const COMPANY_TYPES = COMPANY_TYPE_OPTIONS.map((t) => t.label);
 
 /** Label -> enum. Returns OTHER for anything unrecognized rather than failing the post. */
 export function companyTypeValue(label: string): string {
-  return COMPANY_TYPE_OPTIONS.find((t) => t.label === label)?.value ?? "OTHER";
+  // Case-blind, so a draft typed under the old Title Case labels still maps.
+  const key = label.toLowerCase();
+  return COMPANY_TYPE_OPTIONS.find((t) => t.label.toLowerCase() === key)?.value ?? "OTHER";
 }
 
 /**

@@ -6,8 +6,8 @@ import { adminApi } from "@/lib/admin";
 export function InviteManager() {
   return (
     <InviteDialog
-      trigger="Invite Accounting Manager"
-      title="Invite an Accounting Manager"
+      trigger="Invite accounting manager"
+      title="Invite an accounting manager"
       staff
       onInvite={adminApi.inviteAccountingManager}
     />

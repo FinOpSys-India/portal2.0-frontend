@@ -54,7 +54,7 @@ export default async function CustomerMeetingsPage({
         action={
           read.unavailable ? undefined : (
             <Button asChild>
-              <Link href={`${base}/new`}>Request a Meeting</Link>
+              <Link href={`${base}/new`}>Request a meeting</Link>
             </Button>
           )
         }

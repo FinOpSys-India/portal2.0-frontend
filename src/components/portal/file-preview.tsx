@@ -97,7 +97,7 @@ const resolve = (href: PreviewSource) =>
 /**
  * Hand the file to the browser.
  *
- * A synthesised anchor rather than one in the markup, because a signed URL
+ * A synthesized anchor rather than one in the markup, because a signed URL
  * cannot be put in an `href` ahead of the click without expiring there. Both
  * kinds still save rather than navigate: the same-origin route honors
  * `download`, and the bucket's signed link carries its own

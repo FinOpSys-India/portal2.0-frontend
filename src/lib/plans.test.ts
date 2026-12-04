@@ -37,7 +37,7 @@ const prices = BOOKKEEPING_TIERS.map((t) => t.priceMinor);
 assert.deepEqual(prices, [...prices].sort((a, b) => a - b));
 assert.ok(prices.every((p) => p > 0));
 
-assert.equal(formatMoney(123400), "$1,234");
+assert.equal(formatMoney(123400), "$1,234.00");
 // The catalog is free to return a price the old whole-dollar model could not.
 assert.equal(formatMoney(12550), "$125.50");
 

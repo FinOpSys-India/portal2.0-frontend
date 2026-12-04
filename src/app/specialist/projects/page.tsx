@@ -90,7 +90,7 @@ export default async function SpecialistProjectsPage({
       }
       columns={[
         {
-          header: "Project Name",
+          header: "Project name",
           wrap: true,
           cell: (row) => <span className="font-medium">{row.name}</span>,
         },
@@ -109,7 +109,7 @@ export default async function SpecialistProjectsPage({
           ),
         },
         {
-          header: "Project Progress",
+          header: "Project progress",
           // A bar, not a number anyone types a range against — and sorting it
           // already answers the one question it was asked ("which are behind").
           // `false`, not a missing key: the default is a text filter, which is

@@ -18,14 +18,20 @@ import {
   serviceLabel,
   subscription,
 } from "@/lib/billing";
-import { formatMoney } from "@/lib/plans";
-import { usDate } from "@/lib/portal";
+import { longDate, shortDate } from "@/lib/dates";
+import { money } from "@/lib/portal";
 
 export const metadata: Metadata = { title: "Billing" };
 
-/** M/D/YYYY, the format every other date in this portal renders in. */
+/** A date on the summary card: "Dec 2, 2026". */
 function stamp(iso: string | null): string {
-  return iso ? usDate(iso) : "—";
+  return iso ? shortDate(iso) : "—";
+}
+
+/** `PAST_DUE` as a sentence-case badge: "Past due". */
+function statusLabel(status: string): string {
+  const words = status.toLowerCase().replaceAll("_", " ");
+  return words.charAt(0).toUpperCase() + words.slice(1);
 }
 
 /** ACTIVE reads as normal; anything else is worth the reader's attention. */
@@ -82,7 +88,7 @@ export default async function BillingPage({
             href="/on_boarding_form_part_2"
             className="mt-2 inline-block text-sm font-medium text-primary underline-offset-4 hover:underline"
           >
-            Choose a Plan
+            Choose a plan
           </Link>
         </div>
       </>
@@ -99,11 +105,11 @@ export default async function BillingPage({
         <section className="rounded-xl border border-border bg-card p-6">
           <div className="flex flex-wrap items-center gap-x-8 gap-y-4">
             <Field label="Status">
-              <Badge variant={statusTone(sub.status)} className="capitalize">
-                {sub.status.toLowerCase().replace("_", " ")}
+              <Badge variant={statusTone(sub.status)}>
+                {statusLabel(sub.status)}
               </Badge>
             </Field>
-            <Field label="Current Period">
+            <Field label="Current period">
               <span className="text-sm font-medium tabular-nums">
                 {stamp(sub.currentPeriodStart)} – {stamp(sub.currentPeriodEnd)}
               </span>
@@ -123,13 +129,16 @@ export default async function BillingPage({
           {sub.cancelAtPeriodEnd ? (
             <p className="mt-4 rounded-lg bg-destructive/10 px-3 py-2 text-sm text-destructive">
               Canceled. Your services stay live until{" "}
-              {stamp(sub.currentPeriodEnd)}.
+              {sub.currentPeriodEnd
+                ? longDate(sub.currentPeriodEnd)
+                : "the end of this period"}
+              .
             </p>
           ) : null}
         </section>
 
         <section className="rounded-xl border border-border bg-card p-6">
-          <h2 className="mb-4 text-sm font-semibold">Your Services</h2>
+          <h2 className="mb-4 text-sm font-semibold">Your services</h2>
           <div className="overflow-hidden rounded-lg border border-border">
             <Table>
               <TableHeader>
@@ -137,7 +146,7 @@ export default async function BillingPage({
                   <TableHead>Service</TableHead>
                   <TableHead>Plan</TableHead>
                   <TableHead className="text-right">Quantity</TableHead>
-                  <TableHead className="text-right">Unit Price</TableHead>
+                  <TableHead className="text-right">Unit price</TableHead>
                   <TableHead className="text-right">Amount</TableHead>
                 </TableRow>
               </TableHeader>
@@ -152,10 +161,10 @@ export default async function BillingPage({
                       {line.quantity}
                     </TableCell>
                     <TableCell className="text-right tabular-nums">
-                      {formatMoney(line.unitAmountMinor, line.currency)}
+                      {money(line.unitAmountMinor, line.currency)}
                     </TableCell>
                     <TableCell className="text-right tabular-nums">
-                      {formatMoney(line.totalAmountMinor, line.currency)}
+                      {money(line.totalAmountMinor, line.currency)}
                     </TableCell>
                   </TableRow>
                 ))}
@@ -164,9 +173,9 @@ export default async function BillingPage({
           </div>
 
           <div className="mt-5 flex items-baseline justify-between border-t border-border pt-4">
-            <span className="text-sm font-medium">Monthly Total</span>
+            <span className="text-sm font-medium">Monthly total</span>
             <span className="text-xl font-bold tabular-nums">
-              {formatMoney(sub.recurringTotalAmountMinor, sub.currency)}
+              {money(sub.recurringTotalAmountMinor, sub.currency)}
               <span className="text-sm font-normal text-muted-foreground">
                 /mo
               </span>

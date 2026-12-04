@@ -24,17 +24,17 @@ const SECTIONS: {
 }[] = [
   {
     party: "customer",
-    title: "Connect with Your Customer",
+    title: "Connect with your client",
     blurb:
-      "Keep your customers in the loop with quick updates, detailed communication, and document sharing.",
-    chat: "Chat with Customer",
+      "Keep your clients in the loop with quick updates, detailed communication, and document sharing.",
+    chat: "Chat with client",
   },
   {
     party: "specialist",
-    title: "Connect with Your Specialist",
+    title: "Connect with your specialist",
     blurb:
       "Reach your specialist via chat for quick updates, document sharing, and case support.",
-    chat: "Chat with Specialist",
+    chat: "Chat with specialist",
   },
 ];
 
@@ -85,7 +85,7 @@ export default async function ManagerConnectPage({
             <ConnectCard
               icon={<MessageSquare className="size-10" aria-hidden />}
               label={section.chat}
-              action="Start Chat"
+              action="Start chat"
               href={href(section.party)}
               unread={unreadFor(section.party)}
             />

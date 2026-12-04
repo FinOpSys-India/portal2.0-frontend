@@ -227,12 +227,20 @@ export function dayGroups(
 }
 
 /**
- * The short name a reader knows for their zone at that instant: IST, EST, PST,
+ * The short name a reader knows for their zone at that instant: IST, ET, PT,
  * GST, GMT, UTC. US English names the American zones but only offers
  * "GMT+5:30" for India, so other English locales are tried for a real name
  * before falling back to the offset.
  */
 export function zoneName(at: Date, timeZone: string): string {
+  // The US zones read as "ET", "CT", "PT" whatever the season, which is how
+  // the style guide writes them ("2:30 PM ET").
+  const generic =
+    new Intl.DateTimeFormat("en-US", { timeZone, timeZoneName: "shortGeneric" })
+      .formatToParts(at)
+      .find((p) => p.type === "timeZoneName")?.value ?? "";
+  if (/^[A-Z]{2,4}$/.test(generic)) return generic;
+
   let fallback = "";
   for (const locale of ["en-US", "en-IN", "en-GB"]) {
     const name =
@@ -427,16 +435,16 @@ export function answerable(m: Meeting, now: Date = new Date()): boolean {
 
 export type MeetingLabel =
   | "Expired"
-  | "Reply Needed"
+  | "Reply needed"
   | "Requested"
-  | "New Time Requested"
+  | "New time requested"
   | "Scheduled"
   | "Declined"
   | "Canceled"
   | "Completed";
 
 /**
- * The status a row shows. Not the API's status word: "Reply Needed" is a
+ * The status a row shows. Not the API's status word: "Reply needed" is a
  * request or invitation that waits on THIS reader, and "Declined" is a
  * scheduled meeting the customer said no to, which stands until the manager
  * cancels it.
@@ -450,14 +458,14 @@ export function meetingLabel(
   if (m.status === "COMPLETED") return "Completed";
   if (lapsed(m, now)) return "Expired";
   if (m.status === "REQUESTED")
-    return viewer === "manager" && m.canEdit ? "Reply Needed" : "Requested";
+    return viewer === "manager" && m.canEdit ? "Reply needed" : "Requested";
   const customer = m.participants.find(
     (p) => p.userId === counterpart(m).userId,
   );
   if (customer?.response === "DECLINED") return "Declined";
-  if (m.reschedule) return m.canAnswerReschedule ? "Reply Needed" : "New Time Requested";
+  if (m.reschedule) return m.canAnswerReschedule ? "Reply needed" : "New time requested";
   return viewer === "customer" && m.canRespond && answerable(m, now)
-    ? "Reply Needed"
+    ? "Reply needed"
     : "Scheduled";
 }
 

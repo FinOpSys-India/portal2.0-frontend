@@ -134,7 +134,7 @@ export function MeetingActions({
       <Button key="join" asChild size={size} variant={layout === "card" ? "default" : "outline"}>
         <a href={m.joinUrl} target="_blank" rel="noopener noreferrer">
           <Video aria-hidden />
-          Join Meeting
+          Join meeting
         </a>
       </Button>,
     );
@@ -164,7 +164,7 @@ export function MeetingActions({
   if (manager && live && m.canCancel) {
     buttons.push(
       <Button key="cancel" size={size} variant="ghost" disabled={busy} onClick={() => setAsking("cancel")}>
-        Cancel Meeting
+        Cancel meeting
       </Button>,
     );
   }
@@ -197,7 +197,7 @@ export function MeetingActions({
   if (!manager && m.status === "REQUESTED" && m.canCancel && !expired) {
     buttons.push(
       <Button key="withdraw" size={size} variant="ghost" disabled={busy} onClick={() => setAsking("withdraw")}>
-        Withdraw Request
+        Withdraw request
       </Button>,
     );
   }
@@ -213,10 +213,10 @@ export function MeetingActions({
           act(() => meetingsApi.acceptReschedule(m), "rescheduled", "Meeting moved to the new time.")
         }
       >
-        Accept New Time
+        Accept new time
       </Button>,
       <Button key="keep-time" size={size} variant="secondary" disabled={busy} onClick={() => setAsking("keepTime")}>
-        Keep Current Time
+        Keep current time
       </Button>,
     );
   }
@@ -230,14 +230,14 @@ export function MeetingActions({
   if (!manager && m.canWithdrawReschedule) {
     buttons.push(
       <Button key="unask" size={size} variant="ghost" disabled={busy} onClick={() => setAsking("unask")}>
-        Withdraw New Time
+        Withdraw new time
       </Button>,
     );
   }
   if (!manager && m.status === "CANCELLED") {
     buttons.push(
       <Button key="again" asChild size={size} variant="outline">
-        <Link href={againHref(m, viewer)}>Request Another Time</Link>
+        <Link href={againHref(m, viewer)}>Request another time</Link>
       </Button>,
     );
   }
@@ -246,51 +246,51 @@ export function MeetingActions({
   const other = manager ? counterpart(m).name : m.organizer.name;
   const confirm = {
     decline: {
-      title: "Decline This Request?",
+      title: "Decline this request?",
       body: `${m.title} · ${when}. ${other} is told by email and in chat.`,
-      keep: "Keep Request",
+      keep: "Keep request",
       go: "Decline",
       withReason: true,
       run: () => act(() => meetingsApi.cancel(m, reason), "declined", "Request declined."),
     },
     cancel: {
-      title: "Cancel This Meeting?",
+      title: "Cancel this meeting?",
       body: `${m.title} · ${when}. ${other} is told in chat${m.teams ? " and by Outlook" : ""}. To move it, cancel it and schedule a new one.`,
-      keep: "Keep Meeting",
-      go: "Cancel Meeting",
+      keep: "Keep meeting",
+      go: "Cancel meeting",
       withReason: true,
       run: () => act(() => meetingsApi.cancel(m, reason), "canceled", "Meeting canceled."),
     },
     withdraw: {
-      title: "Withdraw Your Request?",
+      title: "Withdraw your request?",
       body: `${m.title} · ${when}. ${other} is told in chat.`,
-      keep: "Keep Request",
+      keep: "Keep request",
       go: "Withdraw",
       withReason: false,
       run: () => act(() => meetingsApi.cancel(m), "withdrawn", "Request withdrawn."),
     },
     unask: {
-      title: "Withdraw Your New Time Request?",
+      title: "Withdraw your new time request?",
       body: `${m.title} stays at ${when}. ${other} is told in chat.`,
-      keep: "Keep Request",
+      keep: "Keep request",
       go: "Withdraw",
       withReason: false,
       run: () =>
         act(() => meetingsApi.withdrawReschedule(m), "rescheduleWithdrawn", "New time request withdrawn."),
     },
     keepTime: {
-      title: "Keep the Current Time?",
+      title: "Keep the current time?",
       body: `${m.title} stays at ${when}. ${counterpart(m).name} is told by email and in chat.`,
-      keep: "Go Back",
-      go: "Keep Current Time",
+      keep: "Go back",
+      go: "Keep current time",
       withReason: true,
       run: () =>
         act(() => meetingsApi.declineReschedule(m, reason), "rescheduleDeclined", "Kept the current time."),
     },
     refuse: {
-      title: "Decline This Invitation?",
+      title: "Decline this invitation?",
       body: `${m.title} · ${when}. ${other} is told in chat and can schedule another time.`,
-      keep: "Keep Invitation",
+      keep: "Keep invitation",
       go: "Decline",
       withReason: true,
       run: () =>
@@ -392,7 +392,7 @@ export function MeetingActions({
                     )
                   }
                 >
-                  Cancel and Schedule New
+                  Cancel and schedule new
                 </Button>
               ) : null}
               <Button variant="destructive" disabled={busy} onClick={open.run}>

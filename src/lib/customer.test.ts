@@ -79,10 +79,10 @@ assert.deepEqual(
   roster.map((r) => [r.name, r.role, r.title, r.company]),
   [
     ["Ada Byron", "Owner", "Founder", "Northwind Trading"],
-    ["Ivo Novak", "Team Member", "Office Manager", "Northwind Trading"],
-    ["Mina Reyes", "Team Member", "", "Northwind Trading"],
-    ["Grace Hopper", "Accounting Manager", "", FINOPSYS],
-    ["Alan Turing", "Bookkeeping Specialist, Tax Specialist", "", FINOPSYS],
+    ["Ivo Novak", "Team member", "Office Manager", "Northwind Trading"],
+    ["Mina Reyes", "Team member", "", "Northwind Trading"],
+    ["Grace Hopper", "Accounting manager", "", FINOPSYS],
+    ["Alan Turing", "Bookkeeping specialist, Tax specialist", "", FINOPSYS],
     ["Edsger Dijkstra", "Specialist", "", FINOPSYS],
   ],
 );
@@ -91,7 +91,7 @@ assert.deepEqual(
 assert.deepEqual(roster[3], {
   name: "Grace Hopper",
   avatarUrl: "https://cdn.test/grace.png",
-  role: "Accounting Manager",
+  role: "Accounting manager",
   title: "",
   company: FINOPSYS,
   email: "grace@finopsys.ai",
@@ -103,8 +103,8 @@ assert.equal(roster[5].email, "");
 assert.deepEqual(
   toTeamRoster(null, TEAMMATES).map((r) => [r.name, r.role, r.title, r.company]),
   [
-    ["Ivo Novak", "Team Member", "Office Manager", ""],
-    ["Mina Reyes", "Team Member", "", ""],
+    ["Ivo Novak", "Team member", "Office Manager", ""],
+    ["Mina Reyes", "Team member", "", ""],
   ],
 );
 

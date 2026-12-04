@@ -95,7 +95,7 @@ export function UserInfoForm({ email, me }: { email: string; me: Me }) {
         <BackToLogin />
       </div>
 
-      <AuthHeading title="Your Details">
+      <AuthHeading title="Your details">
         We filled in what your invite already told us. Two things left.
       </AuthHeading>
 
@@ -107,11 +107,11 @@ export function UserInfoForm({ email, me }: { email: string; me: Me }) {
         >
           {/* Everything the invite already knows. Read-only, as in 1.0. */}
           <div className="grid gap-4 sm:grid-cols-2">
-            <StaticField label="First Name" value={me.firstName} icon={User} />
-            <StaticField label="Last Name" value={me.lastName} />
+            <StaticField label="First name" value={me.firstName} icon={User} />
+            <StaticField label="Last name" value={me.lastName} />
           </div>
 
-          <StaticField label="Email Address" value={me.email} icon={Mail} />
+          <StaticField label="Email address" value={me.email} icon={Mail} />
 
           {/*
             The country 1.0 asks for here, kept for the phone alone: it picks
@@ -134,7 +134,7 @@ export function UserInfoForm({ email, me }: { email: string; me: Me }) {
             control={form.control}
             name="phone"
             countryName="phoneCountry"
-            label="Phone Number"
+            label="Phone number"
             icon={Phone}
             required
             autoFocus
@@ -149,7 +149,7 @@ export function UserInfoForm({ email, me }: { email: string; me: Me }) {
           <TextField
             control={form.control}
             name="jobTitle"
-            label="Job Title"
+            label="Job title"
             icon={Briefcase}
             required
             autoComplete="organization-title"

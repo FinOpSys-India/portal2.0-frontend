@@ -201,8 +201,8 @@ export function serviceLabel(line: SubscriptionLine): string {
 /** A payroll subscription's three lines, which share one service. */
 const COMPONENTS: Record<string, string> = {
   base: "Base",
-  employees: "W-2 Employees",
-  contractors: "1099 Contractors",
+  employees: "W-2 employees",
+  contractors: "1099 contractors",
 };
 
 /**

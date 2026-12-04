@@ -70,7 +70,7 @@ export default async function SpecialistCompaniesPage({
       empty="No companies assigned to you yet."
       columns={[
         {
-          header: "Company Name",
+          header: "Company name",
           wrap: true,
           // A checklist, like every other place a list is narrowed by company:
           // picking three companies is one filter, where Contains can only ask
@@ -80,7 +80,7 @@ export default async function SpecialistCompaniesPage({
           cell: (row) => <span className="font-medium">{row.name}</span>,
         },
         {
-          header: "Company Owner",
+          header: "Company owner",
           sortValue: (row) => row.owner,
           cell: (row) => <PersonCell name={row.owner} avatarUrl={row.ownerAvatarUrl} />,
         },
@@ -88,7 +88,7 @@ export default async function SpecialistCompaniesPage({
           // The design's fifth column. One manager routes all of this
           // specialist's work, so the value is the same on every row — kept
           // because the design shows it and it names who to ask.
-          header: "Accounting Manager",
+          header: "Accounting manager",
           // The same manager on every row, so sorting by it is a no-op —
           // left sortable only because a header that behaves differently
           // from its neighbors reads as broken.
@@ -96,7 +96,7 @@ export default async function SpecialistCompaniesPage({
           cell: () => <PersonCell name={manager.name} />,
         },
         {
-          header: "Active Services",
+          header: "Active services",
           sortValue: (row) => row.activeServices.join(", "),
           filter: "list",
           filterValues: (row) => row.activeServices,
@@ -104,7 +104,7 @@ export default async function SpecialistCompaniesPage({
         },
         {
           // Blank until a subscription starts, same as 1.0.
-          header: "Next Billing Date",
+          header: "Next billing date",
           filter: "date",
           sortValue: (row) => dateKey(row.billingDate),
           cell: (row) => (
@@ -112,7 +112,7 @@ export default async function SpecialistCompaniesPage({
           ),
         },
         {
-          header: "Team Members",
+          header: "Team members",
           // Searched by NAME: the question asked of this column is "which
           // companies is Dana on?", never "which have at least four faces".
           // The cell is an avatar stack, so the names come over separately.

@@ -17,9 +17,11 @@
 import type { Notification } from "@/components/portal/portal-chrome";
 import type { CompanyPlan } from "@/lib/admin";
 import { countryCode } from "@/lib/countries";
+import { usDate } from "@/lib/dates";
 import { fullName, isInactive } from "@/lib/directory";
 import { del, get, patch, post } from "@/lib/http";
 import { withDialCode } from "@/lib/phone";
+import { plural } from "@/lib/utils";
 import type {
   ChatMessage,
   ClientCompany,
@@ -161,7 +163,7 @@ export function taskMoves(
   if (status === "In progress") {
     const back: TaskMove = { label: "Not started", to: "Not started" };
     return from === "specialist"
-      ? [back, { label: "Send for Review", to: "In review" }]
+      ? [back, { label: "Send for review", to: "In review" }]
       : [back];
   }
   // In review and Completed wait on the accounting manager.
@@ -169,7 +171,7 @@ export function taskMoves(
   return status === "In review"
     ? [
         { label: "Approve", to: "Completed", note: "optional" },
-        { label: "Send Back", to: "In progress", note: "required" },
+        { label: "Send back", to: "In progress", note: "required" },
       ]
     : [{ label: "Reopen", to: "In progress", note: "required" }];
 }
@@ -456,8 +458,8 @@ export const SERVICE_TABS = [
   { tab: "bookkeeping", label: "Bookkeeping" },
   { tab: "payroll", label: "Payroll" },
   { tab: "tax", label: "Tax" },
-  { tab: "accounts-payable", label: "Accounts Payable" },
-  { tab: "accounts-receivable", label: "Accounts Receivable" },
+  { tab: "accounts-payable", label: "Accounts payable" },
+  { tab: "accounts-receivable", label: "Accounts receivable" },
   { tab: "analytics", label: "Analytics" },
   { tab: "other", label: "Other" },
 ] as const;
@@ -620,7 +622,7 @@ export function documentsMessage(
   done: string[],
   failed: string[],
 ): string {
-  const files = (n: number) => `${n} ${n === 1 ? "document" : "documents"}`;
+  const files = (n: number) => plural(n, "document");
   if (failed.length === 0) {
     return done.length === 1 ? `${done[0]} ${verb}.` : `${files(done.length)} ${verb}.`;
   }
@@ -870,23 +872,9 @@ export interface BackendCompany {
   }[];
 }
 
-/**
- * Every date this portal prints: M/D/YYYY, always US, never the reader's locale.
- *
- * The backend speaks ISO instants; rendering one raw put
- * `2026-08-20T10:00:00.000Z` in a table cell, and leaving the locale to the
- * runtime put 20/08/2026 there for anyone outside the US. Both are the same
- * bug — the format is a product decision, not the browser's.
- */
-export function usDate(value: string): string {
-  // A date-only string (`deadlineDate`, "2026-09-30") is a calendar day, not
-  // UTC midnight: built local, or it prints the previous day west of Greenwich.
-  const [year, month, day] =
-    value.length === 10 ? value.split("-").map(Number) : [];
-  const date =
-    year && month && day ? new Date(year, month - 1, day) : new Date(value);
-  return date.toLocaleDateString("en-US");
-}
+// Moved to `lib/dates` beside the other display formats; re-exported so the
+// table builders that import it from here keep working.
+export { usDate };
 
 /**
  * A date column's sort and filter key: its timestamp, or NaN when there is no
@@ -970,7 +958,7 @@ export function specialistTitle(p: BackendSpecialist): string {
   return (p.specializations ?? [])
     .map((s) => s.specializationName)
     .filter((n): n is string => Boolean(n))
-    .map((n) => `${n} Specialist`)
+    .map((n) => `${n} specialist`)
     .join(", ");
 }
 
@@ -1079,7 +1067,7 @@ export function reassignmentNotifications(
       href: "",
       event: REASSIGN_OPEN_EVENT,
       company: items.map((r) => r.company).join(", "),
-      contact: "Needs Reassignment",
+      contact: "Needs reassignment",
       preview:
         count === 1
           ? `1 company needs a new ${role}.`
@@ -1220,12 +1208,17 @@ export async function saveMyProfile(values: ProfileValues): Promise<void> {
   });
 }
 
-/** Minor units to the string a plans table renders — "$249/month". */
+/**
+ * Minor units to a price: "$1,249.50", always with cents. Any other currency
+ * shows its ISO code ("INR 1,249.50") rather than a symbol several currencies
+ * share.
+ */
 export function money(minor: number, currency: string): string {
+  const code = currency || "USD";
   return new Intl.NumberFormat("en-US", {
     style: "currency",
-    currency: currency || "USD",
-    minimumFractionDigits: minor % 100 === 0 ? 0 : 2,
+    currency: code,
+    currencyDisplay: code === "USD" ? "symbol" : "code",
   }).format(minor / 100);
 }
 

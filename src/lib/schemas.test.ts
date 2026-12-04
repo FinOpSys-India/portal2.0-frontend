@@ -101,7 +101,7 @@ assert.equal(errorFor(otpSchema.safeParse({ code: "abcdef" }), "code"), "The cod
 
 const validCompany = {
   name: "Harbor Coffee Roasters",
-  type: "Sole Proprietor",
+  type: "Sole proprietor",
   addressLine1: "1 Dock St",
   city: "Austin",
   zip: "73301",
@@ -159,12 +159,12 @@ assert.equal(
 // The rule 1.0 enforces silently: company email must differ from the account.
 assert.equal(
   errorFor(schema.safeParse({ ...validCompany, email: "owner@example.com" }), "email"),
-  "Use a different address from your personal login email.",
+  "Use a different address from your personal sign-in email.",
 );
 // Case and surrounding whitespace must not defeat it.
 assert.equal(
   errorFor(schema.safeParse({ ...validCompany, email: " OWNER@example.com " }), "email"),
-  "Use a different address from your personal login email.",
+  "Use a different address from your personal sign-in email.",
 );
 // LENGTH IS NOT CHECKED — see the profile section below for why the
 // country-aware digit count was removed. Any digits parse, under any country.

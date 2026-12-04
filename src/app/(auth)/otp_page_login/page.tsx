@@ -4,7 +4,7 @@ import { AUTH_PANELS, AuthShell } from "@/components/auth/auth-shell";
 import { OtpForm } from "@/components/auth/otp-form";
 
 export const metadata: Metadata = {
-  title: "Verify Code – FinOpSys",
+  title: "Verify code – FinOpSys",
 };
 
 /**

@@ -32,7 +32,7 @@ export function ManagerInbox({
   return (
     <ChatInbox
       contacts={contacts}
-      role={party}
+      role={party === "customer" ? "Client" : "Specialist"}
       companyId={companyId}
       openConversationId={openConversationId}
       backHref={backHref}
@@ -44,7 +44,7 @@ export function ManagerInbox({
                   href={`/manager/meetings/new?company=${encodeURIComponent(companyId!)}&with=${contact.userId}`}
                 >
                   <CalendarPlus aria-hidden />
-                  Schedule a Meeting
+                  Schedule a meeting
                 </Link>
               </Button>
             )

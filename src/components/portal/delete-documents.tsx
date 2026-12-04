@@ -16,7 +16,7 @@ import {
 import { Spinner } from "@/components/ui/spinner";
 import { toast } from "@/components/ui/toast";
 import { formatFileSize } from "@/lib/manager";
-import { cn } from "@/lib/utils";
+import { cn, plural } from "@/lib/utils";
 import {
   archiveDocument,
   deleteDocument,
@@ -238,7 +238,7 @@ export function DocumentsDialog({
   const [pending, setPending] = React.useState(false);
 
   const total = docs.reduce((sum, doc) => sum + doc.size, 0);
-  const noun = docs.length === 1 ? "Document" : `${docs.length} Documents`;
+  const noun = docs.length === 1 ? "document" : plural(docs.length, "document");
   const archiving = action === "archive";
 
   async function run() {
@@ -329,7 +329,7 @@ export function DocumentsDialog({
           <div className="space-y-2 text-sm text-muted-foreground">
             <p>
               {docs.length === 1 ? "This file" : "These files"} will be removed
-              for everyone on this company, including the customer, accounting
+              for everyone on this company, including the client, accounting
               manager and specialist. Deleting is permanent and can’t be undone.
             </p>
             <p>Download a copy first if you may need it.</p>
@@ -354,7 +354,7 @@ export function DocumentsDialog({
             </Button>
           ) : (
             <HoldToDelete
-              label={docs.length === 1 ? "Hold to Delete" : `Hold to Delete ${docs.length}`}
+              label={docs.length === 1 ? "Hold to delete" : `Hold to delete ${docs.length}`}
               pending={pending}
               onConfirm={run}
             />
@@ -533,7 +533,7 @@ export function HoldDeleteDialog({
                   </Settle>
                 }
               >
-                <span className="text-sm font-medium text-destructive">Deleted for Good</span>
+                <span className="text-sm font-medium text-destructive">Deleted for good</span>
               </Side>
             }
           />
@@ -560,7 +560,7 @@ export function HoldDeleteDialog({
           >
             Cancel
           </Button>
-          <HoldToDelete label="Hold to Delete" pending={pending} onConfirm={run} />
+          <HoldToDelete label="Hold to delete" pending={pending} onConfirm={run} />
         </DialogFooter>
       </DialogContent>
     </Dialog>
@@ -575,11 +575,10 @@ export function ProjectDeleteWarning({
   tasks?: number;
   documents?: number;
 }) {
-  const count = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
   const what =
     tasks === undefined || documents === undefined
       ? "its tasks and documents"
-      : `${count(tasks, "task")} and ${count(documents, "document")}`;
+      : `${plural(tasks, "task")} and ${plural(documents, "document")}`;
   return (
     <>
       <p>

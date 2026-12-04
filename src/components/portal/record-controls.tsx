@@ -50,6 +50,7 @@ import {
   setProjectActive,
   setProjectStatus,
 } from "@/lib/portal";
+import { plural } from "@/lib/utils";
 
 /**
  * What a frozen company shows in place of its contents (Nov 16): it keeps its
@@ -168,7 +169,7 @@ function ActiveSwitch({
         role="switch"
         aria-checked={!inactive}
         aria-label={compact ? `${name} is ${inactive ? "inactive" : "active"}` : undefined}
-        title={compact ? (inactive ? "Make Active" : "Make Inactive") : undefined}
+        title={compact ? (inactive ? "Make active" : "Make inactive") : undefined}
         disabled={pending}
         onClick={toggle}
         className={
@@ -195,7 +196,7 @@ function ActiveSwitch({
       <Dialog open={confirming} onOpenChange={(open) => !pending && setConfirming(open)}>
         <DialogContent className="sm:max-w-md" showCloseButton={!pending}>
           <DialogHeader>
-            <DialogTitle>Make {name} Inactive?</DialogTitle>
+            <DialogTitle>Make {name} inactive?</DialogTitle>
           </DialogHeader>
           {/* Before → after (Nov 17): the same thing, switched off. */}
           <Handover
@@ -236,7 +237,7 @@ function ActiveSwitch({
             </Button>
             <Button disabled={pending} onClick={() => save(false)}>
               {pending ? <Spinner className="size-4" /> : null}
-              Make Inactive
+              Make inactive
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -312,7 +313,7 @@ function CompanyInactiveNote() {
   const lines = [
     {
       icon: Lock,
-      text: "Projects, tasks, documents and chat are frozen. No one can open or download them, including the customer’s team.",
+      text: "Projects, tasks, documents and chat are frozen. No one can open or download them, including the client’s team.",
     },
     { icon: CirclePause, text: "Billing is paused." },
     { icon: Undo2, text: "Nothing is deleted. You can make it active again anytime." },
@@ -356,7 +357,7 @@ export function ProjectActiveSwitch({
 }
 
 /**
- * Mark Completed / Reopen on the accounting manager's project page (Nov 15).
+ * Mark completed / Reopen on the accounting manager's project page (Nov 15).
  *
  * Completing asks once — it's the final confirmation, and the customer is told
  * to take a look. Reopening is immediate: it's how the customer's "this isn't
@@ -406,12 +407,12 @@ export function ProjectCompletion({
 
   return (
     <>
-      <Button onClick={() => setConfirming(true)}>Mark Completed</Button>
+      <Button onClick={() => setConfirming(true)}>Mark completed</Button>
 
       <Dialog open={confirming} onOpenChange={(open) => !pending && setConfirming(open)}>
         <DialogContent className="sm:max-w-md" showCloseButton={!pending}>
           <DialogHeader>
-            <DialogTitle>Mark {name} Completed?</DialogTitle>
+            <DialogTitle>Mark {name} completed?</DialogTitle>
           </DialogHeader>
           <Handover
             ready
@@ -436,7 +437,7 @@ export function ProjectCompletion({
           />
           <DialogDescription className="text-center">
             It moves to the Completed tab and is locked: no new tasks, uploads
-            or status changes until you reopen it. The customer is asked to have
+            or status changes until you reopen it. The client is asked to have
             a look.
           </DialogDescription>
           {openTasks > 0 && (
@@ -455,7 +456,7 @@ export function ProjectCompletion({
             </Button>
             <Button disabled={pending} onClick={() => save("Completed")}>
               {pending ? <Spinner className="size-4" /> : null}
-              Mark Completed
+              Mark completed
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -531,7 +532,7 @@ function CompanySubject({
   const summary = [
     services === 0
       ? "No active services"
-      : `${services} active service${services === 1 ? "" : "s"}`,
+      : plural(services, "active service"),
     billingDate ? `Next billing ${billingDate}` : null,
   ]
     .filter(Boolean)
@@ -714,14 +715,14 @@ function EditProjectDialog({
     >
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>Edit Project</DialogTitle>
+          <DialogTitle>Edit project</DialogTitle>
         </DialogHeader>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} noValidate className="space-y-4">
             <TextField
               control={form.control}
               name="name"
-              label="Project Name"
+              label="Project name"
               icon={FolderKanban}
               required
               autoFocus

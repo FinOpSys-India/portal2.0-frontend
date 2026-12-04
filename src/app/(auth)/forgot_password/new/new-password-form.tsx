@@ -57,7 +57,7 @@ export function NewPasswordForm({ resetToken }: { resetToken: string }) {
       <div className="space-y-4">
         <BackToLogin />
 
-        <AuthHeading title="Set a New Password">
+        <AuthHeading title="Set a new password">
           Pick a password you haven&apos;t used here before.
         </AuthHeading>
       </div>
@@ -71,7 +71,7 @@ export function NewPasswordForm({ resetToken }: { resetToken: string }) {
           <PasswordField
             control={form.control}
             name="password"
-            label="New Password"
+            label="New password"
             required
             autoFocus
             autoComplete="new-password"
@@ -81,7 +81,7 @@ export function NewPasswordForm({ resetToken }: { resetToken: string }) {
           <PasswordField
             control={form.control}
             name="confirm"
-            label="Confirm Password"
+            label="Confirm password"
             required
             autoComplete="new-password"
             placeholder="Re-enter your password"
@@ -100,7 +100,7 @@ export function NewPasswordForm({ resetToken }: { resetToken: string }) {
           <FormAlert>{failure}</FormAlert>
 
           <SubmitButton pending={form.formState.isSubmitting || done}>
-            Set Password
+            Set password
           </SubmitButton>
         </form>
       </Form>

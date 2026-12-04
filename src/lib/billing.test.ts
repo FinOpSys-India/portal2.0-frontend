@@ -34,7 +34,7 @@ assert.equal(
 );
 assert.equal(
   planLabel(line({ component: "employees", planName: "Payroll Base" })),
-  "W-2 Employees",
+  "W-2 employees",
 );
 
 // The service is the column to the left, so it comes off the front of the plan.

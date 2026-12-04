@@ -41,7 +41,7 @@ export function CompanyFields({
       <TextField
         control={control}
         name="name"
-        label="Company Name"
+        label="Company name"
         icon={Building2}
         required
         autoFocus={autoFocus}
@@ -51,14 +51,14 @@ export function CompanyFields({
       <SelectField
         control={control}
         name="type"
-        label="Company Type"
+        label="Company type"
         icon={Landmark}
         required
         placeholder="Select company type"
         options={COMPANY_TYPES}
       />
 
-      {/* Under Company Type, not with Employees: this is the company's legal
+      {/* Under Company type, not with Employees: this is the company's legal
           identity, not a figure about its size. Required, because the API
           requires it — and it is what the four detail pages that already
           render `enNumber` have been missing. */}
@@ -107,7 +107,7 @@ export function CompanyFields({
         <TextField
           control={control}
           name="zip"
-          label="ZIP Code"
+          label="ZIP code"
           required
           autoComplete="postal-code"
           inputMode="numeric"
@@ -129,7 +129,7 @@ export function CompanyFields({
       <TextField
         control={control}
         name="email"
-        label="Company Email"
+        label="Company email"
         icon={Mail}
         required
         type="email"
@@ -142,7 +142,7 @@ export function CompanyFields({
         control={control}
         name="phone"
         countryName="country"
-        label="Company Phone"
+        label="Company phone"
         icon={Phone}
         required
         placeholder="Enter your phone number"

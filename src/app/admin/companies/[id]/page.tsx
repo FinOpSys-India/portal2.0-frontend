@@ -25,7 +25,7 @@ import { CustomOffer } from "../custom-offer";
 
 const PLAN_COLUMNS: SortableColumn<CompanyPlan>[] = [
   { header: "Service", sortValue: (plan) => plan.service },
-  { header: "Current Plan", sortValue: (plan) => plan.plan ?? "" },
+  { header: "Current plan", sortValue: (plan) => plan.plan ?? "" },
   {
     header: "Amount",
     className: "text-right",
@@ -108,10 +108,10 @@ export default async function CompanyDetailPage({
           </ReassignmentBanner>
         ) : null}
 
-        <DetailSection title="General Information">
-          <DetailRow label="Company Name" value={company.name} />
+        <DetailSection title="General information">
+          <DetailRow label="Company name" value={company.name} />
           <DetailRow
-            label="Company Email"
+            label="Company email"
             value={
               company.email && (
                 <CopyText value={company.email} label="Copy company email" />
@@ -121,7 +121,7 @@ export default async function CompanyDetailPage({
           <DetailRow label="EIN" value={formatEin(company.enNumber)} />
           <DetailRow label="Owner" value={company.owner} />
           <DetailRow
-            label="Accounting Manager"
+            label="Accounting manager"
             value={
               // An Inactive manager's Reassign is in the banner above.
               reassignable && !company.managerInactive ? (
@@ -137,20 +137,20 @@ export default async function CompanyDetailPage({
               )
             }
           />
-          <DetailRow label="Next Billing Date" value={company.billingDate} />
+          <DetailRow label="Next billing date" value={company.billingDate} />
         </DetailSection>
 
         <DetailSection title="Address">
           <DetailRow label="Address" value={company.addressLine1} />
           <DetailRow label="City" value={company.city} />
           <DetailRow label="State" value={company.state} />
-          <DetailRow label="ZIP Code" value={company.zip} />
+          <DetailRow label="ZIP code" value={company.zip} />
           <DetailRow label="Country" value={countryLabel(company.country)} />
         </DetailSection>
 
         <section className="rounded-xl border border-border bg-card p-6">
           <div className="mb-4 flex items-center justify-between gap-4">
-            <h2 className="text-sm font-semibold">Current Plans</h2>
+            <h2 className="text-sm font-semibold">Current plans</h2>
             {company.inactive || company.subscription ? null : (
               <CustomOffer
                 size="sm"
@@ -184,7 +184,7 @@ export default async function CompanyDetailPage({
           </div>
 
           <div className="mt-5 flex flex-wrap items-center gap-3 border-t border-border pt-4">
-            <span className="text-sm text-muted-foreground">Team Members</span>
+            <span className="text-sm text-muted-foreground">Team members</span>
             <AvatarStack people={company.teamMembers} max={6} />
           </div>
         </section>

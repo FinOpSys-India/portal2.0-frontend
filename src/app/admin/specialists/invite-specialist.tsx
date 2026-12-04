@@ -7,8 +7,8 @@ import { adminApi } from "@/lib/admin";
 export function InviteSpecialist({ roles }: { roles: string[] }) {
   return (
     <InviteDialog
-      trigger="Invite Specialist"
-      title="Invite a Specialist"
+      trigger="Invite specialist"
+      title="Invite a specialist"
       staff
       roles={roles}
       onInvite={adminApi.inviteSpecialist}

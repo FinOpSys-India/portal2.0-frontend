@@ -5,7 +5,7 @@ import { AUTH_PANELS, AuthHeading, AuthShell } from "@/components/auth/auth-shel
 import { AuthCard } from "@/components/auth/fields";
 import { EndSession } from "./end-session";
 
-export const metadata: Metadata = { title: "Signed Out – FinOpSys" };
+export const metadata: Metadata = { title: "Signed out – FinOpSys" };
 
 /**
  * Where src/lib/http.ts sends a session whose account an admin made Inactive,
@@ -38,7 +38,7 @@ export default async function InactiveAccountPage({
           href="/login"
           className="inline-flex h-11 w-full items-center justify-center rounded-lg bg-primary text-sm font-medium text-primary-foreground transition-colors duration-150 hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/30"
         >
-          Back to Log In
+          Back to sign-in
         </Link>
 
         <EndSession />

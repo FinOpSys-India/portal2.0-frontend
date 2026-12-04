@@ -8,6 +8,7 @@ import { InitialsAvatar } from "@/components/admin/initials-avatar";
 import { StaffActiveSwitch } from "@/components/portal/record-controls";
 import { adminApi } from "@/lib/admin";
 import { countryLabel } from "@/lib/company";
+import { displayPhone } from "@/lib/phone";
 
 export const metadata: Metadata = { title: "Specialist" };
 
@@ -53,22 +54,22 @@ export default async function SpecialistDetailPage({
       </div>
 
       <div className="grid grid-cols-1 gap-6">
-        <DetailSection title="General Information">
-          <DetailRow label="Full Name" value={specialist.name} />
+        <DetailSection title="General information">
+          <DetailRow label="Full name" value={specialist.name} />
           <DetailRow
-            label="Email Address"
+            label="Email address"
             value={
               specialist.email && (
                 <CopyText value={specialist.email} label="Copy email address" />
               )
             }
           />
-          <DetailRow label="Service Specialty" value={specialist.speciality} />
-          <DetailRow label="Phone Number" value={specialist.phone} />
+          <DetailRow label="Service specialty" value={specialist.speciality} />
+          <DetailRow label="Phone number" value={displayPhone(specialist.phone)} />
           <DetailRow label="Joined" value={specialist.joined} />
           {specialist.specialities.length > 0 && (
             <div>
-              <dt className="text-sm text-muted-foreground">Service Lines</dt>
+              <dt className="text-sm text-muted-foreground">Service lines</dt>
               <dd className="mt-1">
                 <ChipsCell items={specialist.specialities} />
               </dd>
@@ -88,7 +89,7 @@ export default async function SpecialistDetailPage({
           <DetailRow label="Address" value={specialist.addressLine1} />
           <DetailRow label="City" value={specialist.city} />
           <DetailRow label="State" value={specialist.state} />
-          <DetailRow label="ZIP Code" value={specialist.zip} />
+          <DetailRow label="ZIP code" value={specialist.zip} />
           <DetailRow label="Country" value={countryLabel(specialist.country)} />
         </DetailSection>
       </div>

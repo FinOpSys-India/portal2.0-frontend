@@ -166,14 +166,16 @@ export function toTeamRoster(
     ...teammates.map((t) => ({
       name: fullName(t),
       avatarUrl: t.avatarUrl ?? null,
-      role: t.specificRoleName ?? "Team Member",
+      // Every teammate holds the same CUSTOMER / TEAM seat, so the catalog's
+      // "Team Member" adds nothing and would clash with the label beside it.
+      role: "Team member",
       title: t.jobTitle ?? "",
       company: companyName,
       email: t.email,
     })),
     // Ours.
     ...(team?.accountingManager
-      ? [row(team.accountingManager, "Accounting Manager", "", FINOPSYS)]
+      ? [row(team.accountingManager, "Accounting manager", "", FINOPSYS)]
       : []),
     ...(team?.specialists ?? []).map((p) =>
       row(p, specialistTitle(p) || "Specialist", "", FINOPSYS),

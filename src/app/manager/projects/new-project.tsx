@@ -143,12 +143,12 @@ export function NewProject({
           trigger has to keep its own click target above the row links. */}
       <Button onClick={() => setOpen(true)}>
         <Plus className="size-4" aria-hidden />
-        Add Project
+        Add project
       </Button>
 
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>Add Project</DialogTitle>
+          <DialogTitle>Add project</DialogTitle>
         </DialogHeader>
 
         <Form {...form}>
@@ -174,7 +174,7 @@ export function NewProject({
             <TextField
               control={form.control}
               name="name"
-              label="Project Name"
+              label="Project name"
               icon={FolderKanban}
               required
               autoFocus
@@ -216,7 +216,7 @@ export function NewProject({
             <FormAlert>{failure}</FormAlert>
 
             <SubmitButton pending={form.formState.isSubmitting}>
-              Create Project
+              Create project
             </SubmitButton>
           </form>
         </Form>

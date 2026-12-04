@@ -18,7 +18,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Spinner } from "@/components/ui/spinner";
 import { Textarea } from "@/components/ui/textarea";
-import { formatWhen, meetingsApi, type Meeting, type MeetingChanges } from "@/lib/meetings";
+import { formatClock, formatWhen, meetingsApi, type Meeting, type MeetingChanges } from "@/lib/meetings";
 import { cn } from "@/lib/utils";
 
 type Slot = { startAt: string; endAt: string };
@@ -104,9 +104,6 @@ export function EditMeetingRequest({
     onSubmit(changes);
   }
 
-  const clock = (iso: string) =>
-    new Intl.DateTimeFormat("en-US", { timeZone, hour: "numeric", minute: "2-digit" }).format(new Date(iso));
-
   return (
     <Dialog open={open} onOpenChange={close}>
       <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl" showCloseButton={!busy}>
@@ -148,7 +145,7 @@ export function EditMeetingRequest({
 
         <fieldset className="grid grid-cols-1 gap-4 sm:grid-cols-[auto_minmax(0,1fr)]">
           <legend className="mb-2 text-sm font-medium">
-            New Time{" "}
+            New time{" "}
             {reschedule ? null : <span className="font-normal text-muted-foreground">(optional)</span>}
           </legend>
           <Calendar
@@ -188,7 +185,7 @@ export function EditMeetingRequest({
                         on ? "bg-primary text-primary-foreground" : "bg-card text-primary hover:bg-primary/5",
                       )}
                     >
-                      {clock(s.startAt)}
+                      {formatClock(s.startAt, timeZone, true)}
                     </button>
                   );
                 })}
@@ -205,7 +202,7 @@ export function EditMeetingRequest({
                   setSlot(null);
                 }}
               >
-                Keep the Current Time
+                Keep the current time
               </Button>
             ) : null}
           </section>
@@ -239,7 +236,7 @@ export function EditMeetingRequest({
           </Button>
           <Button disabled={busy} onClick={save}>
             {busy ? <Spinner className="size-4" /> : null}
-            {reschedule ? "Send Request" : "Save Changes"}
+            {reschedule ? "Send request" : "Save changes"}
           </Button>
         </DialogFooter>
       </DialogContent>

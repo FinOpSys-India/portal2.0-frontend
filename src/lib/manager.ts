@@ -9,6 +9,7 @@
 import type { PortalPerson, Reassignment } from "@/lib/portal";
 import { cache } from "react";
 
+import { shortDate } from "@/lib/dates";
 import { withDialCode } from "@/lib/phone";
 
 import type { CompanyPlan, CustomerRole } from "@/lib/admin";
@@ -739,7 +740,7 @@ type ScopedDirectoryRow = DirectoryRow & { scopeCompanyId: string };
 function toManagerCustomer(row: DirectoryRow): ManagerCustomer {
   return {
     name: fullName(row),
-    role: row.specificRole === "OWNER" ? "Owner" : "Team Member",
+    role: row.specificRole === "OWNER" ? "Owner" : "Team member",
     email: row.email,
     avatarUrl: row.avatarUrl ?? null,
     companies: (row.companies ?? []).map((c) => c.companyName),
@@ -1639,7 +1640,7 @@ export function dayLabel(sentAt: string, now = new Date()): string {
 
   if (days === 0) return "Today";
   if (days === 1) return "Yesterday";
-  return date.toLocaleDateString("en-US");
+  return shortDate(date);
 }
 
 /** Clock time on a message, e.g. "3:42 PM". */

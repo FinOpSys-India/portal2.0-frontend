@@ -97,10 +97,10 @@ export function ProfileForm({
         className="space-y-6"
       >
         <section className="rounded-xl border border-border bg-card p-6">
-          <h2 className="mb-4 text-sm font-semibold">General Information</h2>
+          <h2 className="mb-4 text-sm font-semibold">General information</h2>
           <div className="grid gap-4 sm:grid-cols-2">
-            <StaticField label="Full Name" value={profile.fullName} />
-            <StaticField label="Email Address" value={profile.email} />
+            <StaticField label="Full name" value={profile.fullName} />
+            <StaticField label="Email address" value={profile.email} />
             {/*
               The country lives in the address section further down — the same
               one the phone is validated against, so changing it re-checks the
@@ -110,12 +110,12 @@ export function ProfileForm({
               control={form.control}
               name="phone"
               countryName="country"
-              label="Phone Number"
+              label="Phone number"
               icon={Phone}
               required
               placeholder="Enter your phone number"
             />
-            {role ? <StaticField label="Job Role" value={role} /> : null}
+            {role ? <StaticField label="Job role" value={role} /> : null}
           </div>
         </section>
 
@@ -129,7 +129,7 @@ export function ProfileForm({
                 label="Address"
                 icon={MapPin}
                 autoComplete="address-line1"
-                placeholder="Street Address"
+                placeholder="Street address"
               />
             </div>
             <TextField
@@ -149,12 +149,12 @@ export function ProfileForm({
             <TextField
               control={form.control}
               name="zip"
-              label="ZIP Code"
+              label="ZIP code"
               autoComplete="postal-code"
               inputMode="numeric"
               numeric
               maxLength={7}
-              placeholder="ZIP Code"
+              placeholder="ZIP code"
             />
             <SelectField
               control={form.control}
@@ -179,7 +179,7 @@ export function ProfileForm({
 
         <div className="max-w-xs">
           <SubmitButton pending={form.formState.isSubmitting}>
-            Save Changes
+            Save changes
           </SubmitButton>
         </div>
       </form>

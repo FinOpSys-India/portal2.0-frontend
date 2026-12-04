@@ -113,7 +113,7 @@ export function AssignManager({
           ? ""
           : ` ${canceledMeetings} upcoming ${canceledMeetings === 1 ? "meeting was" : "meetings were"} canceled.`;
       toast.success(
-        `${managers.find((m) => String(m.userId) === manager)?.name ?? "Accounting Manager"} now manages this company.${canceled}`,
+        `${managers.find((m) => String(m.userId) === manager)?.name ?? "The new accounting manager"} now manages this company.${canceled}`,
       );
       router.refresh();
     } catch (err) {
@@ -182,7 +182,7 @@ export function AssignManager({
               the title as a chip. */}
           <DialogHeader className="-mx-4 -mt-4 flex-row flex-wrap items-center rounded-t-xl border-b bg-muted/50 p-4 pr-12">
             <DialogTitle>
-              {replacing ? "Reassign Accounting Manager" : "Assign Accounting Manager"}
+              {replacing ? "Reassign accounting manager" : "Assign accounting manager"}
             </DialogTitle>
             {companyName ? (
               <DialogDescription asChild>
@@ -299,7 +299,7 @@ export function AssignManager({
                     aria-hidden
                     className="mt-0.5 size-4 shrink-0 text-muted-foreground"
                   />
-                  The customer starts a new chat with the new manager.
+                  The client starts a new chat with the new manager.
                 </li>
               </ul>
             </div>

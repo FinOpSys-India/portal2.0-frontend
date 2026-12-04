@@ -210,7 +210,7 @@ export const chatApi = {
         name: personName(row.counterpart),
         avatarUrl: personAvatarUrl(row.counterpart),
         email: row.counterpart?.email ?? null,
-        roleLabel: "Accounting Manager",
+        roleLabel: "Accounting manager",
         conversationId: String(row.id),
         lastMessage: previewText(row.lastMessage?.body ?? ""),
         lastMessageAt: row.lastMessageAt ?? "",

@@ -139,7 +139,7 @@ export function InviteDialog({
             <TextField
               control={form.control}
               name="email"
-              label={staff ? "FinOpSys Email Address" : "Email Address"}
+              label={staff ? "FinOpSys email address" : "Email address"}
               icon={Mail}
               required
               type="email"
@@ -153,19 +153,19 @@ export function InviteDialog({
                 control={form.control}
                 name="firstName"
                 maxLength={NAME_MAX}
-                label="First Name"
+                label="First name"
                 icon={User}
                 required
-                placeholder="First Name"
+                placeholder="First name"
               />
               <TextField
                 control={form.control}
                 name="lastName"
                 maxLength={NAME_MAX}
-                label="Last Name"
+                label="Last name"
                 icon={User}
                 required
-                placeholder="Last Name"
+                placeholder="Last name"
               />
             </div>
 
@@ -183,7 +183,7 @@ export function InviteDialog({
             <FormAlert>{failure}</FormAlert>
 
             <SubmitButton pending={form.formState.isSubmitting}>
-              Send Invite
+              Send invite
             </SubmitButton>
           </form>
         </Form>

@@ -107,7 +107,7 @@ export default async function ProjectsPage({
       }
       columns={[
         {
-          header: "Project Name",
+          header: "Project name",
           wrap: true,
           cell: (row) => <span className="font-medium">{row.name}</span>,
         },

@@ -32,3 +32,50 @@ export function isoDate(us: string): string {
   const [month, day, year] = us.split("/");
   return year ? `${year}-${month.padStart(2, "0")}-${day.padStart(2, "0")}` : "";
 }
+
+/**
+ * A backend value as a Date. A date-only string (`deadlineDate`, "2026-09-30")
+ * is a calendar day, not UTC midnight: built local, or it prints the previous
+ * day west of Greenwich.
+ */
+function toDate(value: string | Date): Date {
+  if (value instanceof Date) return value;
+  const [year, month, day] =
+    value.length === 10 ? value.split("-").map(Number) : [];
+  return year && month && day ? new Date(year, month - 1, day) : new Date(value);
+}
+
+/**
+ * A numeric date, "12/02/2026": table date columns, date pickers and any field
+ * that holds a date as digits. Always US, never the reader's locale.
+ *
+ * The backend speaks ISO instants; rendering one raw put
+ * `2026-08-20T10:00:00.000Z` in a table cell, and leaving the locale to the
+ * runtime put 20/08/2026 there for anyone outside the US. Both are the same
+ * bug — the format is a product decision, not the browser's.
+ */
+export function usDate(value: string | Date): string {
+  return toDate(value).toLocaleDateString("en-US", {
+    month: "2-digit",
+    day: "2-digit",
+    year: "numeric",
+  });
+}
+
+/** A date in a compact view (a card, a list, a chat divider): "Dec 2, 2026". */
+export function shortDate(value: string | Date): string {
+  return toDate(value).toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+  });
+}
+
+/** A date in running text: "December 2, 2026". */
+export function longDate(value: string | Date): string {
+  return toDate(value).toLocaleDateString("en-US", {
+    month: "long",
+    day: "numeric",
+    year: "numeric",
+  });
+}

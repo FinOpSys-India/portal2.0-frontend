@@ -118,12 +118,12 @@ export function AddTask({
       }}
     >
       <DialogTrigger asChild>
-        <Button size="sm">Add Task</Button>
+        <Button size="sm">Add task</Button>
       </DialogTrigger>
 
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>Add Task</DialogTitle>
+          <DialogTitle>Add task</DialogTitle>
         </DialogHeader>
 
         {projects.length === 0 ? (
@@ -144,7 +144,7 @@ export function AddTask({
               <TextField
                 control={form.control}
                 name="name"
-                label="Task Name"
+                label="Task name"
                 required
                 autoFocus
                 placeholder="Task name"

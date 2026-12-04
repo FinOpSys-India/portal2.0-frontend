@@ -96,7 +96,7 @@ export default async function CustomerProjectPage({
   return (
     <>
       <PageHeader
-        title="Project Details"
+        title="Project details"
         description={project.name}
         /* A DIV, not a fragment: PageHeader's row is `justify-between`, so two
            bare children would be pushed to opposite ends of it with the title
@@ -129,7 +129,7 @@ export default async function CustomerProjectPage({
       {project.inactive && <InactiveProjectNotice creator={creator} />}
 
       <div className="grid grid-cols-1 gap-6">
-        <DetailSection title="General Information">
+        <DetailSection title="General information">
           <DetailRow label="Service" value={project.service} />
           <DetailRow
             label="Deadline"
@@ -185,7 +185,7 @@ export default async function CustomerProjectPage({
               empty="No files attached to this project yet."
               columns={[
                 {
-                  header: "Document Name",
+                  header: "Document name",
                   wrap: true,
                   // A floor, or a name that may break anywhere is squeezed to a letter a line.
                   className: "min-w-48",
@@ -205,12 +205,12 @@ export default async function CustomerProjectPage({
                   ),
                 },
                 {
-                  header: "Uploaded By",
+                  header: "Uploaded by",
                   sortValue: (row) => row.owner,
                   cell: (row) => <PersonCell name={row.owner} avatarUrl={row.ownerAvatarUrl} />,
                 },
                 {
-                  header: "Upload Date",
+                  header: "Upload date",
                   sortValue: (row) => dateKey(row.uploadedAt),
                   cell: (row) => (
                     <span className="text-muted-foreground">

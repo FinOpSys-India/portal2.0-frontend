@@ -126,7 +126,7 @@ export function OtpForm({
       <div className="space-y-4">
         {showBackToLogin ? <BackToLogin /> : null}
 
-        <AuthHeading title="Verify Code">
+        <AuthHeading title="Verify code">
           We sent a 6-digit code to your email.
         </AuthHeading>
       </div>
@@ -138,7 +138,7 @@ export function OtpForm({
           className="space-y-4"
         >
           {email ? (
-            <StaticField label="Email Address" value={email} icon={Mail} />
+            <StaticField label="Email address" value={email} icon={Mail} />
           ) : null}
 
           <FormField
@@ -147,7 +147,7 @@ export function OtpForm({
             render={({ field }) => (
               <FormItem>
                 <FormLabel>
-                  Verification Code
+                  Verification code
                   <span className="text-destructive" aria-hidden>
                     *
                   </span>

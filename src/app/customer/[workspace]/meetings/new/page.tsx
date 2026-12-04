@@ -7,7 +7,7 @@ import { PageHeader } from "@/components/portal/portal-shell";
 import { customerApi } from "@/lib/customer";
 import { meetingsEnabled } from "@/lib/meetings";
 
-export const metadata: Metadata = { title: "Request a Meeting" };
+export const metadata: Metadata = { title: "Request a meeting" };
 
 /** Ask this company's accounting manager for one of their free times. */
 export default async function RequestMeetingPage({
@@ -28,7 +28,7 @@ export default async function RequestMeetingPage({
   return (
     <div className="grid grid-cols-1 gap-4">
       <PageHeader
-        title="Request a Meeting"
+        title="Request a meeting"
         description={`Pick a day and one of the free times. ${manager.name} confirms it.`}
       />
       <BookingView

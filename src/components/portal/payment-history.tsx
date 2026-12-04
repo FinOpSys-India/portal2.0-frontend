@@ -8,8 +8,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import type { Payment } from "@/lib/billing";
-import { formatMoney } from "@/lib/plans";
-import { usDate } from "@/lib/portal";
+import { money, usDate } from "@/lib/portal";
 
 const STATUS: Record<Payment["status"], { label: string; tone: "secondary" | "destructive" | "outline" }> = {
   PAID: { label: "Paid", tone: "secondary" },
@@ -25,7 +24,7 @@ const STATUS: Record<Payment["status"], { label: string; tone: "secondary" | "de
 export function PaymentHistory({ payments, more }: { payments: Payment[]; more: boolean }) {
   return (
     <section className="rounded-xl border border-border bg-card p-6">
-      <h2 className="mb-4 text-sm font-semibold">Payment History</h2>
+      <h2 className="mb-4 text-sm font-semibold">Payment history</h2>
       {payments.length === 0 ? (
         <p className="text-sm text-muted-foreground">No payments yet.</p>
       ) : (
@@ -53,10 +52,10 @@ export function PaymentHistory({ payments, more }: { payments: Payment[]; more: 
                       ) : null}
                     </TableCell>
                     <TableCell className="text-right tabular-nums">
-                      {formatMoney(p.amountPaidMinor, p.currency)}
+                      {money(p.amountPaidMinor, p.currency)}
                       {p.amountRefundedMinor > 0 ? (
                         <span className="block text-xs text-muted-foreground">
-                          {formatMoney(p.amountRefundedMinor, p.currency)} refunded
+                          {money(p.amountRefundedMinor, p.currency)} refunded
                         </span>
                       ) : null}
                     </TableCell>

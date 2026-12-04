@@ -134,7 +134,7 @@ export function companySchema(accountEmail: string) {
     country: z.string().min(1, "Select your country."),
     email: email.refine(
       (v) => v.trim().toLowerCase() !== accountEmail.trim().toLowerCase(),
-      { message: "Use a different address from your personal login email." },
+      { message: "Use a different address from your personal sign-in email." },
     ),
     phone: z.string().min(1, "Enter your company phone number."),
     employees: z

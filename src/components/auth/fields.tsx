@@ -34,6 +34,7 @@ import {
 import { Spinner } from "@/components/ui/spinner";
 import { Textarea } from "@/components/ui/textarea";
 import { COUNTRIES } from "@/lib/countries";
+import { usDate } from "@/lib/dates";
 import { dialCode } from "@/lib/phone";
 import { fromDateValue, toDateValue } from "@/lib/table-filter";
 import { cn } from "@/lib/utils";
@@ -213,8 +214,8 @@ export function TextField<T extends FieldValues>({
  * A calendar day, picked on a popover calendar rather than typed.
  *
  * The value stays `YYYY-MM-DD` — what the schemas compare and the backend's
- * `deadlineDate` accepts — and only the button reads M/D/YYYY, the one format
- * every date in the portal renders in. A native `<input type="date">` showed
+ * `deadlineDate` accepts — and only the button reads MM/DD/YYYY, the format
+ * every numeric date in the portal uses. A native `<input type="date">` showed
  * dd/mm/yyyy to anyone whose OS is not set to the US.
  *
  * `min` is the earliest selectable day, in the same `YYYY-MM-DD`.
@@ -285,7 +286,7 @@ function DatePicker({
               className,
             )}
           >
-            {selected ? selected.toLocaleDateString("en-US") : placeholder}
+            {selected ? usDate(selected) : placeholder}
           </Button>
         </FormControl>
       </PopoverTrigger>

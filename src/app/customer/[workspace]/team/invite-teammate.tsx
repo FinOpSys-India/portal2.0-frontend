@@ -127,13 +127,13 @@ export function InviteTeammate({
       <DialogTrigger asChild>
         <Button>
           <Plus className="size-4" aria-hidden />
-          Invite Team Member
+          Invite team member
         </Button>
       </DialogTrigger>
 
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>Invite Team Member</DialogTitle>
+          <DialogTitle>Invite team member</DialogTitle>
         </DialogHeader>
 
         <Form {...form}>
@@ -145,7 +145,7 @@ export function InviteTeammate({
             <TextField
               control={form.control}
               name="email"
-              label="Email Address"
+              label="Email address"
               icon={Mail}
               required
               type="email"
@@ -159,29 +159,29 @@ export function InviteTeammate({
                 control={form.control}
                 name="firstName"
                 maxLength={NAME_MAX}
-                label="First Name"
+                label="First name"
                 icon={User}
                 required
-                placeholder="First Name"
+                placeholder="First name"
               />
               <TextField
                 control={form.control}
                 name="lastName"
                 maxLength={NAME_MAX}
-                label="Last Name"
+                label="Last name"
                 icon={User}
                 required
-                placeholder="Last Name"
+                placeholder="Last name"
               />
             </div>
 
             <TextField
               control={form.control}
               name="jobTitle"
-              label="Job Title"
+              label="Job title"
               icon={Briefcase}
               required
-              placeholder="e.g. Office Manager"
+              placeholder="e.g. Office manager"
             />
 
             <FormField
@@ -190,14 +190,14 @@ export function InviteTeammate({
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>
-                    Company Access
+                    Company access
                     <span className="text-destructive" aria-hidden>
                       *
                     </span>
                   </FormLabel>
 
                   {/* A dropdown rather than an always-open checklist: this sits
-                      between Email and Job Title, and four companies' worth of
+                      between Email and Job title, and four companies' worth of
                       checkboxes pushes the form's last field and its button off
                       a laptop screen. Collapsed, the row reads like the fields
                       above it and the trigger still says what is granted. */}
@@ -283,7 +283,7 @@ export function InviteTeammate({
             <FormAlert>{failure}</FormAlert>
 
             <SubmitButton pending={form.formState.isSubmitting}>
-              Send Invite
+              Send invite
             </SubmitButton>
           </form>
         </Form>

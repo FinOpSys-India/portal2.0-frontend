@@ -51,11 +51,11 @@ export function RequestReactivation({ companyId, name }: { companyId: string; na
         // Above the row: an Inactive row has no link, but keep it clickable anyway.
         className="relative z-10 h-7"
       >
-        {sent ? "Request Sent" : "Request Reactivation"}
+        {sent ? "Request sent" : "Request reactivation"}
       </Button>
       <DialogContent className="sm:max-w-md" showCloseButton={!busy}>
         <DialogHeader>
-          <DialogTitle>Request Reactivation</DialogTitle>
+          <DialogTitle>Request reactivation</DialogTitle>
           <DialogDescription>
             We’ll email our support team to reactivate {name}. It stays inactive until they do.
           </DialogDescription>
@@ -78,7 +78,7 @@ export function RequestReactivation({ companyId, name }: { companyId: string; na
             Cancel
           </Button>
           <Button disabled={busy} onClick={send}>
-            {busy ? "Sending…" : "Send Request"}
+            {busy ? "Sending…" : "Send request"}
           </Button>
         </DialogFooter>
       </DialogContent>

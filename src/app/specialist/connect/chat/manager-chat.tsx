@@ -21,7 +21,7 @@ export function ManagerChat({
   return (
     <ChatInbox
       contacts={contacts}
-      role="Accounting Manager"
+      role="Accounting manager"
       companyId={companyId}
       openConversationId={openConversationId}
       backHref={scoped("/specialist/connect", companyId)}

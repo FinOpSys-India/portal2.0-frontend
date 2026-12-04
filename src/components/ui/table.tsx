@@ -68,7 +68,7 @@ function TableRow({ className, ...props }: React.ComponentProps<"tr">) {
 }
 
 /**
- * A header may break at a space ("Next Billing / Date") when the table is
+ * A header may break at a space ("Next billing / date") when the table is
  * squeezed; at a desktop width it stays on one line. Without that, a column
  * can never be narrower than its label, and labels alone summed wider than
  * the Companies card at 1024px.

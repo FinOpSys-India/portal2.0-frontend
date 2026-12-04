@@ -54,7 +54,7 @@ function blockStyle(m: Meeting) {
   const label = meetingLabel(m, "manager");
   if (label === "Canceled") return "border-border bg-muted text-muted-foreground line-through";
   if (label === "Completed" || label === "Expired") return "border-border bg-muted text-muted-foreground";
-  if (label === "Reply Needed" || label === "Requested")
+  if (label === "Reply needed" || label === "Requested")
     return "border-dashed border-[#d97706] bg-[#fef3c7] text-[#92400e]";
   if (label === "Declined") return "border-destructive/40 bg-destructive/10 text-destructive";
   return "border-primary/40 bg-primary/10 text-foreground";
@@ -123,7 +123,7 @@ export function MeetingsCalendar({ meetings }: { meetings: Meeting[] }) {
               aria-pressed={mode === m}
               onClick={() => setMode(m)}
               className={cn(
-                "rounded-md px-3 py-1.5 text-sm font-medium capitalize transition-colors duration-150 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/30",
+                "rounded-md px-3 py-1.5 text-sm font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/30",
                 mode === m ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground",
               )}
             >

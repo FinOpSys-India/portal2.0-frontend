@@ -145,7 +145,7 @@ console.log("company: all checks passed");
   const body = companyInput({
     name: "Nissan",
     enNumber: "123456789",
-    type: "Sole Proprietor",
+    type: "Sole proprietor",
     addressLine1: "Noida",
     city: "Noida",
     state: "Uttar Pradesh",
@@ -178,7 +178,7 @@ console.log("company: all checks passed");
 // which is how this form spent its life unable to save a company at all.
 assert.equal(
   companyInput({
-    name: "Nissan", enNumber: "123456789", type: "Sole Proprietor",
+    name: "Nissan", enNumber: "123456789", type: "Sole proprietor",
     addressLine1: "Noida", city: "Noida", state: "UP", zip: "201304",
     country: "India", email: "sg@example.com", phone: "8887502268",
     employees: "10", revenue: "$500K – $2M",

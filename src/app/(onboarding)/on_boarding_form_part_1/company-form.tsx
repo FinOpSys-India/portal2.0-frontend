@@ -107,7 +107,7 @@ export function CompanyForm({
         </BackLink>
       </div>
 
-      <AuthHeading title="Your Company">
+      <AuthHeading title="Your company">
         Tell us about the business we&rsquo;ll be working on.
       </AuthHeading>
 
@@ -123,7 +123,7 @@ export function CompanyForm({
 
           <div className="pt-2">
             <SubmitButton pending={form.formState.isSubmitting}>
-              Choose Your Plan
+              Choose your plan
             </SubmitButton>
           </div>
         </form>

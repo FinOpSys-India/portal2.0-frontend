@@ -58,7 +58,7 @@ export function MicrosoftConnection({ status }: { status: MicrosoftStatus | null
     ? "Teams isn’t set up on this server yet, so meetings can’t be scheduled."
     : status.connected
       ? `Connected as ${status.accountEmail ?? "your Microsoft account"}. New meetings go on your Outlook calendar.`
-      : "Connect your finopsys.ai Microsoft account to create Teams meetings and let customers book your free times.";
+      : "Connect your finopsys.ai Microsoft account to create Teams meetings and let clients book your free times.";
 
   return (
     <section
@@ -73,7 +73,7 @@ export function MicrosoftConnection({ status }: { status: MicrosoftStatus | null
         <span className="text-xs text-muted-foreground">{text}</span>
       </div>
       {!status.configured ? (
-        <Badge variant="secondary">Not Set Up</Badge>
+        <Badge variant="secondary">Not set up</Badge>
       ) : status.connected ? (
         <>
           <Badge variant="secondary" className="border-transparent bg-[#dcfce7] text-[#166534]">
@@ -94,13 +94,13 @@ export function MicrosoftConnection({ status }: { status: MicrosoftStatus | null
           <DialogHeader>
             <DialogTitle>Disconnect Microsoft?</DialogTitle>
             <DialogDescription>
-              You can’t create Teams meetings, and customers can’t see your free times, until you connect again.
+              You can’t create Teams meetings, and clients can’t see your free times, until you connect again.
               Meetings already scheduled stay on your calendar.
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
             <Button variant="secondary" disabled={busy} onClick={() => setConfirming(false)}>
-              Stay Connected
+              Stay connected
             </Button>
             <Button variant="destructive" disabled={busy} onClick={disconnect}>
               Disconnect

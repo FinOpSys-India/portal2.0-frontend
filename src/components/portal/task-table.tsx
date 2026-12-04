@@ -116,7 +116,7 @@ export function TaskTable({
             ),
           },
           {
-            header: "Project Name",
+            header: "Project name",
             wrap: true,
             filter: "enum",
             cell: (task) => task.project,

@@ -152,13 +152,13 @@ export function UploadFile({
           }
         >
           <Upload className="size-4" aria-hidden />
-          Upload File
+          Upload file
         </Button>
       </DialogTrigger>
 
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>Upload File</DialogTitle>
+          <DialogTitle>Upload file</DialogTitle>
         </DialogHeader>
 
         <form onSubmit={submit} className="space-y-4">

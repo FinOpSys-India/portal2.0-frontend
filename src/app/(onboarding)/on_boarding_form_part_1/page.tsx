@@ -7,7 +7,7 @@ import { companyValues } from "@/lib/company";
 import { CompanyForm } from "./company-form";
 
 export const metadata: Metadata = {
-  title: "Your Company – FinOpSys",
+  title: "Your company – FinOpSys",
 };
 
 /** Onboarding step 2. 1.0 routes here as `?email=<accountEmail>`. */

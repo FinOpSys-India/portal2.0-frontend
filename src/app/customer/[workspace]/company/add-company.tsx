@@ -111,13 +111,13 @@ export function AddCompany({ accountEmail }: { accountEmail: string }) {
       <DialogTrigger asChild>
         <Button>
           <Plus className="size-4" aria-hidden />
-          Add Company
+          Add company
         </Button>
       </DialogTrigger>
 
       <DialogContent className="max-h-[85dvh] overflow-y-auto sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>Add Company</DialogTitle>
+          <DialogTitle>Add company</DialogTitle>
           <DialogDescription>
             Tell us about the business, then pick its plan.
           </DialogDescription>
@@ -134,7 +134,7 @@ export function AddCompany({ accountEmail }: { accountEmail: string }) {
             <FormAlert>{failure}</FormAlert>
 
             <SubmitButton pending={form.formState.isSubmitting}>
-              Choose Your Plan
+              Choose your plan
             </SubmitButton>
           </form>
         </Form>

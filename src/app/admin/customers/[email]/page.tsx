@@ -8,8 +8,9 @@ import { InitialsAvatar } from "@/components/admin/initials-avatar";
 import { RoleBadge } from "@/components/admin/role-badge";
 import { adminApi } from "@/lib/admin";
 import { countryLabel } from "@/lib/company";
+import { displayPhone } from "@/lib/phone";
 
-export const metadata: Metadata = { title: "Customer" };
+export const metadata: Metadata = { title: "Client" };
 
 /**
  * Customer detail. Read-only throughout: every field here is written by the
@@ -38,18 +39,18 @@ export default async function CustomerDetailPage({
       </div>
 
       <div className="grid grid-cols-1 gap-6">
-        <DetailSection title="General Information">
-          <DetailRow label="Full Name" value={customer.name} />
+        <DetailSection title="General information">
+          <DetailRow label="Full name" value={customer.name} />
           <DetailRow
-            label="Email Address"
+            label="Email address"
             value={
               customer.email && (
                 <CopyText value={customer.email} label="Copy email address" />
               )
             }
           />
-          <DetailRow label="Job Title" value={customer.position} />
-          <DetailRow label="Phone Number" value={customer.phone} />
+          <DetailRow label="Job title" value={customer.position} />
+          <DetailRow label="Phone number" value={displayPhone(customer.phone)} />
           {/* A customer can belong to more than one company. */}
           <div>
             <dt className="text-sm text-muted-foreground">
@@ -65,7 +66,7 @@ export default async function CustomerDetailPage({
           <DetailRow label="Address" value={customer.addressLine1} />
           <DetailRow label="City" value={customer.city} />
           <DetailRow label="State" value={customer.state} />
-          <DetailRow label="ZIP Code" value={customer.zip} />
+          <DetailRow label="ZIP code" value={customer.zip} />
           <DetailRow label="Country" value={countryLabel(customer.country)} />
         </DetailSection>
       </div>

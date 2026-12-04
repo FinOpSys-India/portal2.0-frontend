@@ -310,9 +310,9 @@ export const specialistApi = {
 
 /** Specific-role codes to the titles the profile card renders. */
 const SPECIALITY: Record<string, string> = {
-  SPECIALIST_1: "Payroll Specialist",
-  SPECIALIST_2: "Tax Specialist",
-  SPECIALIST_3: "Bookkeeping Specialist",
-  SPECIALIST_4: "FP&A Specialist",
+  SPECIALIST_1: "Payroll specialist",
+  SPECIALIST_2: "Tax specialist",
+  SPECIALIST_3: "Bookkeeping specialist",
+  SPECIALIST_4: "FP&A specialist",
 };
 

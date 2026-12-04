@@ -285,6 +285,7 @@ async function main() {
   assert.equal(countLabel(1, "team members"), "1 team member");
   assert.equal(countLabel(2, "customers"), "2 customers");
   assert.equal(countLabel(0, "companies"), "0 companies");
+  assert.equal(countLabel(2000, "rows"), "2,000 rows");
   // Not plural to begin with: left alone at every count.
   assert.equal(countLabel(1, "team"), "1 team");
   assert.equal(countLabel(3, "team"), "3 team");

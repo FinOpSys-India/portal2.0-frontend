@@ -25,7 +25,7 @@ export function NeedsReassignment({ children }: { children: React.ReactNode }) {
   return (
     <span className="flex flex-wrap items-center gap-2">
       {children}
-      <Badge variant="destructive">Needs Reassignment</Badge>
+      <Badge variant="destructive">Needs reassignment</Badge>
     </span>
   );
 }
@@ -45,7 +45,7 @@ export function ReassignmentBanner({
     >
       <TriangleAlert className="size-4 shrink-0 text-destructive" aria-hidden />
       <span className="min-w-0 flex-1">
-        <span className="font-medium">Needs Reassignment:</span> {detail}
+        <span className="font-medium">Needs reassignment:</span> {detail}
       </span>
       {children}
     </div>
