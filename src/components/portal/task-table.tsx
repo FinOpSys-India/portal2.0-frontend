@@ -153,7 +153,7 @@ export function TaskTable({
         open={open !== null}
         onOpenChange={(next) => setOpenId(next ? openId : null)}
       >
-        <DialogContent className="sm:max-w-md">
+        <DialogContent className="sm:w-fit sm:min-w-md sm:max-w-xl">
           {open ? (
             <>
               <DialogHeader>
@@ -166,11 +166,13 @@ export function TaskTable({
                     list rather than disappearing with the subheading. */}
                 <div>
                   <dt className="text-sm text-muted-foreground">Project</dt>
-                  <dd className="mt-0.5 text-sm font-medium">{open.project}</dd>
+                  <dd className="mt-0.5 text-sm font-medium wrap-anywhere">{open.project}</dd>
                 </div>
                 <div>
                   <dt className="text-sm text-muted-foreground">Description</dt>
-                  <dd className="mt-0.5 text-sm wrap-anywhere">{open.description}</dd>
+                  <dd className="mt-0.5 text-sm wrap-anywhere">
+                    {open.description || "No description"}
+                  </dd>
                 </div>
                 <div>
                   <dt className="text-sm text-muted-foreground">Due date</dt>

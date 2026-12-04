@@ -59,6 +59,25 @@ const REVIEW: Record<
 };
 
 /**
+ * The message catalog's wording (42.1, 43.1) for the refusals a plain move can
+ * meet in projectTaskService's transition check; anything else gets the
+ * move's fallback rather than the server's own text.
+ */
+function moveFailure(err: unknown, to: TaskStatus): string {
+  const review = to === "In review";
+  if (err instanceof ApiError) {
+    if (err.code === "TASK_STATUS_UNCHANGED") return `This task is already marked ${to}.`;
+    if (review && err.code === "TASK_STATUS_NOT_ALLOWED") {
+      return "Move the task to In progress before sending it for review.";
+    }
+  }
+  console.error(err);
+  return review
+    ? "We couldn’t send the task for review. Try again."
+    : "We couldn’t move the task. Try again.";
+}
+
+/**
  * The status badge, clickable when the reader has a move to make — moving a
  * task on is the one thing this screen exists to do.
  *
@@ -105,9 +124,7 @@ export function TaskStatusMenu({
       // A badge is not a form — there is nowhere in this menu to put a
       // message, so a failed move used to leave the old status on screen and
       // say nothing, which reads as a click that did not register.
-      toast.error(
-        err instanceof Error ? err.message : "Couldn't move that task. Try again.",
-      );
+      toast.error(moveFailure(err, to));
     } finally {
       setPending(false);
     }

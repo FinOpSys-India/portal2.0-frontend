@@ -169,7 +169,7 @@ export function ProjectTaskTable({
         open={open !== null}
         onOpenChange={(next) => setOpenId(next ? openId : null)}
       >
-        <DialogContent className="sm:max-w-md">
+        <DialogContent className="sm:w-fit sm:min-w-md sm:max-w-xl">
           {open ? (
             <>
               <DialogHeader>
@@ -190,7 +190,7 @@ export function ProjectTaskTable({
                 <div>
                   <dt className="text-sm text-muted-foreground">Description</dt>
                   <dd className="mt-0.5 text-sm wrap-anywhere">
-                    {open.description || "—"}
+                    {open.description || "No description"}
                   </dd>
                 </div>
                 <div>
