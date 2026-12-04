@@ -146,7 +146,7 @@ export default async function ManagerProjectsPage({
         },
         { header: "Created by", wrap: true, cell: (row) => row.createdBy },
         {
-          header: "Deadline",
+          header: "Due date",
           filter: "date",
           // M/DD/YY: "8/03/26" sorts before "7/28/26" as text.
           sortValue: (row) => parseDeadline(row.deadline).getTime(),

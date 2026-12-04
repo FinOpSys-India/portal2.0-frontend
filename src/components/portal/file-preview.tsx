@@ -6,6 +6,7 @@ import { Archive, ArchiveRestore, Download, Eye, Trash2 } from "lucide-react";
 
 import {
   DocumentsDialog,
+  documentsToast,
   type DocumentsAction,
 } from "@/components/portal/delete-documents";
 import { Hint } from "@/components/portal/hint";
@@ -112,8 +113,9 @@ export async function saveFile(name: string, href: PreviewSource) {
     document.body.appendChild(a);
     a.click();
     a.remove();
-  } catch {
-    toast.error(`${name} could not be downloaded.`);
+  } catch (err) {
+    console.error(err);
+    toast.error(`We couldn’t download ${name}. Try again.`);
   }
 }
 
@@ -183,7 +185,9 @@ export function PreviewDialog({
 
       <DialogContent className="sm:max-w-3xl">
         <DialogHeader>
-          <DialogTitle className="truncate pr-8">{name}</DialogTitle>
+          <DialogTitle className="truncate" title={name}>
+            {name}
+          </DialogTitle>
           <p className="text-xs text-muted-foreground tabular-nums">
             {fileKind(name)}
             {size === undefined ? "" : ` · ${formatFileSize(size)}`}
@@ -244,10 +248,11 @@ export function DocumentActions({
     setRestoring(true);
     try {
       await unarchiveDocument(doc.projectId, doc.id);
-      toast.success(`${doc.name} moved back to Documents.`);
+      toast.success(documentsToast("restore", [doc.name], []));
       router.refresh();
-    } catch {
-      toast.error(`${doc.name} could not be unarchived.`);
+    } catch (err) {
+      console.error(err);
+      toast.error(documentsToast("restore", [], [doc.name]));
     } finally {
       setRestoring(false);
     }
@@ -385,7 +390,7 @@ function PreviewBody({ name, href }: { name: string; href: PreviewSource }) {
         // The reason is never actionable from here — an expired session, a
         // deleted object, a bucket that declines a cross-origin read — and the
         // download below works in every one of those cases it can.
-        if (live) setFailure("This file could not be loaded.");
+        if (live) setFailure("We couldn’t load the file.");
       }
     })();
 
@@ -398,7 +403,7 @@ function PreviewBody({ name, href }: { name: string; href: PreviewSource }) {
   const frame = "h-[60vh] w-full rounded-lg border border-border bg-muted";
 
   if (!viewer)
-    return <Note>{fileKind(name)} files cannot be previewed here.</Note>;
+    return <Note>You can download this {fileKind(name)} file to view it.</Note>;
   if (failure) return <Note>{failure}</Note>;
 
   if (text !== null)
@@ -419,7 +424,7 @@ function PreviewBody({ name, href }: { name: string; href: PreviewSource }) {
       <img
         src={url}
         alt={name}
-        onError={() => setFailure("This file could not be displayed.")}
+        onError={() => setFailure("We couldn’t display the image.")}
         className={cn(frame, "object-contain")}
       />
     );

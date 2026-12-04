@@ -101,7 +101,7 @@ export default async function SpecialistProjectsPage({
           cell: (row) => <StatusBadge status={row.status} />,
         },
         {
-          header: "Deadline",
+          header: "Due date",
           filter: "date",
           sortValue: (row) => parseDeadline(row.deadline).getTime(),
           cell: (row) => (

@@ -21,7 +21,6 @@ import {
   teamPeople,
   toAddressFields,
   toAddressPayload,
-  documentsMessage,
   parseProjectTab,
   projectTab,
   parseServiceTab,
@@ -620,19 +619,6 @@ assert.deepEqual(
     { id: "4", projectId: "99", service: null },
     { id: "5", projectId: "30", service: null },
   ],
-);
-
-/* ------------------------------------------------------ documentsMessage -- */
-
-assert.equal(documentsMessage("deleted", ["Q3.pdf"], []), "Q3.pdf deleted.");
-assert.equal(documentsMessage("deleted", ["a", "b", "c"], []), "3 documents deleted.");
-assert.equal(
-  documentsMessage("deleted", ["a", "b"], ["W-2.pdf"]),
-  "2 documents deleted. 1 document couldn't be deleted: W-2.pdf.",
-);
-assert.equal(
-  documentsMessage("archived", [], ["a", "b", "c", "d"]),
-  "4 documents couldn't be archived.",
 );
 
 /* -------------------------------------------------------- project tabs -- */

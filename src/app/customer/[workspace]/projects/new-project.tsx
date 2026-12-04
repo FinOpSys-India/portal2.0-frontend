@@ -170,7 +170,7 @@ export function NewProject({
             <DateField
               control={form.control}
               name="deadline"
-              label="Deadline"
+              label="Due date"
               icon={CalendarDays}
               required
               // 1.0 blocks today as well as the past; the first selectable day

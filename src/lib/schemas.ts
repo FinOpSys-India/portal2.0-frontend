@@ -156,7 +156,7 @@ export const newProjectSchema = z.object({
   service: z.string().min(1, "Select a service."),
   deadline: z
     .string()
-    .min(1, "Pick a deadline.")
+    .min(1, "Select a due date.")
     .refine((value) => value > new Date().toISOString().slice(0, 10), {
       message: "Pick a date after today.",
     }),
@@ -185,7 +185,7 @@ export type ManagerProjectValues = z.infer<typeof managerProjectSchema>;
  */
 export const editProjectSchema = z.object({
   name: z.string().trim().min(1, "Enter a project name."),
-  deadline: z.string().min(1, "Pick a deadline."),
+  deadline: z.string().min(1, "Select a due date."),
 });
 
 export type EditProjectValues = z.infer<typeof editProjectSchema>;
@@ -200,7 +200,7 @@ export const newTaskSchema = z.object({
   name: z.string().min(1, "Enter a task name."),
   description: z.string().min(1, "Describe the task."),
   // Unlike a project deadline, a task may legitimately be due today.
-  deadline: z.string().min(1, "Pick a deadline."),
+  deadline: z.string().min(1, "Select a due date."),
   // Fixed on a project page, chosen on the specialist's, so it is always part
   // of the form rather than a second shape for the second caller.
   projectId: z.string().min(1, "Pick a project."),

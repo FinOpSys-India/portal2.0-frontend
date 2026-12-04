@@ -100,9 +100,10 @@ export function AssignCompanySpecialist({
       })
       .catch((err: unknown) => {
         if (!live) return;
-        setFailure(
-          err instanceof Error ? err.message : "Couldn't load the services. Try again.",
-        );
+        // No code on these routes has a message of its own: the server's text
+        // goes to the console, the reader gets the catalog line.
+        console.error(err);
+        setFailure("We couldn’t load the services. Try again.");
         // Resolved, not left null: null is what draws the spinner, so without
         // this the dialog showed "Loading services…" turning for ever beneath
         // the very message saying the load had failed.
@@ -126,7 +127,8 @@ export function AssignCompanySpecialist({
       // Long enough to read the confirmation, short enough not to be a wait.
       setTimeout(() => setOpen(false), 1200);
     } catch (err) {
-      setFailure(err instanceof Error ? err.message : "Couldn't save. Try again.");
+      console.error(err);
+      setFailure("We couldn’t save the specialist assignments. Try again.");
     } finally {
       setSaving(false);
     }
@@ -189,8 +191,8 @@ export function AssignCompanySpecialist({
               : `Assign specialists to ${companyName}`}
           </DialogTitle>
           <DialogDescription>
-            The company’s open projects move to whoever you choose. Completed
-            projects keep their specialist.
+            Open projects will move to the specialists you select. Completed
+            projects will keep their current specialists.
           </DialogDescription>
         </DialogHeader>
 
@@ -205,7 +207,7 @@ export function AssignCompanySpecialist({
           // answer that never arrived.
           failure ? null : (
             <p className="py-2 text-sm text-muted-foreground">
-              No active services on this company, so there&apos;s no one to assign.
+              This company has no active services.
             </p>
           )
         ) : (
@@ -249,7 +251,7 @@ export function AssignCompanySpecialist({
                         }
                       >
                         <span className="max-w-full text-sm font-medium break-words">
-                          {was?.name ?? "Nobody yet"}
+                          {was?.name ?? "No specialist assigned"}
                         </span>
                         {was?.inactive ? (
                           <span className="text-xs text-destructive">(inactive)</span>
@@ -287,11 +289,15 @@ export function AssignCompanySpecialist({
                         >
                           <SelectTrigger
                             aria-label={`${line.name} specialist`}
+                            // A long name is cut to one line; the title shows it whole.
+                            title={line.options.find((o) => o.userId === chosen)?.name}
                             className={CHOOSE_TRIGGER}
                           >
                             <SelectValue
                               placeholder={
-                                line.options.length === 0 ? "None available" : "Choose"
+                                line.options.length === 0
+                                  ? "No specialists available"
+                                  : "Select a specialist"
                               }
                             />
                           </SelectTrigger>

@@ -21,7 +21,6 @@ import { usDate } from "@/lib/dates";
 import { fullName, isInactive } from "@/lib/directory";
 import { del, get, patch, post } from "@/lib/http";
 import { withDialCode } from "@/lib/phone";
-import { plural } from "@/lib/utils";
 import type {
   ChatMessage,
   ClientCompany,
@@ -611,24 +610,6 @@ export async function eachDocument(
     (result.status === "fulfilled" ? done : failed).push(docs[i].id),
   );
   return { done, failed };
-}
-
-/**
- * The toast after `eachDocument`, naming files when there are few enough to
- * read. `verb` is the past tense the toast uses — "deleted", "archived".
- */
-export function documentsMessage(
-  verb: string,
-  done: string[],
-  failed: string[],
-): string {
-  const files = (n: number) => plural(n, "document");
-  if (failed.length === 0) {
-    return done.length === 1 ? `${done[0]} ${verb}.` : `${files(done.length)} ${verb}.`;
-  }
-  const which = failed.length <= 3 ? `: ${failed.join(", ")}` : "";
-  const lead = done.length > 0 ? `${files(done.length)} ${verb}. ` : "";
-  return `${lead}${files(failed.length)} couldn't be ${verb}${which}.`;
 }
 
 /**

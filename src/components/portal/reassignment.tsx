@@ -112,7 +112,7 @@ export function ReassignNotice({
 
   return (
     <Dialog open={open} onOpenChange={(next) => !next && close()}>
-      <DialogContent className="sm:max-w-lg">
+      <DialogContent className="sm:w-fit sm:min-w-md sm:max-w-xl">
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
           <DialogDescription>{description}</DialogDescription>
@@ -145,7 +145,7 @@ export function ReassignNotice({
                 <EmptyFace compact />
               </span>
               <span className="min-w-0 flex-1">
-                <span className="block truncate text-sm font-medium">
+                <span className="block truncate text-sm font-medium" title={r.company}>
                   {r.company}
                 </span>
                 <span className="block text-sm text-muted-foreground">

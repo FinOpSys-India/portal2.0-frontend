@@ -146,7 +146,7 @@ export default async function ManagerLayout({
     >
       <ReassignNotice
         title="Reassign specialists"
-        description="A specialist on these companies is inactive. Choose a new specialist for each service; the company’s open projects move to them."
+        description="An assigned specialist is inactive. Choose a replacement for each affected service. Open projects will move to the new specialist."
         items={reassignments}
         hrefBase="/manager/companies/"
       />

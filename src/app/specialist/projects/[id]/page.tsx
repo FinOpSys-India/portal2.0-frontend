@@ -149,7 +149,7 @@ export default async function SpecialistProjectPage({
           <DetailSection title="General information">
             <DetailRow label="Created on" value={project.createdOn} />
             <DetailRow
-              label="Deadline"
+              label="Due date"
               value={
                 <ProjectDeadline
                   deadline={project.deadline}

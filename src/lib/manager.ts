@@ -901,8 +901,10 @@ export const managerApi = {
       `/projects/${encodeURIComponent(projectId)}`,
     );
     if (await nameTaken("/tasks", companyId, task.name)) {
-      throw new Error(
-        `This company already has a task named “${task.name.trim()}”. Give this one a different name.`,
+      throw new ApiError(
+        `This company already has a task named “${task.name.trim()}.” Enter a different name.`,
+        409,
+        NAME_TAKEN,
       );
     }
 
@@ -1363,6 +1365,9 @@ export const sameName = (a: string, b: string) =>
  * with more than 100 others on one company could slip past. A unique index on
  * the backend is the real fix — this closes the case a person can actually hit.
  */
+/** The code `nameTaken`'s refusals carry: the server has no duplicate check of its own. */
+export const NAME_TAKEN = "NAME_TAKEN";
+
 async function nameTaken(
   path: "/projects" | "/tasks",
   companyId: string | number,
@@ -1400,8 +1405,10 @@ export async function editProject(
     changes.name !== undefined &&
     (await nameTaken("/projects", project.companyId, changes.name, project.id))
   ) {
-    throw new Error(
-      `This company already has a project named “${changes.name.trim()}”. Give this one a different name.`,
+    throw new ApiError(
+      `This company already has a project named “${changes.name.trim()}.” Enter a different name.`,
+      409,
+      NAME_TAKEN,
     );
   }
   await patch(`/projects/${encodeURIComponent(project.id)}`, {
@@ -1428,14 +1435,21 @@ export async function createProjectOn(
   const services = await serviceOptions(companyId);
   const service = services.find((s) => s.serviceName === input.service);
   if (!service) {
-    throw new Error(`${input.service} isn't active on this company.`);
+    // The server's own code for the same refusal, so one mapping reads both.
+    throw new ApiError(
+      `${input.service} isn’t active for this company.`,
+      400,
+      "SERVICE_NOT_PURCHASED",
+    );
   }
 
   // Before the write, not after: a duplicate rejected by POST would still have
   // been written, since nothing on that side refuses one.
   if (await nameTaken("/projects", companyId, input.name)) {
-    throw new Error(
-      `This company already has a project named “${input.name.trim()}”. Give this one a different name.`,
+    throw new ApiError(
+      `This company already has a project named “${input.name.trim()}.” Enter a different name.`,
+      409,
+      NAME_TAKEN,
     );
   }
 
@@ -1565,12 +1579,19 @@ export async function uploadCompanyDocument(
     ? data.projects.find((p) => p.projectName === meta.project)
     : data.projects[0];
 
+  // Coded like the backend's own refusals, so the dialog words them (catalog 16.1).
   if (!target) {
-    throw new Error(
-      meta.project
-        ? `No project named ${meta.project} on this company.`
-        : "Create a project before uploading files to this company.",
-    );
+    throw meta.project
+      ? new ApiError(
+          `No project named “${meta.project}” was found for this company.`,
+          404,
+          "PROJECT_NOT_FOUND",
+        )
+      : new ApiError(
+          "Create a project before uploading files for this company.",
+          404,
+          "NO_PROJECTS",
+        );
   }
 
   const result = await uploadViaSignedUrls<{ documents: BackendDocument[] }>(

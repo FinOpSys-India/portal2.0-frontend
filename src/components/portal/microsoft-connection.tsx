@@ -35,7 +35,8 @@ export function MicrosoftConnection({ status }: { status: MicrosoftStatus | null
     try {
       window.location.assign(await meetingsApi.microsoftConnectUrl());
     } catch (err) {
-      toast.error(err instanceof Error && err.message ? err.message : "Microsoft sign-in isn’t available right now.");
+      console.error(err);
+      toast.error("Microsoft sign-in is currently unavailable. Try again later.");
       setBusy(false);
     }
   }
@@ -44,18 +45,19 @@ export function MicrosoftConnection({ status }: { status: MicrosoftStatus | null
     setBusy(true);
     try {
       await meetingsApi.disconnectMicrosoft();
-      toast.success("Microsoft disconnected.");
+      toast.success("Microsoft account disconnected.");
       setConfirming(false);
       router.refresh();
     } catch (err) {
-      toast.error(err instanceof Error && err.message ? err.message : "Microsoft couldn’t be disconnected.");
+      console.error(err);
+      toast.error("We couldn’t disconnect your Microsoft account. Try again.");
     } finally {
       setBusy(false);
     }
   }
 
   const text = !status.configured
-    ? "Teams isn’t set up on this server yet, so meetings can’t be scheduled."
+    ? "Microsoft Teams scheduling is currently unavailable."
     : status.connected
       ? `Connected as ${status.accountEmail ?? "your Microsoft account"}. New meetings go on your Outlook calendar.`
       : "Connect your finopsys.ai Microsoft account to create Teams meetings and let clients book your free times.";
@@ -85,17 +87,17 @@ export function MicrosoftConnection({ status }: { status: MicrosoftStatus | null
         </>
       ) : (
         <Button size="sm" disabled={busy} onClick={connect}>
-          Connect Microsoft
+          Connect Microsoft account
         </Button>
       )}
 
       <Dialog open={confirming} onOpenChange={(open) => !busy && setConfirming(open)}>
-        <DialogContent className="sm:max-w-md" showCloseButton={!busy}>
+        <DialogContent className="sm:w-fit sm:min-w-md sm:max-w-xl" showCloseButton={!busy}>
           <DialogHeader>
-            <DialogTitle>Disconnect Microsoft?</DialogTitle>
+            <DialogTitle>Disconnect your Microsoft account?</DialogTitle>
             <DialogDescription>
-              You can’t create Teams meetings, and clients can’t see your free times, until you connect again.
-              Meetings already scheduled stay on your calendar.
+              You’ll need to reconnect to schedule new Teams meetings and share your availability with clients.
+              Existing meetings will stay on your calendar.
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
@@ -125,8 +127,8 @@ export function MicrosoftReturn() {
 
   React.useEffect(() => {
     if (!result) return;
-    if (result === "connected") toast.success("Microsoft connected.");
-    else toast.error("Microsoft wasn’t connected. Try again.");
+    if (result === "connected") toast.success("Microsoft account connected.");
+    else toast.error("We couldn’t connect your Microsoft account. Try again.");
     const next = new URLSearchParams(params.toString());
     next.delete("microsoft");
     const query = next.toString();

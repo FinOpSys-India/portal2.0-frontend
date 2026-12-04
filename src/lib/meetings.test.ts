@@ -19,6 +19,7 @@ import {
   httpsOnly,
   meetingLabel,
   meetingNote,
+  meetingsOff,
   meetingStart,
   noteFits,
   noteTarget,
@@ -336,6 +337,21 @@ const declined = meetingNote(m, "declined", "Asia/Kolkata", "Out of office");
 assert.ok(declined.includes("Out of office"));
 assert.ok(declined.includes("Need help with GST"));
 assert.equal(parseMeetingNote(declined)?.event, "declined");
+assert.match(declined, /^Meeting declined: Need help with GST, .+\. Reason: Out of office \[\[/);
+assert.match(
+  meetingNote(meeting({ status: "CANCELLED" }), "declined", "UTC"),
+  /^Meeting request declined: /,
+  "a declined request says so",
+);
+assert.match(meetingNote(m, "rescheduled", "UTC"), /^Meeting rescheduled: /);
+assert.match(meetingNote(m, "rescheduleDeclined", "UTC"), /^Reschedule request declined: /);
+
+// Meetings switched off where the portal runs, versus a call that failed.
+assert.equal(meetingsOff(new ApiError("Route not found", 404, "ERROR")), true);
+assert.equal(meetingsOff(new ApiError("x", 503, "MICROSOFT_NOT_CONFIGURED")), true);
+assert.equal(meetingsOff(new ApiError("Meeting not found.", 404, "MEETING_NOT_FOUND")), false);
+assert.equal(meetingsOff(new ApiError("x", 409, "SLOT_UNAVAILABLE")), false);
+assert.equal(meetingsOff(new Error("x")), false);
 
 assert.equal(
   parseMeetingNote("hello [[meeting:abc]]"),

@@ -8,6 +8,7 @@
 import { cache } from "react";
 
 import {
+  ApiError,
   get,
   getOrNull,
   post,
@@ -384,7 +385,9 @@ export const customerApi = {
       `/projects?companyId=${encodeURIComponent(workspaceId)}&limit=100`,
     );
     const target = data.projects.find((p) => p.projectName === meta.project);
-    if (!target) throw new Error(`No project named ${meta.project}.`);
+    if (!target) {
+      throw new ApiError(`We couldn’t find the project “${meta.project}.”`, 404, "PROJECT_NOT_FOUND");
+    }
 
     const result = await uploadViaSignedUrls<{ documents: BackendDocument[] }>(
       `/projects/${target.id}/documents/upload-url`,

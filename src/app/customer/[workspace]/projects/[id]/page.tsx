@@ -132,7 +132,7 @@ export default async function CustomerProjectPage({
         <DetailSection title="General information">
           <DetailRow label="Service" value={project.service} />
           <DetailRow
-            label="Deadline"
+            label="Due date"
             value={
               <ProjectDeadline
                 deadline={project.deadline}

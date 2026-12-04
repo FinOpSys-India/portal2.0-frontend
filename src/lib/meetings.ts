@@ -385,8 +385,8 @@ const EVENT_LINE: Record<MeetingEvent, string> = {
   withdrawn: "Request withdrawn",
   updated: "Request updated",
   reschedule: "New time requested",
-  rescheduled: "Meeting moved",
-  rescheduleDeclined: "New time declined",
+  rescheduled: "Meeting rescheduled",
+  rescheduleDeclined: "Reschedule request declined",
   rescheduleWithdrawn: "New time request withdrawn",
 };
 
@@ -404,10 +404,13 @@ export function meetingNote(
   timeZone: string,
   reason?: string,
 ): string {
-  const why = reason?.trim() ? ` · Reason: ${reason.trim()}` : "";
+  const why = reason?.trim() ? `. Reason: ${reason.trim()}` : "";
   // An ask names the time asked for; everything else, the meeting's own.
   const at = event === "reschedule" && m.reschedule ? m.reschedule : m;
-  return `${EVENT_LINE[event]}: ${m.title} · ${formatWhen(at.startAt, at.endAt, timeZone)}${why} [[meeting:${m.id}:${event}]]`;
+  // A declined REQUEST ends canceled; a declined invitation stays scheduled.
+  const line =
+    event === "declined" && m.status === "CANCELLED" ? "Meeting request declined" : EVENT_LINE[event];
+  return `${line}: ${m.title}, ${formatWhen(at.startAt, at.endAt, timeZone)}${why} [[meeting:${m.id}:${event}]]`;
 }
 
 /** The customer-side person on a meeting: who asked, or who was invited. */
@@ -551,6 +554,18 @@ export function settleMeetings(results: PromiseSettledResult<Meeting[]>[]): {
         r.reason.status === 404,
     );
   return { meetings, unavailable };
+}
+
+/**
+ * A refusal that means meetings are off where the portal runs, not that this
+ * call went wrong: the route is missing (404 without a meeting behind it) or
+ * the server says it is not set up (503, e.g. MICROSOFT_NOT_CONFIGURED).
+ */
+export function meetingsOff(err: unknown): boolean {
+  return (
+    err instanceof ApiError &&
+    (err.status === 503 || (err.status === 404 && err.code !== "MEETING_NOT_FOUND"))
+  );
 }
 
 /* ------------------------------------------------------------------- api -- */
@@ -728,7 +743,7 @@ export const meetingsApi = {
       "/integrations/microsoft/connect",
     );
     const safe = httpsOnly(url);
-    if (!safe) throw new Error("Microsoft sign-in isn't available right now.");
+    if (!safe) throw new Error("Microsoft sign-in is currently unavailable. Try again later.");
     return safe;
   },
 

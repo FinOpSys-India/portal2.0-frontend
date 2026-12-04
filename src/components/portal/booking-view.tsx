@@ -35,6 +35,7 @@ import {
   meetingNote,
   meetingStart,
   meetingsApi,
+  meetingsOff,
   noteTarget,
   type Meeting,
   type MicrosoftStatus,
@@ -255,20 +256,38 @@ export function BookingView(props: Props) {
       }
 
       const viewer = schedule ? "manager" : "customer";
-      await meetingsApi
+      // The note is this screen's own send (the backend posts nothing to chat).
+      const noted = await meetingsApi
         .sendNote(noteTarget(created, viewer), meetingNote(created, schedule ? "scheduled" : "requested", timeZone))
-        .catch(() => toast.error("The meeting is saved, but the chat note wasn't sent."));
-      toast.success(schedule ? "Meeting scheduled." : "Request sent.");
+        .then(
+          () => true,
+          (err) => {
+            console.error(err);
+            return false;
+          },
+        );
+      if (noted) toast.success(schedule ? "Meeting scheduled." : "Request sent.");
+      else
+        toast.error(
+          schedule
+            ? "We scheduled the meeting but couldn’t send the chat notification."
+            : "The meeting is saved, but the chat note wasn't sent.",
+        );
       router.push(backHref);
     } catch (err) {
+      // The request side (the client's) keeps its own wording.
+      const fallback = schedule ? "We couldn’t schedule the meeting. Try again." : "That didn’t go through. Try again.";
       if (!(err instanceof ApiError)) {
-        fail({}, "That didn’t go through. Try again.");
+        console.error(err);
+        fail({}, fallback);
       } else if (err.code === "SLOT_UNAVAILABLE") {
         setSlot(null);
         setRetry((n) => n + 1);
-        fail({ time: "That time was just taken. Pick another time." });
+        fail({ time: "That time is no longer available. Select another time." });
       } else if (err.code === "MICROSOFT_NOT_CONNECTED" || err.code === "MICROSOFT_RECONNECT_REQUIRED") {
-        fail({}, "Connect your Microsoft account on the Meetings page first.");
+        fail({}, "Connect your Microsoft account from the Meetings page before scheduling.");
+      } else if (schedule && meetingsOff(err)) {
+        fail({}, "Meeting scheduling is currently unavailable.");
       } else if (err.status === 404) {
         fail({}, "Meetings aren’t available yet. Try again once the server supports them.");
       } else {
@@ -277,7 +296,9 @@ export function BookingView(props: Props) {
           const mine = API_FIELD[key];
           if (mine) found[mine] = message;
         }
-        fail(found, Object.keys(found).length ? undefined : err.message);
+        const named = Object.keys(found).length > 0;
+        if (schedule && !named) console.error(err);
+        fail(found, named ? undefined : schedule ? fallback : err.message);
       }
     } finally {
       setBusy(false);
@@ -454,13 +475,13 @@ export function BookingView(props: Props) {
                 <Video className="size-4" aria-hidden />
                 <AlertDescription>
                   {props.microsoft?.configured === false
-                    ? "Teams isn’t set up on this server yet, so meetings can’t be scheduled."
-                    : "Meetings are Teams meetings on your calendar. Connect your Microsoft account first."}
+                    ? "Microsoft Teams scheduling is currently unavailable."
+                    : "Connect your Microsoft account to schedule Teams meetings."}
                   {props.microsoft?.configured === false ? null : (
                     <>
                       {" "}
                       <Link href="/manager/meetings" className="font-medium underline underline-offset-2">
-                        Connect Microsoft
+                        Connect Microsoft account
                       </Link>
                     </>
                   )}

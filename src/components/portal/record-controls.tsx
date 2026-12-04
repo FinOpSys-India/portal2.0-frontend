@@ -6,10 +6,13 @@ import { useRouter } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
   CalendarDays,
+  CircleCheck,
   CirclePause,
+  Eye,
   FolderKanban,
   History,
   Lock,
+  MessageSquare,
   Pencil,
   Snowflake,
   Trash2,
@@ -44,7 +47,7 @@ import { toast } from "@/components/ui/toast";
 import { isoDate, tomorrow } from "@/lib/dates";
 import { adminApi, type CompanyCounts } from "@/lib/admin";
 import { ApiError } from "@/lib/http";
-import { editProject, type ProjectStatus } from "@/lib/manager";
+import { editProject, NAME_TAKEN, type ProjectStatus } from "@/lib/manager";
 import { editProjectSchema, type EditProjectValues } from "@/lib/schemas";
 import {
   deleteCompany,
@@ -97,14 +100,6 @@ export function InactiveProjectNotice({ creator }: { creator: boolean }) {
   );
 }
 
-/** A 404 from a route Portal-backend hasn't grown yet reads as that, not as "not found". */
-function failure(err: unknown, fallback: string): string {
-  if (err instanceof ApiError && err.status === 404) {
-    return "This isn’t available yet. Try again once the server supports it.";
-  }
-  return err instanceof Error && err.message ? err.message : fallback;
-}
-
 /** The Active / Inactive pill under each side of the switch popup. */
 function StatusPill({ active }: { active: boolean }) {
   return (
@@ -126,6 +121,7 @@ function StatusPill({ active }: { active: boolean }) {
  */
 function ActiveSwitch({
   name,
+  title = `Make ${name} inactive?`,
   inactive,
   warning,
   unavailable,
@@ -134,6 +130,8 @@ function ActiveSwitch({
   leaveTo,
 }: {
   name: string;
+  /** The popup's title, when the name is quoted (a project's). */
+  title?: string;
   inactive: boolean;
   /** A sentence, centered; or a laid-out note, shown as it is. */
   warning: React.ReactNode;
@@ -211,7 +209,7 @@ function ActiveSwitch({
             room before it wraps, and nothing ever runs past the card. */}
         <DialogContent className="sm:w-fit sm:min-w-md sm:max-w-xl" showCloseButton={!pending}>
           <DialogHeader>
-            <DialogTitle>Make {name} inactive?</DialogTitle>
+            <DialogTitle>{title}</DialogTitle>
           </DialogHeader>
           {/* Before → after (Nov 17): the same thing, switched off. */}
           <Handover
@@ -219,7 +217,7 @@ function ActiveSwitch({
             tone="muted"
             from={
               <Side avatar={<Face name={name} />}>
-                <span className="text-sm font-medium">{name}</span>
+                <span className="text-sm font-medium wrap-anywhere">{name}</span>
                 <StatusPill active />
               </Side>
             }
@@ -231,7 +229,9 @@ function ActiveSwitch({
                   </Settle>
                 }
               >
-                <span className="text-sm font-medium text-muted-foreground">{name}</span>
+                <span className="text-sm font-medium text-muted-foreground wrap-anywhere">
+                  {name}
+                </span>
                 <StatusPill active={false} />
               </Side>
             }
@@ -351,7 +351,7 @@ export function CompanyActiveSwitch({
   );
 }
 
-/** What Inactive does, one line each under a heading: a company's, or a staff member's. */
+/** What a status change does, one line each under a heading. */
 function InactiveNote({
   heading,
   lines,
@@ -389,9 +389,22 @@ export function ProjectActiveSwitch({
   return (
     <ActiveSwitch
       name={name}
+      title={`Make “${name}” inactive?`}
       inactive={inactive}
       compact={compact}
-      warning="It moves to the Inactive tab and becomes read-only: its tasks and documents still open, but nothing on it can be changed until you make it active again. Nothing is deleted."
+      warning={
+        <InactiveNote
+          heading="While the project is inactive"
+          lines={[
+            {
+              icon: Lock,
+              text: "The project will move to the Inactive tab and become read-only.",
+            },
+            { icon: Eye, text: "You can still open its tasks and documents." },
+            { icon: Undo2, text: "Reactivate it to make changes." },
+          ]}
+        />
+      }
       unavailable="Project status changes are currently unavailable."
       onSave={(active) => setProjectActive(projectId, active)}
     />
@@ -399,10 +412,10 @@ export function ProjectActiveSwitch({
 }
 
 /**
- * Mark completed / Reopen on the accounting manager's project page (Nov 15).
+ * Mark complete / Reopen on the accounting manager's project page (Nov 15).
  *
- * Completing asks once — it's the final confirmation, and the customer is told
- * to take a look. Reopening is immediate: it's how the customer's "this isn't
+ * Completing asks once — it's the final confirmation, and the client is told
+ * to take a look. Reopening is immediate: it's how the client's "this isn't
  * done" (asked in chat) gets answered, and it takes nothing away.
  */
 export function ProjectCompletion({
@@ -427,12 +440,19 @@ export function ProjectCompletion({
     try {
       await setProjectStatus(projectId, status);
       toast.success(
-        status === "Completed" ? `${name} is completed.` : `${name} is reopened.`,
+        status === "Completed" ? `${name} was marked complete.` : `${name} was reopened.`,
       );
       setConfirming(false);
       router.refresh();
     } catch (err) {
-      toast.error(failure(err, `${name} couldn't be changed.`));
+      console.error(err);
+      toast.error(
+        err instanceof ApiError && err.status === 404
+          ? "Project status changes are currently unavailable."
+          : status === "Completed"
+            ? `We couldn’t complete ${name}. Try again.`
+            : `We couldn’t reopen ${name}. Try again.`,
+      );
     } finally {
       setPending(false);
     }
@@ -449,18 +469,19 @@ export function ProjectCompletion({
 
   return (
     <>
-      <Button onClick={() => setConfirming(true)}>Mark completed</Button>
+      <Button onClick={() => setConfirming(true)}>Mark complete</Button>
 
       <Dialog open={confirming} onOpenChange={(open) => !pending && setConfirming(open)}>
-        <DialogContent className="sm:max-w-md" showCloseButton={!pending}>
+        {/* Sized like the Make inactive popup: a long name gets room first. */}
+        <DialogContent className="sm:w-fit sm:min-w-md sm:max-w-xl" showCloseButton={!pending}>
           <DialogHeader>
-            <DialogTitle>Mark {name} completed?</DialogTitle>
+            <DialogTitle>Mark “{name}” complete?</DialogTitle>
           </DialogHeader>
           <Handover
             ready
             from={
               <Side avatar={<Face name={name} />}>
-                <span className="text-sm font-medium">{name}</span>
+                <span className="text-sm font-medium wrap-anywhere">{name}</span>
                 <span className="text-xs text-muted-foreground">{status}</span>
               </Side>
             }
@@ -472,22 +493,29 @@ export function ProjectCompletion({
                   </Settle>
                 }
               >
-                <span className="text-sm font-medium">{name}</span>
+                <span className="text-sm font-medium wrap-anywhere">{name}</span>
                 <span className="text-xs text-success">Completed</span>
               </Side>
             }
           />
-          <DialogDescription className="text-center">
-            It moves to the Completed tab and is locked: no new tasks, uploads
-            or status changes until you reopen it. The client is asked to have
-            a look.
-          </DialogDescription>
+          <InactiveNote
+            heading="Once the project is complete"
+            lines={[
+              { icon: CircleCheck, text: "The project will move to the Completed tab." },
+              {
+                icon: Undo2,
+                text: "Reopen it to add tasks, upload files, or change statuses.",
+              },
+              { icon: MessageSquare, text: "The client will be asked to review it." },
+            ]}
+          />
           {openTasks > 0 && (
-            <p className="text-center text-sm text-destructive">
-              {openTasks} {openTasks === 1 ? "task is" : "tasks are"} still open.
+            <p className="flex gap-3 rounded-xl bg-destructive/10 p-4 text-sm">
+              <TriangleAlert aria-hidden className="mt-0.5 size-4 shrink-0 text-destructive" />
+              {plural(openTasks, "task")} {openTasks === 1 ? "is" : "are"} still open.
             </p>
           )}
-          <DialogFooter>
+          <DialogFooter className="sm:grid sm:grid-cols-2">
             <Button
               variant="outline"
               autoFocus
@@ -498,7 +526,7 @@ export function ProjectCompletion({
             </Button>
             <Button disabled={pending} onClick={() => save("Completed")}>
               {pending ? <Spinner className="size-4" /> : null}
-              Mark completed
+              Mark complete
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -735,10 +763,36 @@ function EditProjectDialog({
         ...(values.deadline !== initial.deadline && { deadline: values.deadline }),
       });
       onOpenChange(false);
-      toast.success(`${name} saved.`);
+      toast.success(`Changes to “${name}” were saved.`);
       router.refresh();
     } catch (err) {
-      setError(failure(err, `${project.name} couldn't be saved.`));
+      const code = err instanceof ApiError ? err.code : undefined;
+      if (code === NAME_TAKEN) {
+        form.setError(
+          "name",
+          {
+            message: `This company already has a project named “${name}.” Enter a different name.`,
+          },
+          { shouldFocus: true },
+        );
+      } else if (code === "PROJECT_DEADLINE_CONFLICTS_WITH_TASKS") {
+        const count = (err as ApiError).details?.offendingTaskCount;
+        form.setError(
+          "deadline",
+          {
+            message:
+              typeof count === "number"
+                ? `${plural(count, "task")} ${count === 1 ? "is" : "are"} due after this date. Change ${count === 1 ? "its" : "their"} due date first.`
+                : "Some tasks are due after this date. Change their due dates first.",
+          },
+          { shouldFocus: true },
+        );
+      } else if (err instanceof ApiError && err.status === 404) {
+        setError("Editing projects is currently unavailable.");
+      } else {
+        console.error(err);
+        setError(`We couldn’t save changes to “${project.name}.” Try again.`);
+      }
     }
   }
 
@@ -770,13 +824,13 @@ function EditProjectDialog({
             <DateField
               control={form.control}
               name="deadline"
-              label="Deadline"
+              label="Due date"
               icon={CalendarDays}
               required
               min={tomorrow()}
             />
             <FormAlert>{error}</FormAlert>
-            <SubmitButton pending={form.formState.isSubmitting}>Save</SubmitButton>
+            <SubmitButton pending={form.formState.isSubmitting}>Save changes</SubmitButton>
           </form>
         </Form>
       </DialogContent>
@@ -849,6 +903,7 @@ export function ProjectRowActions({
       )}
       <HoldDeleteDialog
         name={project.name}
+        title={`Delete “${project.name}”?`}
         open={dialog === "delete"}
         onOpenChange={close}
         onDelete={() => deleteProject(project.id)}

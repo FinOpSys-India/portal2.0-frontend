@@ -41,7 +41,7 @@ const COLUMNS: SortableColumn<SpecialistTask>[] = [
   },
   { header: "Project name", sortValue: (task) => task.project },
   {
-    header: "Deadline",
+    header: "Due date",
     sortValue: (task) => parseDeadline(task.deadline).getTime(),
   },
   { header: "Status", sortValue: (task) => task.status },

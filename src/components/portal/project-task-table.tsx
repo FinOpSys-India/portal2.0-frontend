@@ -64,7 +64,7 @@ const COLUMNS: SortableColumn<ProjectTask>[] = [
   },
   // M/DD/YY: "8/03/26" sorts before "7/28/26" as text.
   {
-    header: "Deadline",
+    header: "Due date",
     className: "w-[521px]",
     sortValue: (task) => parseDeadline(task.deadline).getTime(),
   },

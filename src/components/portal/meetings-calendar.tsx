@@ -153,7 +153,7 @@ export function MeetingsCalendar({ meetings }: { meetings: Meeting[] }) {
 
       <Dialog open={!!open} onOpenChange={(next) => !next && setOpen(null)}>
         {open ? (
-          <DialogContent className="sm:max-w-md">
+          <DialogContent className="sm:w-fit sm:min-w-md sm:max-w-xl">
             <DialogHeader>
               <DialogTitle>{open.meeting.title}</DialogTitle>
               <DialogDescription>
@@ -184,18 +184,20 @@ function MeetingDetails({ meeting: m }: { meeting: Meeting }) {
         <MeetingBadge meeting={m} viewer="manager" />
       </dd>
       <dt className="text-muted-foreground">With</dt>
-      <dd>
+      <dd className="break-words">
         {person.name}
-        {answer === "ACCEPTED" ? " · accepted" : answer === "DECLINED" ? " · declined" : m.status === "SCHEDULED" ? " · no reply yet" : ""}
+        {answer === "ACCEPTED" ? " · Accepted" : answer === "DECLINED" ? " · Declined" : m.status === "SCHEDULED" ? " · Awaiting response" : ""}
       </dd>
       {m.companyName ? (
         <>
           <dt className="text-muted-foreground">Company</dt>
-          <dd>{m.companyName}</dd>
+          <dd className="break-words">{m.companyName}</dd>
         </>
       ) : null}
-      <dt className="text-muted-foreground">Where</dt>
-      <dd>{m.teams ? "Teams meeting" : m.joinUrl ? "Meeting link" : "Link added when accepted"}</dd>
+      <dt className="text-muted-foreground">Location</dt>
+      <dd>
+        {m.teams ? "Microsoft Teams" : m.joinUrl ? "Meeting link" : "A link will appear after the meeting is accepted."}
+      </dd>
       {m.description ? (
         <>
           <dt className="text-muted-foreground">Description</dt>

@@ -122,7 +122,7 @@ export function TaskTable({
             cell: (task) => task.project,
           },
           {
-            header: "Deadline",
+            header: "Due date",
             filter: "date",
             cell: (task) => (
               <ProjectDeadline deadline={task.deadline} status={task.status} />
@@ -173,7 +173,7 @@ export function TaskTable({
                   <dd className="mt-0.5 text-sm wrap-anywhere">{open.description}</dd>
                 </div>
                 <div>
-                  <dt className="text-sm text-muted-foreground">Deadline</dt>
+                  <dt className="text-sm text-muted-foreground">Due date</dt>
                   <dd className="mt-0.5 text-sm font-medium">
                     <ProjectDeadline
                       deadline={open.deadline}

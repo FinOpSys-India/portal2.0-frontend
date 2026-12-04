@@ -33,6 +33,31 @@ import {
 } from "@/lib/schemas";
 import { specialistApi } from "@/lib/specialist";
 
+/** Each review move's copy: popup title and body, its toast, and its fallback. */
+const REVIEW: Record<
+  string,
+  { title: string; body: (name: string) => string; done: (name: string) => string; failed: (name: string) => string }
+> = {
+  Approve: {
+    title: "Approve task",
+    body: (n) => `“${n}” will move to Completed. You can add a note for the specialist.`,
+    done: (n) => `“${n}” was marked complete.`,
+    failed: (n) => `We couldn’t approve “${n}.” Try again.`,
+  },
+  "Send back": {
+    title: "Send task back for changes",
+    body: (n) => `“${n}” will return to In progress. Tell the specialist what needs to change.`,
+    done: (n) => `“${n}” is back in progress.`,
+    failed: (n) => `We couldn’t send “${n}” back. Try again.`,
+  },
+  Reopen: {
+    title: "Reopen task",
+    body: (n) => `“${n}” will return to In progress. Tell the specialist what needs to change.`,
+    done: (n) => `“${n}” is back in progress.`,
+    failed: (n) => `We couldn’t reopen “${n}.” Try again.`,
+  },
+};
+
 /**
  * The status badge, clickable when the reader has a move to make — moving a
  * task on is the one thing this screen exists to do.
@@ -123,11 +148,7 @@ export function TaskStatusMenu({
           onClose={() => setAsking(null)}
           onSave={async (note) => {
             await save(asking.to, note || undefined);
-            toast.success(
-              asking.to === "Completed"
-                ? `${name} is completed.`
-                : `${name} is back in progress.`,
-            );
+            toast.success(REVIEW[asking.label].done(name));
             router.refresh();
           }}
           returnFocus={() => trigger.current?.focus()}
@@ -155,6 +176,7 @@ function ReviewDialog({
   returnFocus: () => void;
 }) {
   const required = move.note === "required";
+  const copy = REVIEW[move.label];
   const [error, setError] = React.useState<string | null>(null);
 
   const form = useForm<ReviewNoteValues>({
@@ -174,11 +196,8 @@ function ReviewDialog({
       if (err instanceof ApiError && err.fields?.note) {
         form.setError("note", { message: err.fields.note }, { shouldFocus: true });
       } else {
-        setError(
-          err instanceof Error && err.message
-            ? err.message
-            : `${name} couldn't be moved.`,
-        );
+        console.error(err);
+        setError(copy.failed(name));
       }
     }
   }
@@ -195,23 +214,27 @@ function ReviewDialog({
         }}
       >
         <DialogHeader>
-          <DialogTitle>{move.label} task</DialogTitle>
-          <DialogDescription>
-            {required
-              ? `${name} goes back to In progress. Tell the specialist what needs to change.`
-              : `${name} moves to Completed. A note for the specialist is optional.`}
-          </DialogDescription>
+          <DialogTitle>{copy.title}</DialogTitle>
+          <DialogDescription className="wrap-anywhere">{copy.body(name)}</DialogDescription>
         </DialogHeader>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} noValidate className="space-y-4">
-            <TextareaField
-              control={form.control}
-              name="note"
-              label={required ? "Note" : "Note (optional)"}
-              required={required}
-              maxLength={2000}
-              autoFocus
-            />
+            <div className="space-y-1.5">
+              <TextareaField
+                control={form.control}
+                name="note"
+                // The label says which; no asterisk on top of "(required)".
+                label={required ? "Note (required)" : "Note (optional)"}
+                maxLength={2000}
+                aria-required={required}
+                autoFocus
+              />
+              {/* Not linked by aria-describedby: TextareaField owns that
+                  attribute for its error. The cap is enforced by maxLength. */}
+              <p className="text-xs text-muted-foreground">
+                Up to 2,000 characters
+              </p>
+            </div>
             <FormAlert>{error}</FormAlert>
             <SubmitButton pending={submitting}>{move.label}</SubmitButton>
           </form>
