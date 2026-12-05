@@ -552,14 +552,30 @@ export function get<T>(path: string): Promise<T> {
  * ONLY 404. A 403 must keep throwing — "you may not see this" rendered as "this
  * does not exist" is a real answer replaced by a wrong one, and it would hide a
  * permissions bug behind a plausible-looking empty page.
+ *
+ * The one 400 that counts too: an id that is not a number (`/companies/abc`).
+ * The backend's `parseId` rejects it as "Invalid id." before any lookup, but to
+ * whoever typed the URL it is the same missing record. Any other 400 still
+ * throws, so a request we built wrong is not dressed up as a missing page.
  */
 export async function getOrNull<T>(path: string): Promise<T | null> {
   try {
     return await get<T>(path);
   } catch (err) {
-    if (err instanceof ApiError && err.status === 404) return null;
+    if (err instanceof ApiError && (err.status === 404 || isInvalidId(err))) {
+      return null;
+    }
     throw err;
   }
+}
+
+export function isInvalidId(err: ApiError): boolean {
+  const messages = Object.values(err.fields ?? {});
+  return (
+    err.status === 400 &&
+    messages.length > 0 &&
+    messages.every((m) => m === "Invalid id.")
+  );
 }
 
 /**

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { fetchOrRetry, withSlot } from "@/lib/http";
+import { ApiError, fetchOrRetry, isInvalidId, withSlot } from "@/lib/http";
 
 /**
  * The cap exists to stop a per-company fan-out from starving the backend's
@@ -74,4 +74,19 @@ test("fetchOrRetry retries a read once, and never a write", async () => {
   } finally {
     globalThis.fetch = original;
   }
+});
+
+/**
+ * A typed URL with a non-numeric id is a missing page, not a broken one. Any
+ * other 400 must keep throwing, or a request we built wrong reads as a 404.
+ */
+test("isInvalidId matches only the backend's bad-id 400", () => {
+  const bad = (fields?: Record<string, string>, status = 400) =>
+    new ApiError("x", status, "VALIDATION_ERROR", fields);
+
+  assert.equal(isInvalidId(bad({ companyId: "Invalid id." })), true);
+  assert.equal(isInvalidId(bad({ companyId: "Invalid id.", sort: "Bad." })), false);
+  assert.equal(isInvalidId(bad({ name: "Required." })), false);
+  assert.equal(isInvalidId(bad()), false);
+  assert.equal(isInvalidId(bad({ companyId: "Invalid id." }, 422)), false);
 });
