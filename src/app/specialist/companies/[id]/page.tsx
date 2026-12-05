@@ -54,7 +54,7 @@ export default async function SpecialistCompanyPage({
   if (company.inactive) {
     return (
       <>
-        <PageHeader title="Company Details" description={company.name} />
+        <PageHeader title="Company details" description={company.name} />
         <FrozenNotice>
           This company is inactive, so nothing under it can be opened until an
           administrator makes it active again.
@@ -65,16 +65,16 @@ export default async function SpecialistCompanyPage({
 
   return (
     <>
-      <PageHeader title="Company Details" description={company.name} />
+      <PageHeader title="Company details" description={company.name} />
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
         <div className="grid grid-cols-1 gap-6">
-          <DetailSection title="General Information">
-            <DetailRow label="Company Name" value={company.name} />
-            <DetailRow label="Company Email" value={company.email} />
+          <DetailSection title="General information">
+            <DetailRow label="Company name" value={company.name} />
+            <DetailRow label="Company email" value={company.email} />
             <DetailRow label="EIN" value={formatEin(company.enNumber)} />
             <DetailRow
-              label="Active Services"
+              label="Active services"
               value={company.activeServices.join(", ")}
             />
           </DetailSection>
@@ -83,7 +83,7 @@ export default async function SpecialistCompanyPage({
             <DetailRow label="Address" value={company.addressLine1} />
             <DetailRow label="City" value={company.city} />
             <DetailRow label="State" value={company.state} />
-            <DetailRow label="ZIP Code" value={company.zip} />
+            <DetailRow label="ZIP code" value={company.zip} />
             <DetailRow label="Country" value={countryLabel(company.country)} />
           </DetailSection>
         </div>
@@ -102,7 +102,7 @@ export default async function SpecialistCompanyPage({
           </div>
 
           <div className="border-t border-border pt-4">
-            <p className="mb-3 text-sm text-muted-foreground">Team Members</p>
+            <p className="mb-3 text-sm text-muted-foreground">Team members</p>
             <AvatarStack people={company.teamMembers} max={6} />
           </div>
         </section>

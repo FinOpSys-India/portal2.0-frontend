@@ -54,7 +54,7 @@ function blockStyle(m: Meeting) {
   const label = meetingLabel(m, "manager");
   if (label === "Canceled") return "border-border bg-muted text-muted-foreground line-through";
   if (label === "Completed" || label === "Expired") return "border-border bg-muted text-muted-foreground";
-  if (label === "Reply Needed" || label === "Requested")
+  if (label === "Reply needed" || label === "Requested")
     return "border-dashed border-[#d97706] bg-[#fef3c7] text-[#92400e]";
   if (label === "Declined") return "border-destructive/40 bg-destructive/10 text-destructive";
   return "border-primary/40 bg-primary/10 text-foreground";
@@ -123,7 +123,7 @@ export function MeetingsCalendar({ meetings }: { meetings: Meeting[] }) {
               aria-pressed={mode === m}
               onClick={() => setMode(m)}
               className={cn(
-                "rounded-md px-3 py-1.5 text-sm font-medium capitalize transition-colors duration-150 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/30",
+                "rounded-md px-3 py-1.5 text-sm font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/30",
                 mode === m ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground",
               )}
             >
@@ -153,7 +153,7 @@ export function MeetingsCalendar({ meetings }: { meetings: Meeting[] }) {
 
       <Dialog open={!!open} onOpenChange={(next) => !next && setOpen(null)}>
         {open ? (
-          <DialogContent className="sm:max-w-md">
+          <DialogContent className="sm:w-fit sm:min-w-md sm:max-w-xl">
             <DialogHeader>
               <DialogTitle>{open.meeting.title}</DialogTitle>
               <DialogDescription>
@@ -184,18 +184,20 @@ function MeetingDetails({ meeting: m }: { meeting: Meeting }) {
         <MeetingBadge meeting={m} viewer="manager" />
       </dd>
       <dt className="text-muted-foreground">With</dt>
-      <dd>
+      <dd className="break-words">
         {person.name}
-        {answer === "ACCEPTED" ? " · accepted" : answer === "DECLINED" ? " · declined" : m.status === "SCHEDULED" ? " · no reply yet" : ""}
+        {answer === "ACCEPTED" ? " · Accepted" : answer === "DECLINED" ? " · Declined" : m.status === "SCHEDULED" ? " · Awaiting response" : ""}
       </dd>
       {m.companyName ? (
         <>
           <dt className="text-muted-foreground">Company</dt>
-          <dd>{m.companyName}</dd>
+          <dd className="break-words">{m.companyName}</dd>
         </>
       ) : null}
-      <dt className="text-muted-foreground">Where</dt>
-      <dd>{m.teams ? "Teams meeting" : m.joinUrl ? "Meeting link" : "Link added when accepted"}</dd>
+      <dt className="text-muted-foreground">Location</dt>
+      <dd>
+        {m.teams ? "Microsoft Teams" : m.joinUrl ? "Meeting link" : "A link will appear after the meeting is accepted."}
+      </dd>
       {m.description ? (
         <>
           <dt className="text-muted-foreground">Description</dt>

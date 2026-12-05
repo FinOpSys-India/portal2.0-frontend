@@ -25,8 +25,10 @@ import {
   counterpart,
   formatWhen,
   lapsed,
+  managerName,
   meetingNote,
   meetingsApi,
+  meetingsOff,
   noteTarget,
   type Meeting,
   type MeetingEvent,
@@ -34,13 +36,109 @@ import {
 
 type Viewer = "manager" | "customer";
 
-/** What a refused call tells the reader. */
-function problem(err: unknown, fallback: string): string {
-  if (err instanceof ApiError && err.status === 404) {
-    return "Meetings aren’t available yet. Try again once the server supports them.";
-  }
-  return err instanceof Error && err.message ? err.message : fallback;
+/** What one action says: done, done without its chat note, and refused. */
+interface Copy {
+  done: string;
+  noNote: string;
+  failure: (err: unknown) => string;
 }
+
+/**
+ * An action's refusal: the backend's codes it names, "unavailable" when
+ * meetings are off, else the action's own fallback.
+ */
+function failure(fallback: string, codes: Record<string, string> = {}) {
+  return (err: unknown): string => {
+    if (err instanceof ApiError && err.code && codes[err.code]) return codes[err.code];
+    if (meetingsOff(err)) return "Meeting actions are currently unavailable.";
+    console.error(err);
+    return fallback;
+  };
+}
+
+const NOT_CONNECTED = "Connect your Microsoft account from the Meetings page before scheduling.";
+const ALREADY_CANCELED = "This meeting was already canceled.";
+const NO_REQUEST = "This meeting has no pending reschedule request.";
+
+const MANAGER = {
+  accept: {
+    done: "Meeting accepted.",
+    noNote: "We accepted the meeting but couldn’t send the chat notification.",
+    // Accepting creates the Teams meeting, so it needs Microsoft too.
+    failure: failure("We couldn’t accept the meeting. Try again.", {
+      MICROSOFT_NOT_CONNECTED: NOT_CONNECTED,
+      MICROSOFT_RECONNECT_REQUIRED: NOT_CONNECTED,
+    }),
+  },
+  decline: {
+    done: "Meeting request declined.",
+    noNote: "We declined the request but couldn’t send the chat notification.",
+    failure: failure("We couldn’t decline the request. Try again.", {
+      MEETING_ALREADY_CANCELLED: ALREADY_CANCELED,
+    }),
+  },
+  cancel: {
+    done: "Meeting canceled.",
+    noNote: "We canceled the meeting but couldn’t send the chat notification.",
+    failure: failure("We couldn’t cancel the meeting. Try again.", {
+      MEETING_ALREADY_COMPLETED: "This meeting is complete and can’t be canceled.",
+      MEETING_ALREADY_CANCELLED: ALREADY_CANCELED,
+    }),
+  },
+  acceptTime: {
+    done: "Meeting rescheduled.",
+    noNote: "We rescheduled the meeting but couldn’t send the chat notification.",
+    failure: failure("We couldn’t reschedule the meeting. Try again.", {
+      RESCHEDULE_TIME_PASSED: "The requested time has passed. Decline the request or choose a new time.",
+      NO_RESCHEDULE_REQUEST: NO_REQUEST,
+    }),
+  },
+  keepTime: {
+    done: "The meeting will stay at its current time.",
+    noNote: "We kept the current time but couldn’t send the chat notification.",
+    failure: failure("We couldn’t respond to the request. Try again.", {
+      NO_RESCHEDULE_REQUEST: NO_REQUEST,
+    }),
+  },
+} satisfies Record<string, Copy>;
+
+const CLIENT = {
+  edit: {
+    done: "Meeting request updated.",
+    noNote: "We updated the request but couldn’t send the chat notification.",
+    failure: failure("We couldn’t update the meeting request. Try again."),
+  },
+  withdraw: {
+    done: "Meeting request withdrawn.",
+    noNote: "We withdrew the request but couldn’t send the chat notification.",
+    failure: failure("We couldn’t withdraw the meeting request. Try again."),
+  },
+  reschedule: {
+    done: "Reschedule request sent.",
+    noNote: "We saved your reschedule request but couldn’t send the chat notification.",
+    failure: failure("We couldn’t send your reschedule request. Try again.", {
+      RESCHEDULE_ALREADY_REQUESTED:
+        "A reschedule request is already waiting for your accounting manager’s response.",
+    }),
+  },
+  unask: {
+    done: "Reschedule request withdrawn.",
+    noNote: "We withdrew your reschedule request but couldn’t send the chat notification.",
+    failure: failure("We couldn’t withdraw your reschedule request. Try again."),
+  },
+  // The respond call isn't deployed yet (backend list #13): until then these
+  // refuse with a 404, which reads as "unavailable".
+  accept: {
+    done: "Meeting invitation accepted.",
+    noNote: "We accepted the invitation but couldn’t send the chat notification.",
+    failure: failure("We couldn’t accept the invitation. Try again."),
+  },
+  decline: {
+    done: "Meeting invitation declined.",
+    noNote: "We declined the invitation but couldn’t send the chat notification.",
+    failure: failure("We couldn’t decline the invitation. Try again."),
+  },
+} satisfies Record<string, Copy>;
 
 /** Where a fresh meeting starts from, carrying what the old one said. */
 export function againHref(m: Meeting, viewer: Viewer): string {
@@ -96,7 +194,7 @@ export function MeetingActions({
   async function act(
     call: () => Promise<Meeting>,
     event: MeetingEvent,
-    done: string,
+    copy: Copy,
     after?: (updated: Meeting) => void,
     // The note's reason, when it comes from a dialog other than this one's.
     why: string = reason,
@@ -105,22 +203,28 @@ export function MeetingActions({
     try {
       const updated = await call();
       // The meeting has changed whatever happens next; a lost note is said, not thrown.
-      await meetingsApi
+      // The note is this screen's own send (the backend posts nothing to chat).
+      const noted = await meetingsApi
         .sendNote(
           noteTarget(updated, viewer),
           meetingNote(updated, event, timeZone, why),
         )
-        .catch(() =>
-          toast.error("The meeting is saved, but the chat note wasn't sent."),
+        .then(
+          () => true,
+          (err) => {
+            console.error(err);
+            return false;
+          },
         );
-      toast.success(done);
+      if (noted) toast.success(copy.done);
+      else toast.error(copy.noNote);
       setAsking(null);
       setReason("");
       onDone?.(updated);
       if (after) after(updated);
       else router.refresh();
     } catch (err) {
-      toast.error(problem(err, "That didn’t go through. Try again."));
+      toast.error(copy.failure(err));
     } finally {
       setBusy(false);
     }
@@ -134,7 +238,7 @@ export function MeetingActions({
       <Button key="join" asChild size={size} variant={layout === "card" ? "default" : "outline"}>
         <a href={m.joinUrl} target="_blank" rel="noopener noreferrer">
           <Video aria-hidden />
-          Join Meeting
+          Join meeting
         </a>
       </Button>,
     );
@@ -148,7 +252,7 @@ export function MeetingActions({
         key="accept"
         size={size}
         disabled={busy}
-        onClick={() => act(() => meetingsApi.accept(m), "accepted", "Meeting accepted.")}
+        onClick={() => act(() => meetingsApi.accept(m), "accepted", MANAGER.accept)}
       >
         Accept
       </Button>,
@@ -164,7 +268,7 @@ export function MeetingActions({
   if (manager && live && m.canCancel) {
     buttons.push(
       <Button key="cancel" size={size} variant="ghost" disabled={busy} onClick={() => setAsking("cancel")}>
-        Cancel Meeting
+        Cancel meeting
       </Button>,
     );
   }
@@ -176,7 +280,7 @@ export function MeetingActions({
         size={size}
         disabled={busy}
         onClick={() =>
-          act(() => meetingsApi.respond(m, "ACCEPTED"), "accepted", "Invitation accepted.")
+          act(() => meetingsApi.respond(m, "ACCEPTED"), "accepted", CLIENT.accept)
         }
       >
         Accept
@@ -197,7 +301,7 @@ export function MeetingActions({
   if (!manager && m.status === "REQUESTED" && m.canCancel && !expired) {
     buttons.push(
       <Button key="withdraw" size={size} variant="ghost" disabled={busy} onClick={() => setAsking("withdraw")}>
-        Withdraw Request
+        Withdraw request
       </Button>,
     );
   }
@@ -210,13 +314,13 @@ export function MeetingActions({
         size={size}
         disabled={busy}
         onClick={() =>
-          act(() => meetingsApi.acceptReschedule(m), "rescheduled", "Meeting moved to the new time.")
+          act(() => meetingsApi.acceptReschedule(m), "rescheduled", MANAGER.acceptTime)
         }
       >
-        Accept New Time
+        Accept new time
       </Button>,
       <Button key="keep-time" size={size} variant="secondary" disabled={busy} onClick={() => setAsking("keepTime")}>
-        Keep Current Time
+        Keep current time
       </Button>,
     );
   }
@@ -230,71 +334,76 @@ export function MeetingActions({
   if (!manager && m.canWithdrawReschedule) {
     buttons.push(
       <Button key="unask" size={size} variant="ghost" disabled={busy} onClick={() => setAsking("unask")}>
-        Withdraw New Time
+        Withdraw new time
       </Button>,
     );
   }
   if (!manager && m.status === "CANCELLED") {
     buttons.push(
       <Button key="again" asChild size={size} variant="outline">
-        <Link href={againHref(m, viewer)}>Request Another Time</Link>
+        <Link href={againHref(m, viewer)}>Request another time</Link>
       </Button>,
     );
   }
 
   const when = formatWhen(m.startAt, m.endAt, timeZone);
-  const other = manager ? counterpart(m).name : m.organizer.name;
+  const other = manager ? counterpart(m).name : managerName(m);
+  const unavailableDay = "For example, I’m unavailable that day.";
   const confirm = {
     decline: {
-      title: "Decline This Request?",
-      body: `${m.title} · ${when}. ${other} is told by email and in chat.`,
-      keep: "Keep Request",
-      go: "Decline",
+      title: "Decline this meeting request?",
+      body: `${m.title} · ${when}. We’ll notify ${other} by email and in chat.`,
+      keep: "Keep request",
+      go: "Decline request",
       withReason: true,
-      run: () => act(() => meetingsApi.cancel(m, reason), "declined", "Request declined."),
+      placeholder: unavailableDay,
+      run: () => act(() => meetingsApi.cancel(m, reason), "declined", MANAGER.decline),
     },
     cancel: {
-      title: "Cancel This Meeting?",
-      body: `${m.title} · ${when}. ${other} is told in chat${m.teams ? " and by Outlook" : ""}. To move it, cancel it and schedule a new one.`,
-      keep: "Keep Meeting",
-      go: "Cancel Meeting",
+      title: "Cancel this meeting?",
+      body: `${m.title} · ${when}. ${m.teams ? `We’ll notify ${other} in chat and through Outlook.` : `We’ll notify ${other} in chat.`} To change the time, cancel this meeting and schedule a new one.`,
+      keep: "Keep meeting",
+      go: "Cancel meeting",
       withReason: true,
-      run: () => act(() => meetingsApi.cancel(m, reason), "canceled", "Meeting canceled."),
+      placeholder: unavailableDay,
+      run: () => act(() => meetingsApi.cancel(m, reason), "canceled", MANAGER.cancel),
     },
     withdraw: {
-      title: "Withdraw Your Request?",
-      body: `${m.title} · ${when}. ${other} is told in chat.`,
-      keep: "Keep Request",
-      go: "Withdraw",
+      title: "Withdraw your meeting request?",
+      body: `${m.title} · ${when}. We’ll notify ${other} in chat.`,
+      keep: "Keep request",
+      go: "Withdraw request",
       withReason: false,
-      run: () => act(() => meetingsApi.cancel(m), "withdrawn", "Request withdrawn."),
+      placeholder: "",
+      run: () => act(() => meetingsApi.cancel(m), "withdrawn", CLIENT.withdraw),
     },
     unask: {
-      title: "Withdraw Your New Time Request?",
-      body: `${m.title} stays at ${when}. ${other} is told in chat.`,
-      keep: "Keep Request",
-      go: "Withdraw",
+      title: "Withdraw your reschedule request?",
+      body: `${m.title} will stay at ${when}. We’ll notify ${other} in chat.`,
+      keep: "Keep request",
+      go: "Withdraw request",
       withReason: false,
-      run: () =>
-        act(() => meetingsApi.withdrawReschedule(m), "rescheduleWithdrawn", "New time request withdrawn."),
+      placeholder: "",
+      run: () => act(() => meetingsApi.withdrawReschedule(m), "rescheduleWithdrawn", CLIENT.unask),
     },
     keepTime: {
-      title: "Keep the Current Time?",
-      body: `${m.title} stays at ${when}. ${counterpart(m).name} is told by email and in chat.`,
-      keep: "Go Back",
-      go: "Keep Current Time",
+      title: "Keep the current meeting time?",
+      body: `${m.title} will stay at ${when}. We’ll notify ${counterpart(m).name} by email and in chat.`,
+      keep: "Go back",
+      go: "Keep current time",
       withReason: true,
+      placeholder: "For example, I’m unavailable at the requested time.",
       run: () =>
-        act(() => meetingsApi.declineReschedule(m, reason), "rescheduleDeclined", "Kept the current time."),
+        act(() => meetingsApi.declineReschedule(m, reason), "rescheduleDeclined", MANAGER.keepTime),
     },
     refuse: {
-      title: "Decline This Invitation?",
-      body: `${m.title} · ${when}. ${other} is told in chat and can schedule another time.`,
-      keep: "Keep Invitation",
-      go: "Decline",
+      title: "Decline this meeting invitation?",
+      body: `${m.title} · ${when}. We’ll notify ${other} in chat so they can schedule another time.`,
+      keep: "Keep invitation",
+      go: "Decline invitation",
       withReason: true,
-      run: () =>
-        act(() => meetingsApi.respond(m, "DECLINED", reason), "declined", "Invitation declined."),
+      placeholder: unavailableDay,
+      run: () => act(() => meetingsApi.respond(m, "DECLINED", reason), "declined", CLIENT.decline),
     },
   } as const;
   const open = asking ? confirm[asking] : null;
@@ -306,13 +415,13 @@ export function MeetingActions({
   return (
     <>
       {asked ? (
-        <p className="w-full basis-full rounded-lg border border-[#fde68a] bg-[#fffbeb] px-3 py-2 text-sm text-[#92400e]">
-          {m.canWithdrawReschedule ? "You asked" : `${asked.by || "The client"} asked`} to move this meeting to{" "}
-          <span className="font-semibold">{formatWhen(asked.startAt, asked.endAt, timeZone)}</span>
-          {asked.reason ? ` · ${asked.reason}` : ""}.{" "}
-          {m.canAnswerReschedule
-            ? "Accept to move it, or keep the current time."
-            : "It stays at the current time until the accounting manager accepts."}
+        <p className="w-full basis-full rounded-lg border border-[#fde68a] bg-[#fffbeb] px-3 py-2 text-sm break-words text-[#92400e]">
+          {m.canWithdrawReschedule ? "You" : asked.by || counterpart(m).name} requested{" "}
+          <span className="font-semibold">{formatWhen(asked.startAt, asked.endAt, timeZone)}</span>.{" "}
+          {manager
+            ? "Accept the request to move the meeting, or keep the current time."
+            : "The meeting will stay at its current time until your accounting manager accepts."}
+          {asked.reason ? <span className="block">Reason: {asked.reason}</span> : null}
         </p>
       ) : null}
       <div className="flex flex-wrap items-center gap-2">{buttons}</div>
@@ -324,7 +433,7 @@ export function MeetingActions({
           busy={busy}
           onOpenChange={setEditing}
           onSubmit={(changes) =>
-            act(() => meetingsApi.edit(m, changes), "updated", "Request updated.", () => {
+            act(() => meetingsApi.edit(m, changes), "updated", CLIENT.edit, () => {
               setEditing(false);
               router.refresh();
             })
@@ -343,7 +452,7 @@ export function MeetingActions({
             act(
               () => meetingsApi.requestReschedule(m, changes.startAt!, why),
               "reschedule",
-              "New time requested.",
+              CLIENT.reschedule,
               () => {
                 setRescheduling(false);
                 router.refresh();
@@ -356,7 +465,7 @@ export function MeetingActions({
 
       <Dialog open={!!open} onOpenChange={(next) => !busy && !next && setAsking(null)}>
         {open ? (
-          <DialogContent className="sm:max-w-md" showCloseButton={!busy}>
+          <DialogContent className="sm:w-fit sm:min-w-md sm:max-w-xl" showCloseButton={!busy}>
             <DialogHeader>
               <DialogTitle>{open.title}</DialogTitle>
               <DialogDescription>{open.body}</DialogDescription>
@@ -371,7 +480,7 @@ export function MeetingActions({
                   value={reason}
                   maxLength={1000}
                   onChange={(e) => setReason(e.target.value)}
-                  placeholder="For example, not available that day"
+                  placeholder={open.placeholder}
                 />
               </div>
             ) : null}
@@ -387,12 +496,12 @@ export function MeetingActions({
                     act(
                       () => meetingsApi.cancel(m, reason),
                       "canceled",
-                      "Meeting canceled.",
+                      MANAGER.cancel,
                       () => router.push(againHref(m, viewer)),
                     )
                   }
                 >
-                  Cancel and Schedule New
+                  Cancel and schedule a new meeting
                 </Button>
               ) : null}
               <Button variant="destructive" disabled={busy} onClick={open.run}>

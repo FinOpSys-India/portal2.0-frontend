@@ -57,14 +57,14 @@ export default async function CustomerCompanyPage({
 
   return (
     <>
-      <PageHeader title="Company Details" description={company.name} />
+      <PageHeader title="Company details" description={company.name} />
 
       <div className="grid grid-cols-1 gap-6">
         {owes && (
           <Alert variant="destructive" className="items-start">
             <AlertCircle className="size-4" aria-hidden />
             <AlertDescription>
-              Payment for this company is pending, so it isn't active yet.{" "}
+              Payment for this company is pending, so it isn&apos;t active yet.{" "}
               <Link
                 href={`/on_boarding_form_part_2?compID=${encodeURIComponent(id)}`}
               >
@@ -75,27 +75,27 @@ export default async function CustomerCompanyPage({
           </Alert>
         )}
 
-        <DetailSection title="General Information">
-          <DetailRow label="Company Name" value={company.name} />
-          <DetailRow label="Company Email" value={company.email} />
+        <DetailSection title="General information">
+          <DetailRow label="Company name" value={company.name} />
+          <DetailRow label="Company email" value={company.email} />
           <DetailRow label="EIN" value={formatEin(company.enNumber)} />
           <DetailRow
-            label="Active Services"
+            label="Active services"
             value={company.activeServices.join(", ")}
           />
-          <DetailRow label="Next Billing Date" value={company.billingDate} />
+          <DetailRow label="Next billing date" value={company.billingDate} />
         </DetailSection>
 
         <DetailSection title="Address">
           <DetailRow label="Address" value={company.addressLine1} />
           <DetailRow label="City" value={company.city} />
           <DetailRow label="State" value={company.state} />
-          <DetailRow label="ZIP Code" value={company.zip} />
+          <DetailRow label="ZIP code" value={company.zip} />
           <DetailRow label="Country" value={countryLabel(company.country)} />
         </DetailSection>
 
         <section className="rounded-xl border border-border bg-card p-6">
-          <p className="mb-3 text-sm text-muted-foreground">Team Members</p>
+          <p className="mb-3 text-sm text-muted-foreground">Team members</p>
           <AvatarStack people={company.teamMembers} max={6} />
         </section>
       </div>

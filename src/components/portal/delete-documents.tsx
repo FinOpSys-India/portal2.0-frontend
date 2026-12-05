@@ -16,13 +16,12 @@ import {
 import { Spinner } from "@/components/ui/spinner";
 import { toast } from "@/components/ui/toast";
 import { formatFileSize } from "@/lib/manager";
-import { cn } from "@/lib/utils";
+import { cn, plural } from "@/lib/utils";
 import {
   archiveDocument,
   deleteDocument,
   deleteProject,
   documentPath,
-  documentsMessage,
   eachDocument,
   unarchiveDocument,
 } from "@/lib/portal";
@@ -136,6 +135,37 @@ export function SelectBox({
 /** What the warning is confirming. Archive is undone by Unarchive, delete by nothing. */
 export type DocumentsAction = "delete" | "archive";
 
+const PAST = { archive: "archived", delete: "deleted", restore: "restored" } as const;
+
+/**
+ * The toast after `eachDocument` (catalog 15.1, 18.2, 19.2), from the names
+ * that went and the names that didn't. "restore" is Unarchive.
+ */
+export function documentsToast(
+  verb: DocumentsAction | "restore",
+  done: string[],
+  failed: string[],
+): string {
+  const past = PAST[verb];
+  const where = verb === "restore" ? " to Documents" : "";
+  if (failed.length === 0) {
+    return done.length === 1
+      ? `${done[0]} was ${past}${where}.`
+      : `${done.length} documents were ${past}${where}.`;
+  }
+  // Three names, then a count: a toast is read at a glance, not scrolled.
+  const names =
+    failed.length > 3
+      ? `${failed.slice(0, 3).join(", ")} and ${failed.length - 3} more`
+      : failed.join(", ");
+  if (done.length > 0) {
+    return `${done.length} ${past}. We couldn’t ${verb} ${failed.length}: ${names}.`;
+  }
+  // One file reads as restore's catalog line does, for every action.
+  if (failed.length === 1) return `We couldn’t ${verb} ${failed[0]}${where}.`;
+  return `We couldn’t ${verb} these documents: ${names}.`;
+}
+
 /**
  * "N selected · size · Clear · Archive (or Unarchive) · Delete", shown only
  * while something is checked. Delete only when every checked file is the
@@ -162,11 +192,7 @@ export function SelectionBar({
     setRestoring(true);
     const { done, failed } = await eachDocument(docs, unarchiveDocument);
     const name = (id: string) => docs.find((d) => d.id === id)?.name ?? id;
-    const message = documentsMessage(
-      "moved back to Documents",
-      done.map(name),
-      failed.map(name),
-    );
+    const message = documentsToast("restore", done.map(name), failed.map(name));
     if (failed.length) toast.error(message);
     else toast.success(message);
     selection?.drop(done);
@@ -238,7 +264,8 @@ export function DocumentsDialog({
   const [pending, setPending] = React.useState(false);
 
   const total = docs.reduce((sum, doc) => sum + doc.size, 0);
-  const noun = docs.length === 1 ? "Document" : `${docs.length} Documents`;
+  const one = docs.length === 1;
+  const noun = one ? "this document" : plural(docs.length, "document");
   const archiving = action === "archive";
 
   async function run() {
@@ -248,11 +275,7 @@ export function DocumentsDialog({
       archiving ? archiveDocument : deleteDocument,
     );
     const name = (id: string) => docs.find((d) => d.id === id)?.name ?? id;
-    const message = documentsMessage(
-      archiving ? "archived" : "deleted",
-      done.map(name),
-      failed.map(name),
-    );
+    const message = documentsToast(action, done.map(name), failed.map(name));
     if (failed.length) toast.error(message);
     else toast.success(message);
 
@@ -269,7 +292,10 @@ export function DocumentsDialog({
       // Not closable mid-delete: the requests are already out either way.
       onOpenChange={(next) => !pending && onOpenChange(next)}
     >
-      <DialogContent className="sm:max-w-md" showCloseButton={!pending}>
+      <DialogContent
+        className="sm:w-fit sm:min-w-md sm:max-w-xl"
+        showCloseButton={!pending}
+      >
         <DialogHeader>
           <DialogTitle>
             {archiving ? "Archive" : "Delete"} {noun}?
@@ -282,9 +308,14 @@ export function DocumentsDialog({
             return (
               <li key={doc.id} className="flex items-center gap-2 px-3 py-2">
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate font-medium">{doc.name}</span>
+                  <span className="block truncate font-medium" title={doc.name}>
+                    {doc.name}
+                  </span>
                   {doc.project ? (
-                    <span className="block truncate text-xs text-muted-foreground">
+                    <span
+                      className="block truncate text-xs text-muted-foreground"
+                      title={doc.project}
+                    >
                       {doc.project}
                     </span>
                   ) : null}
@@ -315,24 +346,24 @@ export function DocumentsDialog({
         </ul>
         {docs.length > 1 ? (
           <p className="-mt-2 text-right text-xs text-muted-foreground tabular-nums">
-            Total {formatFileSize(total)}
+            Total size: {formatFileSize(total)}
           </p>
         ) : null}
 
         {archiving ? (
           <p className="text-sm text-muted-foreground">
-            {docs.length === 1 ? "This file moves" : "These files move"} out of
-            your Documents and into your archive, until you unarchive{" "}
-            {docs.length === 1 ? "it" : "them"}. Nobody else’s list changes.
+            {one
+              ? "This document will move to your archive. Other users will still see it in their Documents list."
+              : "These documents will move to your archive. Other users will still see them in their Documents list."}
           </p>
         ) : (
           <div className="space-y-2 text-sm text-muted-foreground">
             <p>
-              {docs.length === 1 ? "This file" : "These files"} will be removed
-              for everyone on this company, including the customer, accounting
-              manager and specialist. Deleting is permanent and can’t be undone.
+              {one
+                ? "This document will be permanently deleted for everyone with access to this company."
+                : "These documents will be permanently deleted for everyone with access to this company."}
             </p>
-            <p>Download a copy first if you may need it.</p>
+            <p>Download any copies you may need before deleting.</p>
           </div>
         )}
 
@@ -350,11 +381,13 @@ export function DocumentsDialog({
           {archiving ? (
             <Button disabled={pending} onClick={run}>
               {pending ? <Spinner className="size-4" /> : null}
-              {docs.length === 1 ? "Archive" : `Archive ${docs.length}`}
+              {one ? "Archive" : `Archive ${plural(docs.length, "document")}`}
             </Button>
           ) : (
             <HoldToDelete
-              label={docs.length === 1 ? "Hold to Delete" : `Hold to Delete ${docs.length}`}
+              label={
+                one ? "Hold to delete" : `Hold to delete ${plural(docs.length, "document")}`
+              }
               pending={pending}
               onConfirm={run}
             />
@@ -472,9 +505,12 @@ export function HoldDeleteDialog({
   after,
   onDelete,
   subject,
+  title = `Delete ${name}?`,
   children,
 }: {
   name: string;
+  /** "Delete “{name}”?" for a project (catalog 39.1); a company's is unquoted. */
+  title?: string;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   after?: string;
@@ -490,7 +526,7 @@ export function HoldDeleteDialog({
     setPending(true);
     try {
       await onDelete();
-      toast.success(`${name} deleted.`);
+      toast.success(`${name} was deleted.`);
       if (after) {
         // Replace, not push: Back shouldn't land on a page that's gone. No
         // refresh() either — it re-renders the current (deleted) route and
@@ -501,9 +537,8 @@ export function HoldDeleteDialog({
         router.refresh();
       }
     } catch (err) {
-      toast.error(
-        err instanceof Error && err.message ? err.message : `${name} couldn't be deleted.`,
-      );
+      console.error(err);
+      toast.error(`We couldn’t delete ${name}. Try again.`);
       onOpenChange(false);
     }
     setPending(false);
@@ -511,9 +546,14 @@ export function HoldDeleteDialog({
 
   return (
     <Dialog open={open} onOpenChange={(next) => !pending && onOpenChange(next)}>
-      <DialogContent className="sm:max-w-md" showCloseButton={!pending}>
+      <DialogContent
+        // The company popup's tiles are laid out for its fixed width; the
+        // project one is a plain confirm, sized to its text.
+        className={subject ? "sm:max-w-md" : "sm:w-fit sm:min-w-md sm:max-w-xl"}
+        showCloseButton={!pending}
+      >
         <DialogHeader>
-          <DialogTitle>Delete {name}?</DialogTitle>
+          <DialogTitle>{title}</DialogTitle>
         </DialogHeader>
         {/* Before → after (Nov 17): there, then gone. */}
         {subject ?? (
@@ -522,7 +562,7 @@ export function HoldDeleteDialog({
             tone="destructive"
             from={
               <Side avatar={<Face name={name} />}>
-                <span className="text-sm font-medium">{name}</span>
+                <span className="text-sm font-medium wrap-anywhere">{name}</span>
               </Side>
             }
             to={
@@ -533,7 +573,7 @@ export function HoldDeleteDialog({
                   </Settle>
                 }
               >
-                <span className="text-sm font-medium text-destructive">Deleted for Good</span>
+                <span className="text-sm font-medium text-destructive">Deleted</span>
               </Side>
             }
           />
@@ -549,7 +589,7 @@ export function HoldDeleteDialog({
         <DialogFooter className="sm:grid sm:grid-cols-2">
           {/* First in the DOM so the reversed phone stack puts it under the buttons. */}
           <p className="text-right text-xs text-muted-foreground sm:order-last sm:col-span-2">
-            Press and hold for 2 seconds, or hold Space.
+            Press and hold for 2 seconds, or hold the Space bar.
           </p>
           <Button
             variant="outline"
@@ -560,7 +600,7 @@ export function HoldDeleteDialog({
           >
             Cancel
           </Button>
-          <HoldToDelete label="Hold to Delete" pending={pending} onConfirm={run} />
+          <HoldToDelete label="Hold to delete" pending={pending} onConfirm={run} />
         </DialogFooter>
       </DialogContent>
     </Dialog>
@@ -575,19 +615,17 @@ export function ProjectDeleteWarning({
   tasks?: number;
   documents?: number;
 }) {
-  const count = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
   const what =
     tasks === undefined || documents === undefined
-      ? "its tasks and documents"
-      : `${count(tasks, "task")} and ${count(documents, "document")}`;
+      ? "its tasks, and its documents"
+      : `${plural(tasks, "task")}, and ${plural(documents, "document")}`;
   return (
     <>
       <p>
-        This permanently deletes the project with everything under it — {what},
-        archived ones included — for everyone on the company. The company itself
-        stays.
+        This will permanently delete the project, {what}, including archived
+        documents, for everyone with access to this company.
       </p>
-      <p>Download any documents you may need first.</p>
+      <p>Download any documents you may need before deleting.</p>
     </>
   );
 }
@@ -625,6 +663,7 @@ export function DeleteProject({
       </Button>
       <HoldDeleteDialog
         name={name}
+        title={`Delete “${name}”?`}
         open={open}
         onOpenChange={setOpen}
         after={after}

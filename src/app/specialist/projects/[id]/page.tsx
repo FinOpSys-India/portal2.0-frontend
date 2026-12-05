@@ -79,7 +79,7 @@ export default async function SpecialistProjectPage({
     return (
       <>
         <PageHeader
-          title="Project Details"
+          title="Project details"
           description={`${project.name} · ${project.company}`}
         />
         <FrozenProject />
@@ -104,7 +104,7 @@ export default async function SpecialistProjectPage({
   return (
     <>
       <PageHeader
-        title="Project Details"
+        title="Project details"
         description={`${project.name} · ${project.company}`}
         /* A DIV, not a fragment: PageHeader's row is `justify-between`, so two
            bare children would be pushed to opposite ends of it with the title
@@ -146,10 +146,10 @@ export default async function SpecialistProjectPage({
             />
           </section>
 
-          <DetailSection title="General Information">
-            <DetailRow label="Created On" value={project.createdOn} />
+          <DetailSection title="General information">
+            <DetailRow label="Created on" value={project.createdOn} />
             <DetailRow
-              label="Deadline"
+              label="Due date"
               value={
                 <ProjectDeadline
                   deadline={project.deadline}
@@ -158,8 +158,8 @@ export default async function SpecialistProjectPage({
               }
             />
             <DetailRow label="Service" value={project.service} />
-            <DetailRow label="Company Name" value={project.company} />
-            <DetailRow label="Created By" value={project.createdBy} />
+            <DetailRow label="Company name" value={project.company} />
+            <DetailRow label="Created by" value={project.createdBy} />
           </DetailSection>
         </div>
 

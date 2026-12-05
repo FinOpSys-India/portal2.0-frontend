@@ -127,7 +127,8 @@ export function resolveRoleIds(
 
   const match =
     role.specificRoles.find((s) => s.code === specific) ??
-    role.specificRoles.find((s) => s.name === specific) ??
+    // Case-blind: the invite dropdown shows the catalog's names in sentence case.
+    role.specificRoles.find((s) => s.name.toLowerCase() === specific?.toLowerCase()) ??
     // Only when the caller named nothing. A role that demands a subdivision
     // must be sent one, and the first is the catalog's own default (Owner for a
     // customer, Payroll for a specialist).

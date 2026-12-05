@@ -7,7 +7,7 @@ import { chatApi } from "@/lib/chat";
 import { managerApi } from "@/lib/manager";
 import { meetingsApi, meetingsEnabled } from "@/lib/meetings";
 
-export const metadata: Metadata = { title: "Schedule a Meeting" };
+export const metadata: Metadata = { title: "Schedule a meeting" };
 
 /**
  * Schedule a meeting with someone on the customer side of any company this
@@ -59,7 +59,7 @@ export default async function ScheduleMeetingPage({
   return (
     <div className="grid grid-cols-1 gap-4">
       <PageHeader
-        title="Schedule a Meeting"
+        title="Schedule a meeting"
         description="Choose who, then a day and a time. They get the invitation by email and a meeting card in chat."
       />
       <BookingView

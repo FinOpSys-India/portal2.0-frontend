@@ -50,6 +50,8 @@ export class ApiError extends Error {
      * can put the message on the offending field instead.
      */
     readonly fields?: Record<string, string>,
+    /** The backend's `error.details`, e.g. which service a price was refused for. */
+    readonly details?: Record<string, unknown>,
   ) {
     super(message);
     this.name = "ApiError";
@@ -64,7 +66,7 @@ export class ApiError extends Error {
  * code arrives, so the OTP and password-reset screens say the same thing.
  */
 export const ACCOUNT_INACTIVE_MESSAGE =
-  "Your account is inactive. You can no longer sign in to FinOpSys. Please contact your administrator if you think this is a mistake.";
+  "Your account is inactive. Contact your portal administrator for help.";
 
 /**
  * An admin made this account Inactive while it was signed in.
@@ -150,7 +152,12 @@ async function unwrap<T>(res: Response): Promise<T> {
   let body: {
     data?: unknown;
     message?: string;
-    error?: { code?: string; message?: string; fields?: Record<string, string> };
+    error?: {
+      code?: string;
+      message?: string;
+      fields?: Record<string, string>;
+      details?: Record<string, unknown>;
+    };
   } | null = null;
   try {
     body = raw ? JSON.parse(raw) : null;
@@ -183,6 +190,7 @@ async function unwrap<T>(res: Response): Promise<T> {
       res.status,
       error?.code,
       error?.fields,
+      error?.details,
     );
   }
 

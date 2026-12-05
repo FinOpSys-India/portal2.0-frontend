@@ -48,7 +48,12 @@ export default async function SpecialistsPage({
   const specialistRoles =
     catalog
       .find((r) => r.code === "SPECIALIST")
-      ?.specificRoles.map((s) => s.name) ?? [];
+      // FP&A (`SPECIALIST_4`) hidden (Dec 3): it duplicates Analytics, and no
+      // sellable service maps to it, so its specialists could never be assigned.
+      ?.specificRoles.filter((s) => s.code !== "SPECIALIST_4")
+      // Sentence case for the dropdown ("Accounts payable specialist"),
+      // acronyms kept ("AP specialist"). resolveRoleIds matches it case-blind.
+      .map((s) => s.name.replace(/ ([A-Z][a-z]+)/g, (_, word: string) => ` ${word.toLowerCase()}`)) ?? [];
 
   return (
     <DataTable<Specialist>
@@ -81,7 +86,7 @@ export default async function SpecialistsPage({
           sortValue: (row) => row.name,
           cell: (row) => <PersonCell name={row.name} avatarUrl={row.avatarUrl} />,
         },
-        { header: "Service Specialty", wrap: true, cell: (row) => row.speciality },
+        { header: "Service specialty", wrap: true, cell: (row) => row.speciality },
         {
           header: "Email",
           cell: (row) => (

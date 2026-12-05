@@ -13,6 +13,17 @@ import {
   avatarApi,
   avatarProblem,
 } from "@/lib/avatar";
+import { ApiError } from "@/lib/http";
+
+/** The server's own type and size refusals read like the local check's (60.1). */
+function uploadFailure(err: unknown): string {
+  if (err instanceof ApiError) {
+    if (err.code === "UNSUPPORTED_MEDIA_TYPE") return "Choose a JPEG, PNG, or WebP image.";
+    if (err.code === "FILE_TOO_LARGE") return `Choose an image that’s ${MAX_AVATAR_LABEL} or smaller.`;
+  }
+  console.error(err);
+  return "We couldn’t upload your profile picture. Try again.";
+}
 
 /**
  * The profile picture on a profile card: shown, replaced, removed.
@@ -84,7 +95,7 @@ export function AvatarUpload({
       // component, so the frame has to be told as well as this card.
       router.refresh();
     } catch (err) {
-      setFailure(err instanceof Error ? err.message : "Couldn't upload that. Try again.");
+      setFailure(uploadFailure(err));
     } finally {
       setPreview(null);
       setPending(false);
@@ -99,7 +110,8 @@ export function AvatarUpload({
       setOwn({ for: avatarUrl, url: null });
       router.refresh();
     } catch (err) {
-      setFailure(err instanceof Error ? err.message : "Couldn't remove that. Try again.");
+      console.error(err);
+      setFailure("We couldn’t remove your profile picture. Try again.");
     } finally {
       setPending(false);
     }
@@ -165,7 +177,7 @@ export function AvatarUpload({
           disabled={pending}
           className="rounded-xs text-xs text-muted-foreground underline-offset-4 hover:text-destructive hover:underline focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/30 disabled:opacity-60"
         >
-          Remove Photo
+          Remove photo
         </button>
       ) : (
         <p className="text-xs text-muted-foreground">

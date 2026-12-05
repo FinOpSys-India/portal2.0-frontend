@@ -9,7 +9,7 @@
  */
 import assert from "node:assert/strict";
 
-import { dialCode, stripDialCode, withDialCode } from "./phone";
+import { dialCode, displayPhone, stripDialCode, withDialCode } from "./phone";
 
 /* ------------------------------------------------------------- joining -- */
 
@@ -73,3 +73,10 @@ assert.equal(withDialCode("+91 8887502268", "India"), "+91 8887502268");
 assert.equal(withDialCode("8887502268", ""), "8887502268");
 
 console.log("phone: all checks passed");
+// Display: the US nationally, everyone else with the country code. Canada
+// shares +1 and so keeps it; a legacy number with no code is shown as typed.
+assert.equal(displayPhone("+1 2155550123"), "(215) 555-0123");
+assert.equal(displayPhone("+1 4165550123"), "+1 416 555 0123");
+assert.equal(displayPhone("+91 8887502268"), "+91 88875 02268");
+assert.equal(displayPhone("8887502268"), "8887502268");
+assert.equal(displayPhone(null), "");

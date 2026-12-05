@@ -3,10 +3,9 @@
 import * as React from "react";
 import { useRouter } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Mail } from "lucide-react";
 import { useForm } from "react-hook-form";
 
-import { AuthCard, StaticField, SubmitButton } from "@/components/auth/fields";
+import { AuthCard, SubmitButton } from "@/components/auth/fields";
 import { AuthHeading, BackToLogin } from "@/components/auth/auth-shell";
 import { FormAlert } from "@/components/auth/form-alert";
 import {
@@ -23,9 +22,82 @@ import {
   InputOTPSlot,
 } from "@/components/ui/input-otp";
 import { api, landingPathFor } from "@/lib/api";
+import { ACCOUNT_INACTIVE_MESSAGE, ApiError } from "@/lib/http";
 import { otpSchema, type OtpValues } from "@/lib/schemas";
 
 const RESEND_COOLDOWN = 30;
+
+type Purpose = "login" | "reset";
+
+/** How each flow says "go back to the beginning". */
+const RESTART: Record<Purpose, string> = {
+  login: "Start signing in again.",
+  reset: "Start a new password reset.",
+};
+
+/** The lines verify and resend share, keyed by the backend's code. */
+function sharedFailure(code: string | undefined, purpose: Purpose): string | null {
+  if (code === "OTP_ATTEMPT_LIMIT_EXCEEDED") {
+    return `Too many incorrect attempts. ${RESTART[purpose]}`;
+  }
+  if (code === "CHALLENGE_NOT_ACTIVE") {
+    return purpose === "reset"
+      ? `This password reset request is no longer active. ${RESTART.reset}`
+      : `This verification request is no longer active. ${RESTART.login}`;
+  }
+  if (code === "ACCOUNT_INACTIVE") return ACCOUNT_INACTIVE_MESSAGE;
+  return null;
+}
+
+function verifyFailure(err: unknown, purpose: Purpose): string {
+  if (err instanceof ApiError) {
+    // 66.1: an unknown address gets a decoy challenge, and the backend answers
+    // its first code with CHALLENGE_NOT_ACTIVE where a real one says
+    // INVALID_OTP. On the reset flow both read the same, or this screen would
+    // say which addresses have accounts.
+    if (err.code === "INVALID_OTP" || (purpose === "reset" && err.code === "CHALLENGE_NOT_ACTIVE")) {
+      return "That code is incorrect. Check the code and try again.";
+    }
+    if (err.code === "OTP_EXPIRED") {
+      return purpose === "reset"
+        ? "This code expired. Request a new password reset code."
+        : "This code expired. Request a new code.";
+    }
+    const shared = sharedFailure(err.code, purpose);
+    if (shared) return shared;
+  } else if (purpose === "login" && err instanceof Error && err.name === "Error") {
+    // A bare Error is `storeAccessToken` refusing the cookie (src/lib/http.ts):
+    // the code was accepted and spent, so only a fresh sign-in can recover.
+    // ApiError and fetch's TypeError both carry their own names.
+    console.error(err);
+    return "We couldn’t sign you in on this browser. Try signing in again.";
+  }
+  console.error(err);
+  return "We couldn’t verify your code. Try again.";
+}
+
+function resendFailure(err: unknown, purpose: Purpose): string {
+  if (err instanceof ApiError) {
+    // The decoy again (see verifyFailure): a resend on it must read like any
+    // other failed resend.
+    if (purpose === "reset" && err.code === "CHALLENGE_NOT_ACTIVE") {
+      return "We couldn’t resend the code. Try again.";
+    }
+    if (err.code === "OTP_RESEND_COOLDOWN") {
+      return "Wait for the countdown to finish before requesting another code.";
+    }
+    if (err.code === "OTP_RESEND_LIMIT") {
+      return `You’ve requested too many codes. ${RESTART[purpose]}`;
+    }
+    if (err.code === "OTP_DELIVERY_UNAVAILABLE") {
+      return "We couldn’t resend the code right now. Try again later.";
+    }
+    const shared = sharedFailure(err.code, purpose);
+    if (shared) return shared;
+  }
+  console.error(err);
+  return "We couldn’t resend the code. Try again.";
+}
 
 /**
  * Verify-code step, shared by the login, signup and password-reset routes.
@@ -51,7 +123,7 @@ export function OtpForm({
   email: string;
   showBackToLogin?: boolean;
   /** Which challenge this code answers, and therefore where it leads. */
-  purpose?: "login" | "reset";
+  purpose?: Purpose;
 }) {
   const router = useRouter();
   const [failure, setFailure] = React.useState<string | null>(null);
@@ -91,7 +163,7 @@ export function OtpForm({
         // returned to, and the portal is where Back should bottom out.
         router.replace(await landingPathFor(session));
       } catch (err) {
-        setFailure(err instanceof Error ? err.message : "That code didn't work. Try again.");
+        setFailure(verifyFailure(err, purpose));
         form.reset({ code: "" });
       }
     },
@@ -115,9 +187,13 @@ export function OtpForm({
           : await api.resendOtp(challengeId);
       setCooldown(resendAvailableInSeconds || RESEND_COOLDOWN);
     } catch (err) {
-      setFailure(
-        err instanceof Error ? err.message : "Couldn't resend the code. Try again.",
-      );
+      // The server's own wait, when it states one, so the countdown it asks
+      // the user to sit out is actually on screen.
+      if (err instanceof ApiError && err.code === "OTP_RESEND_COOLDOWN") {
+        const wait = Number(err.details?.retryAfterSeconds);
+        if (wait > 0) setCooldown(Math.ceil(wait));
+      }
+      setFailure(resendFailure(err, purpose));
     }
   }
 
@@ -126,8 +202,10 @@ export function OtpForm({
       <div className="space-y-4">
         {showBackToLogin ? <BackToLogin /> : null}
 
-        <AuthHeading title="Verify Code">
-          We sent a 6-digit code to your email.
+        <AuthHeading title={purpose === "reset" ? "Verify code" : "Verify your sign-in"}>
+          {purpose === "reset"
+            ? "We sent a 6-digit password reset code to your email address."
+            : `We sent a 6-digit code to ${email || "your email address"}.`}
         </AuthHeading>
       </div>
 
@@ -137,17 +215,13 @@ export function OtpForm({
           noValidate
           className="space-y-4"
         >
-          {email ? (
-            <StaticField label="Email Address" value={email} icon={Mail} />
-          ) : null}
-
           <FormField
             control={form.control}
             name="code"
             render={({ field }) => (
               <FormItem>
                 <FormLabel>
-                  Verification Code
+                  Verification code
                   <span className="text-destructive" aria-hidden>
                     *
                   </span>
@@ -193,7 +267,7 @@ export function OtpForm({
           <FormAlert>{failure}</FormAlert>
 
           <SubmitButton pending={form.formState.isSubmitting}>
-            Verify
+            Verify code
           </SubmitButton>
 
           <p className="text-center text-sm text-muted-foreground">
@@ -204,7 +278,7 @@ export function OtpForm({
               disabled={cooldown > 0}
               className="rounded-xs font-medium text-primary underline-offset-4 transition-colors duration-150 hover:underline focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/30 disabled:text-muted-foreground disabled:no-underline"
             >
-              {cooldown > 0 ? `Resend in ${cooldown}s` : "Resend"}
+              {cooldown > 0 ? `Resend code in ${cooldown} s` : "Resend code"}
             </button>
           </p>
         </form>

@@ -124,7 +124,7 @@ assert.equal(
   serviceAmounts(
     sub([{ service: "bookkeeping", planName: "Starter", totalAmountMinor: 9900 }]),
   ).get("BOOKKEEPING"),
-  "$99/month",
+  "$99.00/month",
 );
 
 // Payroll is THREE lines — base, W-2 employees, 1099 contractors — and the
@@ -138,14 +138,14 @@ assert.equal(
       { service: "payroll", component: "contractors", quantity: 2, totalAmountMinor: 2000 },
     ]),
   ).get("PAYROLL"),
-  "$89/month",
+  "$89.00/month",
 );
 
 // TAX on the company row, `taxes` in the billing catalog. Lowercasing the code
 // would drop this line and leave the tax row reading "—" forever.
 assert.equal(
   serviceAmounts(sub([{ service: "taxes", totalAmountMinor: 12500 }])).get("TAX"),
-  "$125/month",
+  "$125.00/month",
 );
 
 // Cents survive: `money` only drops them on a whole-dollar amount.

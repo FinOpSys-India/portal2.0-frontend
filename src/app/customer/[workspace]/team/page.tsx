@@ -107,7 +107,7 @@ export default async function TeamPage({
          */
         { header: "Company", wrap: true, cell: (row) => row.company, filter: "enum" },
         {
-          header: "Email Address",
+          header: "Email address",
           cell: (row) => (
             <span className="text-muted-foreground">{row.email}</span>
           ),

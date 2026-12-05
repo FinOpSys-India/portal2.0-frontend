@@ -6,14 +6,20 @@ import { useRouter } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
   CalendarDays,
+  CircleCheck,
   CirclePause,
+  Eye,
   FolderKanban,
+  History,
   Lock,
+  MessageSquare,
   Pencil,
   Snowflake,
   Trash2,
   TriangleAlert,
   Undo2,
+  UserRoundPlus,
+  type LucideIcon,
 } from "lucide-react";
 import { useForm } from "react-hook-form";
 
@@ -41,7 +47,7 @@ import { toast } from "@/components/ui/toast";
 import { isoDate, tomorrow } from "@/lib/dates";
 import { adminApi, type CompanyCounts } from "@/lib/admin";
 import { ApiError } from "@/lib/http";
-import { editProject, type ProjectStatus } from "@/lib/manager";
+import { editProject, NAME_TAKEN, type ProjectStatus } from "@/lib/manager";
 import { editProjectSchema, type EditProjectValues } from "@/lib/schemas";
 import {
   deleteCompany,
@@ -50,6 +56,7 @@ import {
   setProjectActive,
   setProjectStatus,
 } from "@/lib/portal";
+import { plural } from "@/lib/utils";
 
 /**
  * What a frozen company shows in place of its contents (Nov 16): it keeps its
@@ -93,14 +100,6 @@ export function InactiveProjectNotice({ creator }: { creator: boolean }) {
   );
 }
 
-/** A 404 from a route Portal-backend hasn't grown yet reads as that, not as "not found". */
-function failure(err: unknown, fallback: string): string {
-  if (err instanceof ApiError && err.status === 404) {
-    return "This isn’t available yet. Try again once the server supports it.";
-  }
-  return err instanceof Error && err.message ? err.message : fallback;
-}
-
 /** The Active / Inactive pill under each side of the switch popup. */
 function StatusPill({ active }: { active: boolean }) {
   return (
@@ -122,16 +121,22 @@ function StatusPill({ active }: { active: boolean }) {
  */
 function ActiveSwitch({
   name,
+  title = `Make ${name} inactive?`,
   inactive,
   warning,
+  unavailable,
   onSave,
   compact = false,
   leaveTo,
 }: {
   name: string;
+  /** The popup's title, when the name is quoted (a project's). */
+  title?: string;
   inactive: boolean;
   /** A sentence, centered; or a laid-out note, shown as it is. */
   warning: React.ReactNode;
+  /** The toast when the server has no status route yet, e.g. "Company status changes are currently unavailable." */
+  unavailable: string;
   onSave: (active: boolean) => Promise<void>;
   /** A table row's icon button instead of the labeled switch. */
   compact?: boolean;
@@ -151,7 +156,14 @@ function ActiveSwitch({
       if (!active && leaveTo) router.push(leaveTo);
       else router.refresh();
     } catch (err) {
-      toast.error(failure(err, `${name} couldn't be changed.`));
+      console.error(err);
+      toast.error(
+        err instanceof ApiError && err.status === 404 && err.code !== "PROJECT_NOT_FOUND"
+          ? unavailable
+          : active
+            ? `We couldn’t reactivate ${name}. Try again.`
+            : `We couldn’t make ${name} inactive. Try again.`,
+      );
     } finally {
       setPending(false);
     }
@@ -168,7 +180,7 @@ function ActiveSwitch({
         role="switch"
         aria-checked={!inactive}
         aria-label={compact ? `${name} is ${inactive ? "inactive" : "active"}` : undefined}
-        title={compact ? (inactive ? "Make Active" : "Make Inactive") : undefined}
+        title={compact ? (inactive ? "Make active" : "Make inactive") : undefined}
         disabled={pending}
         onClick={toggle}
         className={
@@ -193,9 +205,11 @@ function ActiveSwitch({
       </button>
 
       <Dialog open={confirming} onOpenChange={(open) => !pending && setConfirming(open)}>
-        <DialogContent className="sm:max-w-md" showCloseButton={!pending}>
+        {/* As wide as its content needs, between md and xl: a long name gets
+            room before it wraps, and nothing ever runs past the card. */}
+        <DialogContent className="sm:w-fit sm:min-w-md sm:max-w-xl" showCloseButton={!pending}>
           <DialogHeader>
-            <DialogTitle>Make {name} Inactive?</DialogTitle>
+            <DialogTitle>{title}</DialogTitle>
           </DialogHeader>
           {/* Before → after (Nov 17): the same thing, switched off. */}
           <Handover
@@ -203,7 +217,7 @@ function ActiveSwitch({
             tone="muted"
             from={
               <Side avatar={<Face name={name} />}>
-                <span className="text-sm font-medium">{name}</span>
+                <span className="text-sm font-medium wrap-anywhere">{name}</span>
                 <StatusPill active />
               </Side>
             }
@@ -215,7 +229,9 @@ function ActiveSwitch({
                   </Settle>
                 }
               >
-                <span className="text-sm font-medium text-muted-foreground">{name}</span>
+                <span className="text-sm font-medium text-muted-foreground wrap-anywhere">
+                  {name}
+                </span>
                 <StatusPill active={false} />
               </Side>
             }
@@ -236,7 +252,7 @@ function ActiveSwitch({
             </Button>
             <Button disabled={pending} onClick={() => save(false)}>
               {pending ? <Spinner className="size-4" /> : null}
-              Make Inactive
+              Make inactive
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -267,11 +283,26 @@ export function StaffActiveSwitch({
     <ActiveSwitch
       name={name}
       inactive={inactive}
-      warning={`${name} won’t be able to sign in or be assigned to anything. Their name stays on past work as “${name} (inactive)”. ${
-        manager
-          ? "Their companies need a new accounting manager, which you assign."
-          : "Their companies need a new specialist, which each company’s accounting manager assigns."
-      }`}
+      // The company popup's laid-out note (Dec 4), so all three read alike.
+      warning={
+        <InactiveNote
+          heading="While they’re inactive"
+          lines={[
+            {
+              icon: Lock,
+              text: `${name} will lose sign-in access and can no longer receive assignments.`,
+            },
+            { icon: History, text: "Past work will show their name with the label “inactive.”" },
+            {
+              icon: UserRoundPlus,
+              text: manager
+                ? "Assign a new accounting manager to each of their companies."
+                : "Each company’s accounting manager must assign a new specialist.",
+            },
+          ]}
+        />
+      }
+      unavailable="Staff status changes are currently unavailable."
       onSave={(active) => adminApi.setStaffActive(userId, active, manager)}
     />
   );
@@ -301,25 +332,36 @@ export function CompanyActiveSwitch({
       inactive={inactive}
       compact={compact}
       leaveTo={leaveTo}
-      warning={<CompanyInactiveNote />}
+      warning={
+        <InactiveNote
+          heading="While the company is inactive"
+          lines={[
+            {
+              icon: Lock,
+              text: "Everyone, including the client’s team, loses access to projects, tasks, documents, and chat.",
+            },
+            { icon: CirclePause, text: "Billing pauses." },
+            { icon: Undo2, text: "You can restore access by reactivating the company." },
+          ]}
+        />
+      }
+      unavailable="Company status changes are currently unavailable."
       onSave={(active) => setCompanyActive(companyId, active)}
     />
   );
 }
 
-/** What a company's Inactive does, one line each, under "While inactive". */
-function CompanyInactiveNote() {
-  const lines = [
-    {
-      icon: Lock,
-      text: "Projects, tasks, documents and chat are frozen. No one can open or download them, including the customer’s team.",
-    },
-    { icon: CirclePause, text: "Billing is paused." },
-    { icon: Undo2, text: "Nothing is deleted. You can make it active again anytime." },
-  ];
+/** What a status change does, one line each under a heading. */
+function InactiveNote({
+  heading,
+  lines,
+}: {
+  heading: string;
+  lines: { icon: LucideIcon; text: string }[];
+}) {
   return (
     <div className="space-y-3 rounded-xl border border-border bg-muted p-4 text-sm">
-      <p className="text-muted-foreground">While inactive</p>
+      <p className="text-muted-foreground">{heading}</p>
       <ul className="space-y-2.5">
         {lines.map(({ icon: Icon, text }) => (
           <li key={text} className="flex gap-3">
@@ -347,19 +389,33 @@ export function ProjectActiveSwitch({
   return (
     <ActiveSwitch
       name={name}
+      title={`Make “${name}” inactive?`}
       inactive={inactive}
       compact={compact}
-      warning="It moves to the Inactive tab and becomes read-only: its tasks and documents still open, but nothing on it can be changed until you make it active again. Nothing is deleted."
+      warning={
+        <InactiveNote
+          heading="While the project is inactive"
+          lines={[
+            {
+              icon: Lock,
+              text: "The project will move to the Inactive tab and become read-only.",
+            },
+            { icon: Eye, text: "You can still open its tasks and documents." },
+            { icon: Undo2, text: "Reactivate it to make changes." },
+          ]}
+        />
+      }
+      unavailable="Project status changes are currently unavailable."
       onSave={(active) => setProjectActive(projectId, active)}
     />
   );
 }
 
 /**
- * Mark Completed / Reopen on the accounting manager's project page (Nov 15).
+ * Mark complete / Reopen on the accounting manager's project page (Nov 15).
  *
- * Completing asks once — it's the final confirmation, and the customer is told
- * to take a look. Reopening is immediate: it's how the customer's "this isn't
+ * Completing asks once — it's the final confirmation, and the client is told
+ * to take a look. Reopening is immediate: it's how the client's "this isn't
  * done" (asked in chat) gets answered, and it takes nothing away.
  */
 export function ProjectCompletion({
@@ -384,12 +440,19 @@ export function ProjectCompletion({
     try {
       await setProjectStatus(projectId, status);
       toast.success(
-        status === "Completed" ? `${name} is completed.` : `${name} is reopened.`,
+        status === "Completed" ? `${name} was marked complete.` : `${name} was reopened.`,
       );
       setConfirming(false);
       router.refresh();
     } catch (err) {
-      toast.error(failure(err, `${name} couldn't be changed.`));
+      console.error(err);
+      toast.error(
+        err instanceof ApiError && err.status === 404 && err.code !== "PROJECT_NOT_FOUND"
+          ? "Project status changes are currently unavailable."
+          : status === "Completed"
+            ? `We couldn’t complete ${name}. Try again.`
+            : `We couldn’t reopen ${name}. Try again.`,
+      );
     } finally {
       setPending(false);
     }
@@ -406,18 +469,19 @@ export function ProjectCompletion({
 
   return (
     <>
-      <Button onClick={() => setConfirming(true)}>Mark Completed</Button>
+      <Button onClick={() => setConfirming(true)}>Mark complete</Button>
 
       <Dialog open={confirming} onOpenChange={(open) => !pending && setConfirming(open)}>
-        <DialogContent className="sm:max-w-md" showCloseButton={!pending}>
+        {/* Sized like the Make inactive popup: a long name gets room first. */}
+        <DialogContent className="sm:w-fit sm:min-w-md sm:max-w-xl" showCloseButton={!pending}>
           <DialogHeader>
-            <DialogTitle>Mark {name} Completed?</DialogTitle>
+            <DialogTitle>Mark “{name}” complete?</DialogTitle>
           </DialogHeader>
           <Handover
             ready
             from={
               <Side avatar={<Face name={name} />}>
-                <span className="text-sm font-medium">{name}</span>
+                <span className="text-sm font-medium wrap-anywhere">{name}</span>
                 <span className="text-xs text-muted-foreground">{status}</span>
               </Side>
             }
@@ -429,22 +493,29 @@ export function ProjectCompletion({
                   </Settle>
                 }
               >
-                <span className="text-sm font-medium">{name}</span>
+                <span className="text-sm font-medium wrap-anywhere">{name}</span>
                 <span className="text-xs text-success">Completed</span>
               </Side>
             }
           />
-          <DialogDescription className="text-center">
-            It moves to the Completed tab and is locked: no new tasks, uploads
-            or status changes until you reopen it. The customer is asked to have
-            a look.
-          </DialogDescription>
+          <InactiveNote
+            heading="Once the project is complete"
+            lines={[
+              { icon: CircleCheck, text: "The project will move to the Completed tab." },
+              {
+                icon: Undo2,
+                text: "Reopen it to add tasks, upload files, or change statuses.",
+              },
+              { icon: MessageSquare, text: "The client will be asked to review it." },
+            ]}
+          />
           {openTasks > 0 && (
-            <p className="text-center text-sm text-destructive">
-              {openTasks} {openTasks === 1 ? "task is" : "tasks are"} still open.
+            <p className="flex gap-3 rounded-xl bg-destructive/10 p-4 text-sm">
+              <TriangleAlert aria-hidden className="mt-0.5 size-4 shrink-0 text-destructive" />
+              {plural(openTasks, "task")} {openTasks === 1 ? "is" : "are"} still open.
             </p>
           )}
-          <DialogFooter>
+          <DialogFooter className="sm:grid sm:grid-cols-2">
             <Button
               variant="outline"
               autoFocus
@@ -455,7 +526,7 @@ export function ProjectCompletion({
             </Button>
             <Button disabled={pending} onClick={() => save("Completed")}>
               {pending ? <Spinner className="size-4" /> : null}
-              Mark Completed
+              Mark complete
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -531,8 +602,8 @@ function CompanySubject({
   const summary = [
     services === 0
       ? "No active services"
-      : `${services} active service${services === 1 ? "" : "s"}`,
-    billingDate ? `Next billing ${billingDate}` : null,
+      : plural(services, "active service"),
+    billingDate ? `Next billing date: ${billingDate}` : null,
   ]
     .filter(Boolean)
     .join(" · ");
@@ -540,7 +611,9 @@ function CompanySubject({
     <div className="flex items-center gap-3">
       <InitialsAvatar name={name} className="size-11 rounded-xl text-sm" />
       <div className="min-w-0">
-        <p className="truncate font-semibold">{name}</p>
+        <p className="truncate font-semibold" title={name}>
+          {name}
+        </p>
         <p className="text-sm text-muted-foreground">{summary}</p>
       </div>
     </div>
@@ -561,36 +634,34 @@ function CompanyDeleteWarning({
   services: number;
   counts: CompanyCounts | null;
 }) {
-  const tiles: [string, number | undefined][] = [
-    ["Projects", counts?.projects],
-    ["Tasks", counts?.tasks],
-    ["Documents", counts?.documents],
-    ["Chat history", undefined],
+  // "3 projects" once counted, the bare label until then.
+  const tiles = [
+    counts ? plural(counts.projects, "project") : "Projects",
+    counts ? plural(counts.tasks, "task") : "Tasks",
+    counts ? plural(counts.documents, "document") : "Documents",
+    "Chat history",
   ];
   return (
     <>
       <div className="space-y-3 rounded-xl border border-border bg-muted p-4">
         <p>This permanently deletes</p>
         <ul className="grid grid-cols-2 gap-2">
-          {tiles.map(([item, count]) => (
+          {tiles.map((item) => (
             <li
               key={item}
-              className="flex items-baseline gap-2 rounded-lg bg-card px-3 py-2 text-foreground"
+              className="flex items-baseline gap-2 rounded-lg bg-card px-3 py-2 text-foreground tabular-nums"
             >
-              {count === undefined ? null : (
-                <span className="font-semibold tabular-nums">{count}</span>
-              )}
               {item}
             </li>
           ))}
         </ul>
-        {services > 0 ? <p>Active services end and billing stops.</p> : null}
+        {services > 0 ? <p>Active services will end and billing will stop.</p> : null}
       </div>
       <p className="flex gap-3 rounded-xl bg-destructive/10 p-4 text-foreground">
         <TriangleAlert aria-hidden className="mt-0.5 size-4 shrink-0 text-destructive" />
         <span>
-          Everyone loses access, including the accounting manager and
-          specialist. <strong className="font-semibold">This can’t be undone.</strong>
+          Everyone will lose access, including assigned staff.{" "}
+          <strong className="font-semibold">This action can’t be undone.</strong>
         </span>
       </p>
     </>
@@ -694,10 +765,36 @@ function EditProjectDialog({
         ...(values.deadline !== initial.deadline && { deadline: values.deadline }),
       });
       onOpenChange(false);
-      toast.success(`${name} saved.`);
+      toast.success(`Changes to “${name}” were saved.`);
       router.refresh();
     } catch (err) {
-      setError(failure(err, `${project.name} couldn't be saved.`));
+      const code = err instanceof ApiError ? err.code : undefined;
+      if (code === NAME_TAKEN) {
+        form.setError(
+          "name",
+          {
+            message: `This company already has a project named “${name}.” Enter a different name.`,
+          },
+          { shouldFocus: true },
+        );
+      } else if (code === "PROJECT_DEADLINE_CONFLICTS_WITH_TASKS") {
+        const count = (err as ApiError).details?.offendingTaskCount;
+        form.setError(
+          "deadline",
+          {
+            message:
+              typeof count === "number"
+                ? `${plural(count, "task")} ${count === 1 ? "is" : "are"} due after this date. Change ${count === 1 ? "its" : "their"} due date first.`
+                : "Some tasks are due after this date. Change their due dates first.",
+          },
+          { shouldFocus: true },
+        );
+      } else if (err instanceof ApiError && err.status === 404 && err.code !== "PROJECT_NOT_FOUND") {
+        setError("Editing projects is currently unavailable.");
+      } else {
+        console.error(err);
+        setError(`We couldn’t save changes to “${project.name}.” Try again.`);
+      }
     }
   }
 
@@ -714,14 +811,14 @@ function EditProjectDialog({
     >
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>Edit Project</DialogTitle>
+          <DialogTitle>Edit project</DialogTitle>
         </DialogHeader>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} noValidate className="space-y-4">
             <TextField
               control={form.control}
               name="name"
-              label="Project Name"
+              label="Project name"
               icon={FolderKanban}
               required
               autoFocus
@@ -729,13 +826,13 @@ function EditProjectDialog({
             <DateField
               control={form.control}
               name="deadline"
-              label="Deadline"
+              label="Due date"
               icon={CalendarDays}
               required
               min={tomorrow()}
             />
             <FormAlert>{error}</FormAlert>
-            <SubmitButton pending={form.formState.isSubmitting}>Save</SubmitButton>
+            <SubmitButton pending={form.formState.isSubmitting}>Save changes</SubmitButton>
           </form>
         </Form>
       </DialogContent>
@@ -808,6 +905,7 @@ export function ProjectRowActions({
       )}
       <HoldDeleteDialog
         name={project.name}
+        title={`Delete “${project.name}”?`}
         open={dialog === "delete"}
         onOpenChange={close}
         onDelete={() => deleteProject(project.id)}

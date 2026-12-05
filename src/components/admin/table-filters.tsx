@@ -44,6 +44,7 @@ import {
   type Filter,
   type FilterType,
 } from "@/lib/table-filter";
+import { usDate } from "@/lib/dates";
 import { cn } from "@/lib/utils";
 
 /** One filterable column, as the table describes it to the bar. */
@@ -79,7 +80,7 @@ const ICONS: Record<FilterType, LucideIcon> = {
  */
 const FIELD_ICONS: [RegExp, LucideIcon][] = [
   [/owner|created by|uploaded by/, User],
-  [/specialist|manager|member|team|customer/, Users],
+  [/specialist|manager|member|team|customer|client/, Users],
   [/compan/, Building2],
   [/email/, Mail],
   [/role|permission/, BadgeCheck],
@@ -174,7 +175,7 @@ export function FilterChips({
         className="text-muted-foreground"
         onClick={() => commit([])}
       >
-        Clear All
+        Clear all
       </Button>
     </div>
   );
@@ -380,7 +381,7 @@ export function FilterButton({
                   disabled={drafted === 0}
                 >
                   <RotateCcw className="size-3.5" aria-hidden />
-                  Reset All
+                  Reset all
                 </Button>
                 <Button
                   type="button"
@@ -815,8 +816,5 @@ function Chip({
 
 /** `2026-09-30` reads as a date on screen, not as an ISO string. */
 function pretty(value: string): string {
-  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
-  if (!match) return value;
-  const [, year, month, day] = match;
-  return `${Number(month)}/${Number(day)}/${year}`;
+  return /^\d{4}-\d{2}-\d{2}$/.test(value) ? usDate(value) : value;
 }

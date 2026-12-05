@@ -19,7 +19,7 @@ import { countryLabel, formatEin } from "@/lib/company";
 
 const PLAN_COLUMNS: SortableColumn<CompanyPlan>[] = [
   { header: "Service", sortValue: (plan) => plan.service },
-  { header: "Current Plan", sortValue: (plan) => plan.plan ?? "" },
+  { header: "Current plan", sortValue: (plan) => plan.plan ?? "" },
   {
     header: "Amount",
     className: "text-right",
@@ -71,7 +71,7 @@ export default async function ManagerCompanyPage({
   if (company.inactive) {
     return (
       <>
-        <PageHeader title="Company Details" description={company.name} />
+        <PageHeader title="Company details" description={company.name} />
         <FrozenNotice>
           This company is inactive, so nothing under it can be opened until an
           administrator makes it active again.
@@ -82,7 +82,7 @@ export default async function ManagerCompanyPage({
 
   return (
     <>
-      <PageHeader title="Company Details" description={company.name} />
+      <PageHeader title="Company details" description={company.name} />
 
       <div className="grid grid-cols-1 gap-6">
         {company.inactiveSpecialists.length > 0 ? (
@@ -96,9 +96,9 @@ export default async function ManagerCompanyPage({
           </ReassignmentBanner>
         ) : null}
 
-        <DetailSection title="General Information">
-          <DetailRow label="Company Name" value={company.name} />
-          <DetailRow label="Company Email" value={company.email} />
+        <DetailSection title="General information">
+          <DetailRow label="Company name" value={company.name} />
+          <DetailRow label="Company email" value={company.email} />
           <DetailRow label="EIN" value={formatEin(company.enNumber)} />
         </DetailSection>
 
@@ -106,12 +106,12 @@ export default async function ManagerCompanyPage({
           <DetailRow label="Address" value={company.addressLine1} />
           <DetailRow label="City" value={company.city} />
           <DetailRow label="State" value={company.state} />
-          <DetailRow label="ZIP Code" value={company.zip} />
+          <DetailRow label="ZIP code" value={company.zip} />
           <DetailRow label="Country" value={countryLabel(company.country)} />
         </DetailSection>
 
         <section className="rounded-xl border border-border bg-card p-6">
-          <h2 className="mb-4 text-sm font-semibold">Current Plans</h2>
+          <h2 className="mb-4 text-sm font-semibold">Current plans</h2>
           <div className="overflow-hidden rounded-lg border border-border">
             <Table>
               <SortableHeadRow columns={PLAN_COLUMNS} sort={sort} dir={dir} />
@@ -134,7 +134,7 @@ export default async function ManagerCompanyPage({
           </div>
 
           <div className="mt-5 flex flex-wrap items-center gap-3 border-t border-border pt-4">
-            <span className="text-sm text-muted-foreground">Team Members</span>
+            <span className="text-sm text-muted-foreground">Team members</span>
             <AvatarStack people={company.teamMembers} max={6} />
           </div>
         </section>

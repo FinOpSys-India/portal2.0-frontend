@@ -394,11 +394,11 @@ function LogoutButton() {
     <SidebarMenuButton
       onClick={onLogout}
       disabled={pending}
-      tooltip="Log Out"
-      aria-label="Log Out"
+      tooltip="Sign out"
+      aria-label="Sign out"
     >
       <LogOut aria-hidden />
-      <span>{pending ? "Logging out…" : "Log Out"}</span>
+      <span>{pending ? "Signing out…" : "Sign out"}</span>
     </SidebarMenuButton>
   );
 }

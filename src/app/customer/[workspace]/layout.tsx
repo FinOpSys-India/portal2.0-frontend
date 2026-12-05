@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
 
 import { CustomerShell } from "@/components/customer/customer-shell";
@@ -56,6 +56,12 @@ export default async function CustomerLayout({
     api.onboardingStatus().catch(() => null),
     customerApi.serviceGroups(id),
   ]);
+  // Every company Inactive (most often a customer's only one): no switcher,
+  // nothing to open, so sign them out with the reason. LiveRefresh re-runs
+  // this, so a customer already in the portal is caught within a minute.
+  if (workspaces.length && workspaces.every((w) => w.inactive)) {
+    redirect("/login/inactive?reason=company");
+  }
   const workspace = workspaces.find((w) => w.id === id);
 
   // An unknown workspace is a 404, not an empty portal — otherwise a typo in
@@ -71,7 +77,7 @@ export default async function CustomerLayout({
    */
   const body = workspace.inactive ? (
     <div className="grid grid-cols-1 gap-6">
-      <PageHeader title="Company Details" description={workspace.name} />
+      <PageHeader title="Company details" description={workspace.name} />
       <FrozenNotice>
         This company is inactive, so nothing under it can be opened until an
         administrator makes it active again.

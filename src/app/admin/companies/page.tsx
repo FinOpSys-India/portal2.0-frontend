@@ -126,7 +126,7 @@ export default async function CompaniesPage({
       columns={[
         // Columns match 1.0's, including listing team members by name.
         {
-          header: "Company Name",
+          header: "Company name",
           wrap: true,
           // A checklist, like every other place a list is narrowed by company:
           // picking three companies is one filter, where Contains can only ask
@@ -136,7 +136,7 @@ export default async function CompaniesPage({
           cell: (row) => <span className="font-medium">{row.name}</span>,
         },
         {
-          header: "Company Owner",
+          header: "Company owner",
           sortValue: (row) => row.owner,
           /*
            * An Inactive company keeps its owner, grayed so the admin still
@@ -156,14 +156,14 @@ export default async function CompaniesPage({
             ),
         },
         {
-          header: "Active Services",
+          header: "Active services",
           sortValue: (row) => row.activeServices.join(", "),
           filter: "list",
           filterValues: (row) => row.activeServices,
           cell: (row) => <ListCell items={row.activeServices} />,
         },
         {
-          header: "Next Billing Date",
+          header: "Next billing date",
           filter: "date",
           // M/D/YYYY on screen, which as text puts October before February.
           sortValue: (row) => dateKey(row.billingDate),
@@ -192,7 +192,7 @@ export default async function CompaniesPage({
           ),
         },
         {
-          header: "Team Members",
+          header: "Team members",
           // Searched by NAME: the question asked of this column is "which
           // companies is Dana on?", never "which have at least four faces".
           // The cell is an avatar stack, so the names come over separately.
@@ -204,7 +204,7 @@ export default async function CompaniesPage({
           cell: (row) => <AvatarStack people={row.teamMembers} />,
         },
         {
-          header: "Accounting Manager",
+          header: "Accounting manager",
           filter: "enum",
           sortValue: (row) => row.accountingManager ?? "",
           /*

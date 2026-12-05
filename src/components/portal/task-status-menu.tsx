@@ -33,6 +33,50 @@ import {
 } from "@/lib/schemas";
 import { specialistApi } from "@/lib/specialist";
 
+/** Each review move's copy: popup title and body, its toast, and its fallback. */
+const REVIEW: Record<
+  string,
+  { title: string; body: (name: string) => string; done: (name: string) => string; failed: (name: string) => string }
+> = {
+  Approve: {
+    title: "Approve task",
+    body: (n) => `“${n}” will move to Completed. You can add a note for the specialist.`,
+    done: (n) => `“${n}” was marked complete.`,
+    failed: (n) => `We couldn’t approve “${n}.” Try again.`,
+  },
+  "Send back": {
+    title: "Send task back for changes",
+    body: (n) => `“${n}” will return to In progress. Tell the specialist what needs to change.`,
+    done: (n) => `“${n}” is back in progress.`,
+    failed: (n) => `We couldn’t send “${n}” back. Try again.`,
+  },
+  Reopen: {
+    title: "Reopen task",
+    body: (n) => `“${n}” will return to In progress. Tell the specialist what needs to change.`,
+    done: (n) => `“${n}” is back in progress.`,
+    failed: (n) => `We couldn’t reopen “${n}.” Try again.`,
+  },
+};
+
+/**
+ * The message catalog's wording (42.1, 43.1) for the refusals a plain move can
+ * meet in projectTaskService's transition check; anything else gets the
+ * move's fallback rather than the server's own text.
+ */
+function moveFailure(err: unknown, to: TaskStatus): string {
+  const review = to === "In review";
+  if (err instanceof ApiError) {
+    if (err.code === "TASK_STATUS_UNCHANGED") return `This task is already marked ${to}.`;
+    if (review && err.code === "TASK_STATUS_NOT_ALLOWED") {
+      return "Move the task to In progress before sending it for review.";
+    }
+  }
+  console.error(err);
+  return review
+    ? "We couldn’t send the task for review. Try again."
+    : "We couldn’t move the task. Try again.";
+}
+
 /**
  * The status badge, clickable when the reader has a move to make — moving a
  * task on is the one thing this screen exists to do.
@@ -80,9 +124,7 @@ export function TaskStatusMenu({
       // A badge is not a form — there is nowhere in this menu to put a
       // message, so a failed move used to leave the old status on screen and
       // say nothing, which reads as a click that did not register.
-      toast.error(
-        err instanceof Error ? err.message : "Couldn't move that task. Try again.",
-      );
+      toast.error(moveFailure(err, to));
     } finally {
       setPending(false);
     }
@@ -123,11 +165,7 @@ export function TaskStatusMenu({
           onClose={() => setAsking(null)}
           onSave={async (note) => {
             await save(asking.to, note || undefined);
-            toast.success(
-              asking.to === "Completed"
-                ? `${name} is completed.`
-                : `${name} is back in progress.`,
-            );
+            toast.success(REVIEW[asking.label].done(name));
             router.refresh();
           }}
           returnFocus={() => trigger.current?.focus()}
@@ -155,6 +193,7 @@ function ReviewDialog({
   returnFocus: () => void;
 }) {
   const required = move.note === "required";
+  const copy = REVIEW[move.label];
   const [error, setError] = React.useState<string | null>(null);
 
   const form = useForm<ReviewNoteValues>({
@@ -171,15 +210,8 @@ function ReviewDialog({
       await onSave(note);
       onClose();
     } catch (err) {
-      if (err instanceof ApiError && err.fields?.note) {
-        form.setError("note", { message: err.fields.note }, { shouldFocus: true });
-      } else {
-        setError(
-          err instanceof Error && err.message
-            ? err.message
-            : `${name} couldn't be moved.`,
-        );
-      }
+      console.error(err);
+      setError(copy.failed(name));
     }
   }
 
@@ -195,23 +227,27 @@ function ReviewDialog({
         }}
       >
         <DialogHeader>
-          <DialogTitle>{move.label} Task</DialogTitle>
-          <DialogDescription>
-            {required
-              ? `${name} goes back to In progress. Tell the specialist what needs to change.`
-              : `${name} moves to Completed. A note for the specialist is optional.`}
-          </DialogDescription>
+          <DialogTitle>{copy.title}</DialogTitle>
+          <DialogDescription className="wrap-anywhere">{copy.body(name)}</DialogDescription>
         </DialogHeader>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} noValidate className="space-y-4">
-            <TextareaField
-              control={form.control}
-              name="note"
-              label={required ? "Note" : "Note (optional)"}
-              required={required}
-              maxLength={2000}
-              autoFocus
-            />
+            <div className="space-y-1.5">
+              <TextareaField
+                control={form.control}
+                name="note"
+                // The label says which; no asterisk on top of "(required)".
+                label={required ? "Note (required)" : "Note (optional)"}
+                maxLength={2000}
+                aria-required={required}
+                autoFocus
+              />
+              {/* Not linked by aria-describedby: TextareaField owns that
+                  attribute for its error. The cap is enforced by maxLength. */}
+              <p className="text-xs text-muted-foreground">
+                Up to 2,000 characters
+              </p>
+            </div>
             <FormAlert>{error}</FormAlert>
             <SubmitButton pending={submitting}>{move.label}</SubmitButton>
           </form>
@@ -233,7 +269,7 @@ export function ReviewNoteRow({
   if (!review) return null;
   return (
     <div>
-      <dt className="text-sm text-muted-foreground">Review Note</dt>
+      <dt className="text-sm text-muted-foreground">Review note</dt>
       <dd className="mt-0.5 text-sm whitespace-pre-line wrap-anywhere">
         {review.note}
       </dd>

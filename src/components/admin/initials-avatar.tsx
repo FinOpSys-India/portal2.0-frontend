@@ -8,10 +8,15 @@ import { cn } from "@/lib/utils";
  * First letter of the first word plus first letter of the last word, so
  * "Priya Nair" gives PN and a middle name does not steal the second slot.
  * Single-word names fall back to their first two letters rather than showing
- * one lonely character.
+ * one lonely character. The " (inactive)" `personName` appends is not part of
+ * the name: "AR Specialist (inactive)" is AS, not A(.
  */
 export function initialsOf(name: string): string {
-  const words = name.trim().split(/\s+/).filter(Boolean);
+  const words = name
+    .replace(/\s*\(inactive\)$/i, "")
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean);
 
   if (words.length === 0) return "?";
   if (words.length === 1) return words[0].slice(0, 2).toUpperCase();

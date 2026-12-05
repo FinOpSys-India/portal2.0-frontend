@@ -31,8 +31,10 @@ import {
   type OfferService,
 } from "@/lib/admin";
 import type { PlanCatalog } from "@/lib/billing";
+import { ApiError } from "@/lib/http";
 import { formatMoney, payrollTotal } from "@/lib/plans";
-import { usDate } from "@/lib/portal";
+import { longDate } from "@/lib/dates";
+import { money } from "@/lib/portal";
 import { cn } from "@/lib/utils";
 
 /** Picked from the plan list when the agreed price is none of the catalog's. */
@@ -85,7 +87,7 @@ const schema = z
             ctx.addIssue({
               code: "custom",
               path: ["lines", key, field],
-              message: "Enter a whole number, 0 or more.",
+              message: "Enter a whole number of 0 or more.",
             });
           }
         }
@@ -106,13 +108,39 @@ const schema = z
         ctx.addIssue({
           code: "custom",
           path: ["lines", key, "amount"],
-          message: "Enter an amount in dollars, like 249 or 249.50.",
+          message: "Enter a dollar amount, such as 249.00 or 249.50.",
         });
       }
     }
   });
 
 type Values = z.infer<typeof schema>;
+
+/**
+ * The message catalog's wording for the refusals `POST /custom-offers` can
+ * name (customOfferService.js); anything else gets the fallback rather than
+ * the server's own text.
+ */
+function offerFailure(err: unknown): string {
+  if (err instanceof ApiError) {
+    switch (err.code) {
+      case "SUBSCRIPTION_ALREADY_ACTIVE":
+        return "This company already has an active subscription.";
+      case "COMPANY_EMAIL_MISSING":
+        return "Add a billing email address for this company before sending an offer.";
+      case "PREVIOUS_OFFER_PAID":
+        return "The company already paid for its previous offer.";
+      case "PREVIOUS_OFFER_NOT_CLOSED":
+        return "We couldn’t close the previous payment link. Try again.";
+      case "AMOUNT_NOT_IN_STRIPE": {
+        const service = SERVICES.find((s) => s.key === err.details?.service);
+        if (service) return `Select an existing Stripe price for ${service.label}.`;
+      }
+    }
+  }
+  console.error(err);
+  return "We couldn’t create the offer. Try again.";
+}
 
 /** The services sold as catalog plans, which get a plan list before an amount. */
 function planned(key: OfferService): key is "bookkeeping" | "taxes" {
@@ -218,7 +246,7 @@ export function CustomOffer({
     try {
       setSent(await adminApi.createCustomOffer(values.companyId, items));
     } catch (err) {
-      setFailure(err instanceof Error ? err.message : "Couldn't create the offer. Try again.");
+      setFailure(offerFailure(err));
     }
   }
 
@@ -245,13 +273,15 @@ export function CustomOffer({
       <DialogTrigger asChild>
         <Button size={size} variant={size === "sm" ? "outline" : "default"}>
           <Plus className="size-4" aria-hidden />
-          Create Custom Offer
+          Create custom offer
         </Button>
       </DialogTrigger>
 
       <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-3xl">
         <DialogHeader>
-          <DialogTitle>{sent ? "Custom Offer Sent" : "Create Custom Offer"}</DialogTitle>
+          <DialogTitle>
+            {sent ? (sent.emailed ? "Custom offer sent" : "Custom offer created") : "Create a custom offer"}
+          </DialogTitle>
         </DialogHeader>
 
         {sent ? (
@@ -262,8 +292,8 @@ export function CustomOffer({
               {companies.length === 0 ? (
                 // The picker would only say "No matches." with no reason.
                 <p role="status" className="rounded-lg border border-border bg-muted px-3 py-2 text-sm text-muted-foreground">
-                  No new companies right now. Custom offers are for companies that
-                  haven’t subscribed yet.
+                  There are no eligible companies. You can create custom offers for
+                  companies that haven’t subscribed yet.
                 </p>
               ) : null}
               <SearchSelectField
@@ -273,7 +303,7 @@ export function CustomOffer({
                 icon={Building2}
                 required
                 placeholder="Select a company"
-                searchPlaceholder="Search by company or customer name"
+                searchPlaceholder="Search by company or client name"
                 disabled={Boolean(companyId)}
                 options={companies.map((c) => ({
                   value: c.id,
@@ -324,7 +354,7 @@ export function CustomOffer({
                                 <TextField
                                   control={form.control}
                                   name={`lines.${key}.employees`}
-                                  label="W-2 Employees"
+                                  label="W-2 employees"
                                   icon={Users}
                                   required
                                   inputMode="numeric"
@@ -332,7 +362,7 @@ export function CustomOffer({
                                 <TextField
                                   control={form.control}
                                   name={`lines.${key}.contractors`}
-                                  label="1099 Contractors"
+                                  label="1099 contractors"
                                   icon={Users}
                                   required
                                   inputMode="numeric"
@@ -350,7 +380,7 @@ export function CustomOffer({
                                     options={[
                                       ...plans[key].map((t) => ({
                                         value: t.optionId,
-                                        label: `${t.name} · ${formatMoney(t.priceMinor)}`,
+                                        label: `${t.name}, ${formatMoney(t.priceMinor)} per month`,
                                       })),
                                       { value: CUSTOM, label: "Custom amount" },
                                     ]}
@@ -360,11 +390,11 @@ export function CustomOffer({
                                   <TextField
                                     control={form.control}
                                     name={`lines.${key}.amount`}
-                                    label="Amount per Month"
+                                    label="Monthly amount"
                                     icon={DollarSign}
                                     required
                                     inputMode="decimal"
-                                    placeholder="249"
+                                    placeholder="249.00"
                                   />
                                 ) : null}
                               </>
@@ -388,14 +418,14 @@ export function CustomOffer({
 
               {picked.length > 0 ? (
                 <p className="flex items-baseline justify-between border-t border-border pt-3 text-sm">
-                  <span className="text-muted-foreground">Monthly Total</span>
+                  <span className="text-muted-foreground">Monthly total</span>
                   <span className="text-base font-semibold tabular-nums">{formatMoney(total)}</span>
                 </p>
               ) : null}
 
               <FormAlert>{failure}</FormAlert>
 
-              <SubmitButton pending={form.formState.isSubmitting}>Generate Link</SubmitButton>
+              <SubmitButton pending={form.formState.isSubmitting}>Generate payment link</SubmitButton>
             </form>
           </Form>
         )}
@@ -423,9 +453,10 @@ function Sent({
         <ul className="space-y-1.5">
           {offer.items.map((item, i) => (
             <li key={i} className="flex items-baseline justify-between gap-4">
-              <span>{item.name}</span>
+              {/* The form's own name: the backend calls taxes "Tax". */}
+              <span>{SERVICES.find((s) => s.key === item.service)?.label ?? item.name}</span>
               <span className="shrink-0 tabular-nums">
-                ${item.amount}
+                {money(item.amountMinor, offer.currency)}
                 <span className="text-muted-foreground"> per {item.interval}</span>
               </span>
             </li>
@@ -433,15 +464,15 @@ function Sent({
         </ul>
         {offer.emailed ? (
           <p>
-            Emailed to <span className="font-medium">{offer.emailedTo.join(", ")}</span>.
+            Offer emailed to <span className="font-medium">{offer.emailedTo.join(", ")}</span>.
           </p>
         ) : (
           <p className="text-destructive">
-            The offer was created, but the email couldn’t be sent. Share the link below.
+            We created the offer but couldn’t send the email. Share the payment link below.
           </p>
         )}
         {offer.expiresAt ? (
-          <p className="text-muted-foreground">Link expires {usDate(offer.expiresAt)}.</p>
+          <p className="text-muted-foreground">This link expires on {longDate(offer.expiresAt)}.</p>
         ) : null}
       </div>
 

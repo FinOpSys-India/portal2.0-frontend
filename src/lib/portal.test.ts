@@ -21,7 +21,6 @@ import {
   teamPeople,
   toAddressFields,
   toAddressPayload,
-  documentsMessage,
   parseProjectTab,
   projectTab,
   parseServiceTab,
@@ -122,13 +121,13 @@ assert.equal(mapped.specialist, "Nadia Haddad");
 assert.equal(mapped.progress, 40);
 // M/D/YYYY on screen, everywhere — a date-only deadline built local, an instant
 // through the same `usDate` as every other timestamp.
-assert.equal(mapped.deadline, "9/30/2026");
+assert.equal(mapped.deadline, "09/30/2026");
 assert.equal(mapped.createdOn, usDate(project.createdAt));
 // Only the creator may delete a project (Sir, Q2), so the page compares this
 // to the viewer's id. A creator whose account is gone owns nothing.
 assert.equal(mapped.creatorId, "7");
 assert.equal(toManagedProject({ ...project, createdBy: null }).creatorId, null);
-assert.equal(usDate("2026-09-30"), "9/30/2026");
+assert.equal(usDate("2026-09-30"), "09/30/2026");
 
 // An unstaffed line stays null so the column can say so, rather than "".
 assert.equal(toManagedProject({ ...project, specialist: null }).specialist, null);
@@ -157,7 +156,7 @@ assert.deepEqual(toProjectTask(task), {
   name: "Reconcile July",
   description: "Match the bank feed against the ledger.",
   status: "Not started",
-  deadline: "8/15/2026",
+  deadline: "08/15/2026",
   reviewNote: null,
 });
 
@@ -192,7 +191,7 @@ const moves = (from: "manager" | "specialist", status: Parameters<typeof taskMov
 assert.deepEqual(moves("specialist", "Not started"), ["In progress>In progress"]);
 assert.deepEqual(moves("specialist", "In progress"), [
   "Not started>Not started",
-  "Send for Review>In review",
+  "Send for review>In review",
 ]);
 assert.deepEqual(moves("specialist", "In review"), []);
 assert.deepEqual(moves("specialist", "Completed"), []);
@@ -200,7 +199,7 @@ assert.deepEqual(moves("manager", "Not started"), ["In progress>In progress"]);
 assert.deepEqual(moves("manager", "In progress"), ["Not started>Not started"]);
 assert.deepEqual(moves("manager", "In review"), [
   "Approve>Completed:optional",
-  "Send Back>In progress:required",
+  "Send back>In progress:required",
 ]);
 assert.deepEqual(moves("manager", "Completed"), ["Reopen>In progress:required"]);
 
@@ -405,8 +404,11 @@ assert.deepEqual(toAddressFields(null), {
 
 // Minor units throughout the API. Dividing by 100 in a template would print
 // "$2.49" for a $249 plan.
-assert.equal(money(24900, "USD"), "$249");
+assert.equal(money(24900, "USD"), "$249.00");
 assert.equal(money(12550, "USD"), "$125.50");
+assert.equal(money(124950, "USD"), "$1,249.50");
+// Any other currency by its code, not a symbol several currencies share.
+assert.match(money(124950, "INR"), /^INR\s1,249\.50$/);
 
 /* ------------------------------------------------------------------ plans -- */
 
@@ -439,7 +441,7 @@ assert.deepEqual(
       },
     ],
   }),
-  [{ service: "Bookkeeping", plan: "Standard", amount: "$249/month" }],
+  [{ service: "Bookkeeping", plan: "Standard", amount: "$249.00/month" }],
 );
 
 // No subscription at all is a real state, and an empty table is the honest one.
@@ -617,19 +619,6 @@ assert.deepEqual(
     { id: "4", projectId: "99", service: null },
     { id: "5", projectId: "30", service: null },
   ],
-);
-
-/* ------------------------------------------------------ documentsMessage -- */
-
-assert.equal(documentsMessage("deleted", ["Q3.pdf"], []), "Q3.pdf deleted.");
-assert.equal(documentsMessage("deleted", ["a", "b", "c"], []), "3 documents deleted.");
-assert.equal(
-  documentsMessage("deleted", ["a", "b"], ["W-2.pdf"]),
-  "2 documents deleted. 1 document couldn't be deleted: W-2.pdf.",
-);
-assert.equal(
-  documentsMessage("archived", [], ["a", "b", "c", "d"]),
-  "4 documents couldn't be archived.",
 );
 
 /* -------------------------------------------------------- project tabs -- */

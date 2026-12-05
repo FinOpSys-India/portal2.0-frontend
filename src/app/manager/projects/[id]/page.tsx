@@ -79,7 +79,7 @@ export default async function ManagerProjectPage({
   if (companyInactive) {
     return (
       <>
-        <PageHeader title="Project Details" description={project.name} />
+        <PageHeader title="Project details" description={project.name} />
         <FrozenProject />
       </>
     );
@@ -103,7 +103,7 @@ export default async function ManagerProjectPage({
       {/* No Assign control: the specialist follows the company's staffing for
           this project's service line, set on the Companies screen. */}
       <PageHeader
-        title="Project Details"
+        title="Project details"
         description={project.name}
         action={
           <div className="flex flex-wrap items-center gap-2">
@@ -169,10 +169,10 @@ export default async function ManagerProjectPage({
             />
           </section>
 
-          <DetailSection title="General Information">
-            <DetailRow label="Created On" value={project.createdOn} />
+          <DetailSection title="General information">
+            <DetailRow label="Created on" value={project.createdOn} />
             <DetailRow
-              label="Deadline"
+              label="Due date"
               value={
                 <ProjectDeadline
                   deadline={project.deadline}
@@ -185,8 +185,8 @@ export default async function ManagerProjectPage({
               label="Specialist"
               value={project.specialist ?? "Unassigned"}
             />
-            <DetailRow label="Company Name" value={project.company} />
-            <DetailRow label="Created By" value={project.createdBy} />
+            <DetailRow label="Company name" value={project.company} />
+            <DetailRow label="Created by" value={project.createdBy} />
           </DetailSection>
 
         </div>

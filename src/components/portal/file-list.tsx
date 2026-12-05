@@ -56,7 +56,7 @@ export interface FileRow {
  */
 export const fileColumns = (viewer: string): Column<FileRow>[] => [
   {
-    header: "Document Name",
+    header: "Document name",
     wrap: true,
     // A floor, or a name that may break anywhere is squeezed to a letter a line.
     className: "min-w-48",
@@ -83,7 +83,7 @@ export const fileColumns = (viewer: string): Column<FileRow>[] => [
     ),
   },
   {
-    header: "Project Name",
+    header: "Project name",
     wrap: true,
     // A finite list on any real company, so it filters as a checklist.
     filter: "enum",
@@ -101,14 +101,14 @@ export const fileColumns = (viewer: string): Column<FileRow>[] => [
       row.service ?? <span className="text-muted-foreground">—</span>,
   },
   {
-    header: "Uploaded By",
+    header: "Uploaded by",
     sortValue: (row) => row.owner,
     cell: (row) => (
       <PersonCell name={row.owner} avatarUrl={row.ownerAvatarUrl} />
     ),
   },
   {
-    header: "Upload Date",
+    header: "Upload date",
     filter: "date",
     sortValue: (row) => dateKey(row.uploadedAt),
     cell: (row) => (
@@ -135,7 +135,7 @@ export const fileColumns = (viewer: string): Column<FileRow>[] => [
 export const archiveColumns = (viewer: string): Column<FileRow>[] => [
   ...fileColumns(viewer).slice(0, -1),
   {
-    header: "Archived On",
+    header: "Archived on",
     filter: "date",
     sortValue: (row) => dateKey(row.archivedAt),
     cell: (row) => (

@@ -95,6 +95,9 @@ export function toContact(c: BackendContact): ChatContact {
     avatarUrl: personAvatarUrl(c),
     email: c.email,
     roleLabel:
+      // chatService names a client teammate "Team" and falls back to
+      // "Customer"; the portal says "Team member" and "Client".
+      ({ Team: "Team member", Customer: "Client" } as Record<string, string>)[c.roleLabel ?? ""] ??
       c.roleLabel ??
       c.specializations.map((s) => s.specializationName).filter(Boolean).join(", "),
     conversationId: c.conversationId === null ? null : String(c.conversationId),
@@ -105,6 +108,50 @@ export function toContact(c: BackendContact): ChatContact {
     // only be unsendable one way: switched off.
     readOnly: isInactive(c) ? cannotSendText("PARTICIPANT_INACTIVE") : null,
   };
+}
+
+/** One `GET /chat/conversations` row as an inbox row, keyed on the other side. */
+export function toThreadRow(
+  row: BackendConversation,
+  roleLabel: string,
+): ChatContact {
+  return {
+    userId: row.counterpart?.id ?? row.counterpart?.userId ?? row.id,
+    name: personName(row.counterpart),
+    avatarUrl: personAvatarUrl(row.counterpart),
+    email: row.counterpart?.email ?? null,
+    roleLabel,
+    conversationId: String(row.id),
+    lastMessage: previewText(row.lastMessage?.body ?? ""),
+    lastMessageAt: row.lastMessageAt ?? "",
+    unread: row.unreadCount ?? 0,
+    readOnly:
+      row.canSend === false ? cannotSendText(row.cannotSendReason) : null,
+  };
+}
+
+/**
+ * The manager's roster, plus the closed threads it no longer lists.
+ *
+ * The contact lists only name ACTIVE, staffed people, so a specialist made
+ * Inactive or taken off the company dropped out of the inbox with their whole
+ * history. Their thread still comes back from `GET /chat/conversations`, marked
+ * unsendable; it goes at the bottom, Inactive and read-only, as on the
+ * customer's and specialist's side. Only threads the server refuses to send
+ * on: someone off the roster who could still be messaged stays out, as before.
+ */
+export function withClosedThreads(
+  contacts: ChatContact[],
+  conversations: BackendConversation[],
+  kind: "customer" | "specialist",
+): ChatContact[] {
+  const listed = new Set(contacts.map((c) => c.userId));
+  const closed = conversations
+    .filter((row) => row.participantKind === kind.toUpperCase())
+    // An empty label falls back to the inbox's own ("Specialist" / "Client").
+    .map((row) => toThreadRow(row, ""))
+    .filter((row) => row.readOnly && !listed.has(row.userId));
+  return [...contacts, ...closed];
 }
 
 /* --------------------------------------------------------------- unread -- */
@@ -186,10 +233,20 @@ export const chatApi = {
     kind: "customer" | "specialist",
   ): Promise<ChatContact[]> {
     const scope = `companyId=${encodeURIComponent(companyId)}`;
-    const data = await get<{ contacts: BackendContact[] }>(
-      `/chat/contacts/${kind === "specialist" ? "specialists" : "customers"}?${scope}`,
+    const [data, history] = await Promise.all([
+      get<{ contacts: BackendContact[] }>(
+        `/chat/contacts/${kind === "specialist" ? "specialists" : "customers"}?${scope}`,
+      ),
+      // Only for the closed threads below; the roster stands without them.
+      get<{ conversations: BackendConversation[] }>(
+        `/chat/conversations?${scope}`,
+      ).catch(() => ({ conversations: [] as BackendConversation[] })),
+    ]);
+    return withClosedThreads(
+      data.contacts.map(toContact),
+      history.conversations,
+      kind,
     );
-    return data.contacts.map(toContact);
   },
 
   /**
@@ -205,19 +262,7 @@ export const chatApi = {
       `/chat/conversations?companyId=${encodeURIComponent(companyId)}`,
     );
     return data.conversations
-      .map((row) => ({
-        userId: row.counterpart?.id ?? row.counterpart?.userId ?? row.id,
-        name: personName(row.counterpart),
-        avatarUrl: personAvatarUrl(row.counterpart),
-        email: row.counterpart?.email ?? null,
-        roleLabel: "Accounting Manager",
-        conversationId: String(row.id),
-        lastMessage: previewText(row.lastMessage?.body ?? ""),
-        lastMessageAt: row.lastMessageAt ?? "",
-        unread: row.unreadCount ?? 0,
-        readOnly:
-          row.canSend === false ? cannotSendText(row.cannotSendReason) : null,
-      }))
+      .map((row) => toThreadRow(row, "Accounting manager"))
       // Stable, so each half keeps the server's newest-first order.
       .sort((a, b) => Number(!!a.readOnly) - Number(!!b.readOnly));
   },

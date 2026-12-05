@@ -39,7 +39,7 @@ export default async function CustomerConnectPage({
     <section className="rounded-xl border border-border bg-card px-6 py-10">
       <div className="mx-auto max-w-xl text-center">
         <h1 className="text-2xl font-bold tracking-tight">
-          Connect with Your Accounting Manager
+          Connect with your accounting manager
         </h1>
         <p className="mt-2 text-sm text-muted-foreground">
           Chat with your accounting manager for support, updates, and
@@ -53,7 +53,7 @@ export default async function CustomerConnectPage({
           // Named only when the company has one staffed; `personName` answers
           // "" otherwise, and "Chat with" trailing into nothing reads as a bug.
           label={`Chat with ${manager.name || "your accounting manager"}`}
-          action="Start Chat"
+          action="Start chat"
           href={`/customer/${workspace}/connect/chat`}
           unread={unread}
         />

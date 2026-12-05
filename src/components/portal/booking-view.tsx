@@ -28,11 +28,14 @@ import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/components/ui/toast";
 import { ApiError } from "@/lib/http";
 import {
+  formatClock,
   formatWhen,
   zoneLongName,
+  zoneName,
   meetingNote,
   meetingStart,
   meetingsApi,
+  meetingsOff,
   noteTarget,
   type Meeting,
   type MicrosoftStatus,
@@ -75,20 +78,7 @@ type Props =
 
 const FIELD_ORDER = ["participantEmail", "title", "description", "durationMinutes", "date", "time"];
 
-/** The API's field names onto this form's. */
-const API_FIELD: Record<string, string> = {
-  startAt: "time",
-  participantEmail: "participantEmail",
-  title: "title",
-  description: "description",
-  durationMinutes: "durationMinutes",
-};
-
 const ymd = (d: Date) => format(d, "yyyy-MM-dd");
-
-function clock(iso: string, timeZone: string) {
-  return new Intl.DateTimeFormat("en-US", { timeZone, hour: "numeric", minute: "2-digit" }).format(new Date(iso));
-}
 
 /** HH:mm in the reader's own zone, for a slot the manager picks. */
 function localTime(iso: string) {
@@ -102,7 +92,7 @@ function localTime(iso: string) {
  * (Siddharth, Nov 22: "full view", after Calendly).
  *
  * The customer only ever picks from the manager's free times; the API refuses
- * anything else. The manager may pick any hour — "Other Time" — and the API
+ * anything else. The manager may pick any hour — "Other time" — and the API
  * refuses only a clash.
  */
 export function BookingView(props: Props) {
@@ -257,29 +247,47 @@ export function BookingView(props: Props) {
       }
 
       const viewer = schedule ? "manager" : "customer";
-      await meetingsApi
+      // The note is this screen's own send (the backend posts nothing to chat).
+      const noted = await meetingsApi
         .sendNote(noteTarget(created, viewer), meetingNote(created, schedule ? "scheduled" : "requested", timeZone))
-        .catch(() => toast.error("The meeting is saved, but the chat note wasn't sent."));
-      toast.success(schedule ? "Meeting scheduled." : "Request sent.");
+        .then(
+          () => true,
+          (err) => {
+            console.error(err);
+            return false;
+          },
+        );
+      if (noted) toast.success(schedule ? "Meeting scheduled." : "Meeting request sent.");
+      else
+        toast.error(
+          schedule
+            ? "We scheduled the meeting but couldn’t send the chat notification."
+            : "We saved your meeting request but couldn’t send the chat notification.",
+        );
       router.push(backHref);
     } catch (err) {
+      const fallback = schedule
+        ? "We couldn’t schedule the meeting. Try again."
+        : "We couldn’t send your meeting request. Try again.";
       if (!(err instanceof ApiError)) {
-        fail({}, "That didn’t go through. Try again.");
+        console.error(err);
+        fail({}, fallback);
       } else if (err.code === "SLOT_UNAVAILABLE") {
         setSlot(null);
         setRetry((n) => n + 1);
-        fail({ time: "That time was just taken. Pick another time." });
+        fail({ time: "That time is no longer available. Select another time." });
+      } else if (err.code === "NOT_ENOUGH_NOTICE") {
+        setSlot(null);
+        fail({ time: "Select a time at least 24 hours from now." });
       } else if (err.code === "MICROSOFT_NOT_CONNECTED" || err.code === "MICROSOFT_RECONNECT_REQUIRED") {
-        fail({}, "Connect your Microsoft account on the Meetings page first.");
-      } else if (err.status === 404) {
-        fail({}, "Meetings aren’t available yet. Try again once the server supports them.");
+        fail({}, "Connect your Microsoft account from the Meetings page before scheduling.");
+      } else if (meetingsOff(err)) {
+        fail({}, schedule ? "Meeting scheduling is currently unavailable." : "Meeting actions are currently unavailable.");
       } else {
-        const found: Errors = {};
-        for (const [key, message] of Object.entries(err.fields ?? {})) {
-          const mine = API_FIELD[key];
-          if (mine) found[mine] = message;
-        }
-        fail(found, Object.keys(found).length ? undefined : err.message);
+        // The server's field text is written for logs ("Must be in the
+        // future."); the form's own checks name fields in the catalog's words.
+        console.error(err);
+        fail({}, fallback);
       }
     } finally {
       setBusy(false);
@@ -301,13 +309,13 @@ export function BookingView(props: Props) {
 
   const today = startOfToday();
   const durations = schedule ? [15, 30, 45, 60] : [30, 60];
-  const chosen = schedule ? (time ? format(new Date(`2000-01-01T${time}`), "h:mm a") : "") : slot ? clock(slot.startAt, timeZone) : "";
+  const chosen = schedule ? (time ? format(new Date(`2000-01-01T${time}`), "h:mm a") : "") : slot ? formatClock(slot.startAt, timeZone) : "";
   const other = schedule ? person?.name : props.manager.name;
   const withWhom = other ? ` · with ${other}` : "";
   const summary = slot
     ? `${formatWhen(slot.startAt, slot.endAt, timeZone)}${withWhom}`
     : date && chosen
-      ? `${format(date, "EEE, MMM d, yyyy")} · ${chosen} · ${duration} min${withWhom}`
+      ? `${format(date, "EEE, MMM d, yyyy")} · ${chosen} ${zoneName(date, timeZone)} · ${duration} min${withWhom}`
       : date
         ? `Pick a time on ${format(date, "EEE, MMM d")}`
         : "Pick a day, then a time";
@@ -335,7 +343,7 @@ export function BookingView(props: Props) {
               <InitialsAvatar name={props.manager.name} />
               <div className="grid">
                 <span className="text-sm font-semibold">{props.manager.name}</span>
-                <span className="text-xs text-muted-foreground">Accounting Manager</span>
+                <span className="text-xs text-muted-foreground">Accounting manager</span>
               </div>
             </div>
           )}
@@ -344,7 +352,7 @@ export function BookingView(props: Props) {
             <ul className="grid gap-2 text-sm text-muted-foreground">
               <li className="flex gap-2">
                 <Video className="mt-0.5 size-4 shrink-0" aria-hidden />
-                The Teams link arrives once {props.manager.name} accepts.
+                The Teams link arrives once {props.manager.name || "your accounting manager"} accepts.
               </li>
               <li className="flex gap-2">
                 <Globe className="mt-0.5 size-4 shrink-0" aria-hidden />
@@ -456,13 +464,13 @@ export function BookingView(props: Props) {
                 <Video className="size-4" aria-hidden />
                 <AlertDescription>
                   {props.microsoft?.configured === false
-                    ? "Teams isn’t set up on this server yet, so meetings can’t be scheduled."
-                    : "Meetings are Teams meetings on your calendar. Connect your Microsoft account first."}
+                    ? "Microsoft Teams scheduling is currently unavailable."
+                    : "Connect your Microsoft account to schedule Teams meetings."}
                   {props.microsoft?.configured === false ? null : (
                     <>
                       {" "}
                       <Link href="/manager/meetings" className="font-medium underline underline-offset-2">
-                        Connect Microsoft
+                        Connect Microsoft account
                       </Link>
                     </>
                   )}
@@ -475,7 +483,7 @@ export function BookingView(props: Props) {
         {/* Day */}
         <section aria-labelledby="booking-day" className="flex min-w-0 flex-[2_1_22rem] flex-col gap-3 border-border p-6 lg:border-r">
           <h2 id="booking-day" tabIndex={-1} className="text-base font-semibold focus-visible:outline-none">
-            Select a Date
+            Select a date
           </h2>
           <Calendar
             id="booking-date"
@@ -507,9 +515,10 @@ export function BookingView(props: Props) {
           ) : slotsState === "closed" ? (
             <Alert>
               <AlertDescription>
-                Your accounting manager hasn’t opened their calendar for booking yet.{" "}
+                Your accounting manager hasn’t made their calendar available for booking. Send them a message
+                to arrange a meeting.{" "}
                 <Link href={`/customer/${companyId}/connect/chat`} className="font-medium underline underline-offset-2">
-                  Message them in chat
+                  Message your accounting manager
                 </Link>
               </AlertDescription>
             </Alert>
@@ -539,7 +548,7 @@ export function BookingView(props: Props) {
                       on ? "bg-primary text-primary-foreground" : "bg-card text-primary hover:bg-primary/5",
                     )}
                   >
-                    {clock(s.startAt, timeZone)}
+                    {formatClock(s.startAt, timeZone)}
                   </button>
                 );
               })}
@@ -548,7 +557,7 @@ export function BookingView(props: Props) {
 
           {schedule ? (
             <div className="mt-2 grid gap-2">
-              <Label htmlFor="booking-time">{slots?.length ? "Other Time" : "Time"}</Label>
+              <Label htmlFor="booking-time">{slots?.length ? "Other time" : "Time"}</Label>
               <Input
                 id="booking-time"
                 type="time"
@@ -581,7 +590,7 @@ export function BookingView(props: Props) {
           {/* No Microsoft, no Teams meeting to create: nothing to schedule yet. */}
           <Button type="submit" disabled={busy || (schedule && !teamsReady)}>
             {busy ? <Spinner /> : null}
-            {schedule ? "Schedule" : "Send Request"}
+            {schedule ? "Schedule" : "Send request"}
           </Button>
         </div>
       </div>

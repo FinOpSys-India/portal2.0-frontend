@@ -5,8 +5,9 @@ import { DetailRow, DetailSection } from "@/components/admin/detail";
 import { PageHeader } from "@/components/portal/portal-shell";
 import { managerApi, scopeSwitch, scoped } from "@/lib/manager";
 import { countryLabel } from "@/lib/company";
+import { displayPhone } from "@/lib/phone";
 
-export const metadata: Metadata = { title: "Customer" };
+export const metadata: Metadata = { title: "Client" };
 
 /**
  * Customer detail, read-only — the same two sections 1.0 shows, and the same
@@ -46,14 +47,14 @@ export default async function ManagerCustomerPage({
 
   return (
     <>
-      <PageHeader title="Customer Details" description={customer.name} />
+      <PageHeader title="Client details" description={customer.name} />
 
       <div className="grid grid-cols-1 gap-6">
-        <DetailSection title="General Information">
-          <DetailRow label="Full Name" value={customer.name} />
-          <DetailRow label="Email Address" value={customer.email} />
-          <DetailRow label="Job Title" value={customer.position} />
-          <DetailRow label="Phone Number" value={customer.phone} />
+        <DetailSection title="General information">
+          <DetailRow label="Full name" value={customer.name} />
+          <DetailRow label="Email address" value={customer.email} />
+          <DetailRow label="Job title" value={customer.position} />
+          <DetailRow label="Phone number" value={displayPhone(customer.phone)} />
         </DetailSection>
 
         {/* Rendered even when empty — the customer fills these from their own
@@ -62,7 +63,7 @@ export default async function ManagerCustomerPage({
           <DetailRow label="Address" value={customer.addressLine1} />
           <DetailRow label="City" value={customer.city} />
           <DetailRow label="State" value={customer.state} />
-          <DetailRow label="ZIP Code" value={customer.zip} />
+          <DetailRow label="ZIP code" value={customer.zip} />
           <DetailRow label="Country" value={countryLabel(customer.country)} />
         </DetailSection>
       </div>

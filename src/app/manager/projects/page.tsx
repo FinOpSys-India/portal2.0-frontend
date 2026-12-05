@@ -134,7 +134,7 @@ export default async function ManagerProjectsPage({
       }
       columns={[
         {
-          header: "Project Name",
+          header: "Project name",
           wrap: true,
           cell: (row) => <span className="font-medium">{row.name}</span>,
         },
@@ -144,9 +144,9 @@ export default async function ManagerProjectsPage({
           filter: "enum",
           cell: (row) => row.service,
         },
-        { header: "Created By", wrap: true, cell: (row) => row.createdBy },
+        { header: "Created by", wrap: true, cell: (row) => row.createdBy },
         {
-          header: "Deadline",
+          header: "Due date",
           filter: "date",
           // M/DD/YY: "8/03/26" sorts before "7/28/26" as text.
           sortValue: (row) => parseDeadline(row.deadline).getTime(),
@@ -186,7 +186,7 @@ export default async function ManagerProjectsPage({
             ),
         },
         {
-          header: "Project Progress",
+          header: "Project progress",
           // A bar, not a number anyone types a range against — and sorting it
           // already answers the one question it was asked ("which are behind").
           // `false`, not a missing key: the default is a text filter, which is

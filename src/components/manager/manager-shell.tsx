@@ -45,7 +45,7 @@ const NAV: NavItem[] = [
   { href: "/manager/projects", label: "Projects", icon: FolderKanban },
   { href: "/manager/documents", label: "Documents", icon: FileText },
   { href: "/manager/connect", label: "Connect", icon: MessageSquare },
-  { href: "/manager/customers", label: "Customers", icon: Users },
+  { href: "/manager/customers", label: "Clients", icon: Users },
   { href: "/manager/specialists", label: "Specialists", icon: Wrench },
   { href: "/manager/companies", label: "Companies", icon: Building2 },
   { href: "/manager/profile", label: "Profile", icon: UserRound },

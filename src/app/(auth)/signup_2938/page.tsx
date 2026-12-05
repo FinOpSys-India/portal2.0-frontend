@@ -4,7 +4,7 @@ import { AUTH_PANELS, AuthLink, AuthShell } from "@/components/auth/auth-shell";
 import { SignupForm } from "./signup-form";
 
 export const metadata: Metadata = {
-  title: "Create Your Account – FinOpSys",
+  title: "Create your account – FinOpSys",
 };
 
 /**
@@ -36,7 +36,7 @@ export default async function SignupPage({
       panel={AUTH_PANELS.signup}
       footer={
         <>
-          Already have an account? <AuthLink href="/login">Log In</AuthLink>
+          Already have an account? <AuthLink href="/login">Sign in</AuthLink>
         </>
       }
     >

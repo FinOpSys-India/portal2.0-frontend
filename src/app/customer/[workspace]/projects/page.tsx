@@ -107,13 +107,13 @@ export default async function ProjectsPage({
       }
       columns={[
         {
-          header: "Project Name",
+          header: "Project name",
           wrap: true,
           cell: (row) => <span className="font-medium">{row.name}</span>,
         },
         { header: "Service", wrap: true, filter: "enum", cell: (row) => row.service },
         {
-          header: "Deadline",
+          header: "Due date",
           filter: "date",
           sortValue: (row) => parseDeadline(row.deadline).getTime(),
           cell: (row) => (

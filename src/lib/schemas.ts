@@ -47,16 +47,31 @@ export const loginSchema = z.object({
  * read-only; when it does not, they have to be typed, so they are validated
  * either way rather than submitted blank.
  */
+/*
+ * The backend's own policy (`validatePassword`), mirrored so it is reported on
+ * the field: the server's 400 for it is not shown, so without this a password
+ * it refuses would end at the screen's generic failure. 72 is bcrypt's limit,
+ * in bytes.
+ */
+const newPassword = z
+  .string()
+  .min(8, "Use at least 8 characters.")
+  .refine((v) => new TextEncoder().encode(v).length <= 72, "Use a shorter password.")
+  .refine(
+    (v) => /[a-z]/.test(v) && /[A-Z]/.test(v) && /\d/.test(v),
+    "Include an uppercase letter, a lowercase letter, and a number.",
+  );
+
 export const signupSchema = z
   .object({
     email,
     firstName: personName("Enter your first name."),
     lastName: personName("Enter your last name."),
-    password: z.string().min(8, "Use at least 8 characters."),
+    password: newPassword,
     confirm: z.string().min(1, "Re-enter your password."),
   })
   .refine((v) => v.password === v.confirm, {
-    message: "Passwords don't match.",
+    message: "Passwords don’t match.",
     path: ["confirm"],
   });
 
@@ -134,7 +149,7 @@ export function companySchema(accountEmail: string) {
     country: z.string().min(1, "Select your country."),
     email: email.refine(
       (v) => v.trim().toLowerCase() !== accountEmail.trim().toLowerCase(),
-      { message: "Use a different address from your personal login email." },
+      { message: "Use a different address from your personal sign-in email." },
     ),
     phone: z.string().min(1, "Enter your company phone number."),
     employees: z
@@ -156,7 +171,7 @@ export const newProjectSchema = z.object({
   service: z.string().min(1, "Select a service."),
   deadline: z
     .string()
-    .min(1, "Pick a deadline.")
+    .min(1, "Select a due date.")
     .refine((value) => value > new Date().toISOString().slice(0, 10), {
       message: "Pick a date after today.",
     }),
@@ -185,7 +200,7 @@ export type ManagerProjectValues = z.infer<typeof managerProjectSchema>;
  */
 export const editProjectSchema = z.object({
   name: z.string().trim().min(1, "Enter a project name."),
-  deadline: z.string().min(1, "Pick a deadline."),
+  deadline: z.string().min(1, "Select a due date."),
 });
 
 export type EditProjectValues = z.infer<typeof editProjectSchema>;
@@ -200,7 +215,7 @@ export const newTaskSchema = z.object({
   name: z.string().min(1, "Enter a task name."),
   description: z.string().min(1, "Describe the task."),
   // Unlike a project deadline, a task may legitimately be due today.
-  deadline: z.string().min(1, "Pick a deadline."),
+  deadline: z.string().min(1, "Select a due date."),
   // Fixed on a project page, chosen on the specialist's, so it is always part
   // of the form rather than a second shape for the second caller.
   projectId: z.string().min(1, "Pick a project."),
@@ -280,11 +295,11 @@ export type ProfileValues = z.infer<typeof profileSchema>;
  */
 export const newPasswordSchema = z
   .object({
-    password: z.string().min(8, "Use at least 8 characters."),
+    password: newPassword,
     confirm: z.string().min(1, "Re-enter your password."),
   })
   .refine((v) => v.password === v.confirm, {
-    message: "Passwords don't match.",
+    message: "Passwords don’t match.",
     path: ["confirm"],
   });
 
@@ -328,13 +343,13 @@ export const assistantQuestionSchema = z
   .string()
   .trim()
   .min(1, "Describe the document you need.")
-  .max(500, "Use at most 500 characters.");
+  .max(500, "Enter 500 characters or fewer.");
 
 export const chatTitleSchema = z
   .string()
   .trim()
   .min(1, "Enter a name for this chat.")
-  .max(80, "Use at most 80 characters.");
+  .max(80, "Enter 80 characters or fewer.");
 
 export type UserInfoValues = z.infer<typeof userInfoSchema>;
 export type LoginValues = z.infer<typeof loginSchema>;

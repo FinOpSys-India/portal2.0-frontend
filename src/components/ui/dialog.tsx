@@ -65,8 +65,12 @@ function DialogContent({
         // the missing link unless it is told there is none; this says it once,
         // and a dialog that does want one still passes it through the spread.
         aria-describedby={undefined}
+        // `grid-cols-1` (Dec 3): the implicit `auto` column grew to a truncated
+        // line's full width, so a long file name pushed the body past the card.
+        // `wrap-break-word` (Dec 4): a long name or email with no space in it
+        // now breaks inside the card instead of running out of it.
         className={cn(
-          "fixed top-1/2 left-1/2 z-50 grid w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 gap-4 rounded-xl bg-popover p-4 text-sm text-popover-foreground ring-1 ring-foreground/10 duration-100 outline-none sm:max-w-sm data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95",
+          "fixed top-1/2 left-1/2 z-50 grid w-full max-w-[calc(100%-2rem)] grid-cols-1 wrap-break-word -translate-x-1/2 -translate-y-1/2 gap-4 rounded-xl bg-popover p-4 text-sm text-popover-foreground ring-1 ring-foreground/10 duration-100 outline-none sm:max-w-sm data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95",
           className
         )}
         {...props}
@@ -137,7 +141,12 @@ function DialogTitle({
       className={cn(
         // Bigger and heavier than shadcn's default: with the descriptions gone
         // the title is the only thing naming the dialog, so it carries it.
-        "font-heading text-lg leading-none font-semibold",
+        // A long title (Dec 4: "Make Ironwood Construction Services
+        // inactive?") wraps with room for its lines, and stops short of the
+        // close button rather than running under it.
+        // Always padded: keyed on the close button, the title rewrapped when a
+        // busy dialog hid it mid-submit.
+        "font-heading text-lg leading-snug font-semibold text-pretty pr-8",
         className
       )}
       {...props}

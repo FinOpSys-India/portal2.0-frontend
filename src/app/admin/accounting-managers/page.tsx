@@ -19,7 +19,7 @@ import {
 import { InviteManager } from "./invite-manager";
 import { parseFilters } from "@/lib/table-filter";
 
-export const metadata: Metadata = { title: "Accounting Managers" };
+export const metadata: Metadata = { title: "Accounting managers" };
 
 export default async function AccountingManagersPage({
   searchParams,
@@ -49,7 +49,7 @@ export default async function AccountingManagersPage({
 
   return (
     <DataTable<AccountingManager>
-      title="Accounting Managers"
+      title="Accounting managers"
       page={page}
       size={size}
       sort={sort}
@@ -89,7 +89,7 @@ export default async function AccountingManagersPage({
         // many lines as it needs, and a wrapping cell between two short ones
         // pushed Email to the far edge of the screen.
         {
-          header: "Assigned Companies",
+          header: "Assigned companies",
           sortValue: (row) => row.companies.join(", "),
           filter: "list",
           filterValues: (row) => row.companies,

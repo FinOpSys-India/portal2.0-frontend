@@ -41,11 +41,11 @@ export default async function ManagerMeetingsPage({
       </Suspense>
       <PageHeader
         title="Meetings"
-        description="Every meeting with your customers, across your companies."
+        description="Every meeting with your clients, across your companies."
         action={
           read.unavailable ? undefined : (
             <Button asChild>
-              <Link href="/manager/meetings/new">Schedule a Meeting</Link>
+              <Link href="/manager/meetings/new">Schedule a meeting</Link>
             </Button>
           )
         }

@@ -55,7 +55,7 @@ async function UnreadBell() {
             id: `review-${p.id}`,
             href: `/manager/projects/${encodeURIComponent(p.id)}?company=${encodeURIComponent(p.companyId)}`,
             company: p.company,
-            contact: "Ready for Review",
+            contact: "Ready for review",
             preview: `${p.name} has work waiting for your approval.`,
             unread: 1,
             when: "",
@@ -145,8 +145,8 @@ export default async function ManagerLayout({
       }
     >
       <ReassignNotice
-        title="Reassign Specialists"
-        description="A specialist on these companies is inactive. Choose a new specialist for each service; the company’s open projects move to them."
+        title="Reassign specialists"
+        description="An assigned specialist is inactive. Choose a replacement for each affected service. Open projects will move to the new specialist."
         items={reassignments}
         hrefBase="/manager/companies/"
       />

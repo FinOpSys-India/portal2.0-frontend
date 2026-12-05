@@ -34,7 +34,7 @@ export function ManagerChat({
   return (
     <ChatInbox
       contacts={contacts}
-      role="Accounting Manager"
+      role="Accounting manager"
       companyId={workspace}
       openConversationId={openConversationId}
       backHref={`/customer/${workspace}/connect`}
@@ -44,7 +44,7 @@ export function ManagerChat({
               <Button asChild variant="outline" size="sm">
                 <Link href={`/customer/${workspace}/meetings/new`}>
                   <CalendarPlus aria-hidden />
-                  Request a Meeting
+                  Request a meeting
                 </Link>
               </Button>
             )

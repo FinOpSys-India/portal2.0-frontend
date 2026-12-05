@@ -18,7 +18,7 @@ import {
   projectExportPath,
   projectsExportFilename,
 } from "@/lib/export";
-import { downloadFile, saveCsv } from "@/lib/http";
+import { ApiError, downloadFile, saveCsv } from "@/lib/http";
 
 /** The narrowed rows, serialized by the table that knows what `?f=` removed. */
 export type FilteredCsv = { csv: string; filename: string; count: number };
@@ -66,7 +66,13 @@ function ExportMenu({
       // that saves instantly there is otherwise no sign the click did anything.
       toast.success("Export downloaded.");
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Couldn't export that. Try again.");
+      // EXPORT_NOT_A_FILE is `downloadFile`'s own: a JSON body where a file was due.
+      if (err instanceof ApiError && err.code === "EXPORT_NOT_A_FILE") {
+        toast.error("No downloadable file was returned. Try exporting again.");
+      } else {
+        console.error(err);
+        toast.error("We couldn’t export the data. Try again.");
+      }
     } finally {
       setPending(false);
     }

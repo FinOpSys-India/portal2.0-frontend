@@ -20,6 +20,7 @@ import {
 import { Form } from "@/components/ui/form";
 import { toast } from "@/components/ui/toast";
 import type { InviteInput, InviteResult } from "@/lib/admin";
+import { ApiError } from "@/lib/http";
 import { NAME_MAX, personName } from "@/lib/schemas";
 
 const baseSchema = z.object({
@@ -33,6 +34,25 @@ const baseSchema = z.object({
 });
 
 type Values = z.infer<typeof baseSchema>;
+
+/**
+ * The message catalog's wording for the refusals `POST /invitations` can name
+ * (invitationService.js); anything else gets the fallback rather than the
+ * server's own text, which is written for logs.
+ */
+function inviteFailure(err: unknown, email: string): string {
+  if (err instanceof ApiError) {
+    if (err.code === "USER_ALREADY_EXISTS") return `An account already exists for ${email}.`;
+    if (err.code === "INVITATION_ALREADY_SENT") {
+      return `An invitation has already been sent to ${email}.`;
+    }
+    if (err.code === "INTERNAL_EMAIL_REQUIRED") {
+      return "Enter a FinOpSys email address ending in @finopsys.ai.";
+    }
+  }
+  console.error(err);
+  return "We couldn’t send the invitation. Try again.";
+}
 
 /**
  * Invite dialog, shared by customers, specialists and accounting managers.
@@ -91,7 +111,7 @@ export function InviteDialog({
       // admin someone was invited when nobody was written to.
       if (!emailSent) {
         setFailure(
-          `${values.email} was added, but the invitation email couldn't be sent. They can't sign up until they get it.`,
+          `We saved the invitation for ${values.email} but couldn’t send the email. They’ll need the invitation link to create an account.`,
         );
         router.refresh();
         return;
@@ -103,7 +123,7 @@ export function InviteDialog({
       // The new row lives on the server; re-fetch rather than guess at it.
       router.refresh();
     } catch (err) {
-      setFailure(err instanceof Error ? err.message : "Couldn't send the invite. Try again.");
+      setFailure(inviteFailure(err, values.email));
     }
   }
 
@@ -139,7 +159,7 @@ export function InviteDialog({
             <TextField
               control={form.control}
               name="email"
-              label={staff ? "FinOpSys Email Address" : "Email Address"}
+              label={staff ? "FinOpSys email address" : "Email address"}
               icon={Mail}
               required
               type="email"
@@ -153,19 +173,19 @@ export function InviteDialog({
                 control={form.control}
                 name="firstName"
                 maxLength={NAME_MAX}
-                label="First Name"
+                label="First name"
                 icon={User}
                 required
-                placeholder="First Name"
+                placeholder="First name"
               />
               <TextField
                 control={form.control}
                 name="lastName"
                 maxLength={NAME_MAX}
-                label="Last Name"
+                label="Last name"
                 icon={User}
                 required
-                placeholder="Last Name"
+                placeholder="Last name"
               />
             </div>
 
@@ -183,7 +203,7 @@ export function InviteDialog({
             <FormAlert>{failure}</FormAlert>
 
             <SubmitButton pending={form.formState.isSubmitting}>
-              Send Invite
+              Send invitation
             </SubmitButton>
           </form>
         </Form>

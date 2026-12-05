@@ -15,7 +15,7 @@ import {
 } from "@/lib/manager";
 import { parseFilters } from "@/lib/table-filter";
 
-export const metadata: Metadata = { title: "Customers" };
+export const metadata: Metadata = { title: "Clients" };
 
 /**
  * Customers of the manager's companies, read-only.
@@ -50,7 +50,7 @@ export default async function ManagerCustomersPage({
 
   return (
     <DataTable<ManagerCustomer>
-      title="Customers"
+      title="Clients"
       page={page}
       size={size}
       sort={sort}
@@ -61,7 +61,7 @@ export default async function ManagerCustomersPage({
       rowHref={(row) =>
         scoped(`/manager/customers/${encodeURIComponent(row.email)}`, company)
       }
-      empty="No customers on this company yet."
+      empty="No clients on this company yet."
       columns={[
         {
           header: "Name",

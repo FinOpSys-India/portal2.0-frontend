@@ -30,6 +30,7 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 import { toast } from "@/components/ui/toast";
+import { ApiError } from "@/lib/http";
 import { cn } from "@/lib/utils";
 import { customerApi, type Workspace } from "@/lib/customer";
 import {
@@ -48,6 +49,18 @@ function summarize(selected: string[], companies: Workspace[]): string {
     .filter((c) => selected.includes(c.id))
     .map((c) => c.name)
     .join(", ");
+}
+
+/** The catalog's wording for a refused invitation (63.2). */
+function inviteFailure(err: unknown, email: string): string {
+  if (err instanceof ApiError) {
+    if (err.code === "USER_ALREADY_EXISTS") return `An account already exists for ${email}.`;
+    if (err.code === "INVITATION_ALREADY_SENT") {
+      return `An invitation has already been sent to ${email}.`;
+    }
+  }
+  console.error(err);
+  return "We couldn’t send the invitation. Try again.";
 }
 
 /**
@@ -107,9 +120,7 @@ export function InviteTeammate({
       toast.success(`Invitation sent to ${values.email}.`);
       router.refresh();
     } catch (err) {
-      setFailure(
-        err instanceof Error ? err.message : "Couldn't send the invite. Try again.",
-      );
+      setFailure(inviteFailure(err, values.email));
     }
   }
 
@@ -127,13 +138,13 @@ export function InviteTeammate({
       <DialogTrigger asChild>
         <Button>
           <Plus className="size-4" aria-hidden />
-          Invite Team Member
+          Invite team member
         </Button>
       </DialogTrigger>
 
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>Invite Team Member</DialogTitle>
+          <DialogTitle>Invite a team member</DialogTitle>
         </DialogHeader>
 
         <Form {...form}>
@@ -145,7 +156,7 @@ export function InviteTeammate({
             <TextField
               control={form.control}
               name="email"
-              label="Email Address"
+              label="Email address"
               icon={Mail}
               required
               type="email"
@@ -159,29 +170,29 @@ export function InviteTeammate({
                 control={form.control}
                 name="firstName"
                 maxLength={NAME_MAX}
-                label="First Name"
+                label="First name"
                 icon={User}
                 required
-                placeholder="First Name"
+                placeholder="First name"
               />
               <TextField
                 control={form.control}
                 name="lastName"
                 maxLength={NAME_MAX}
-                label="Last Name"
+                label="Last name"
                 icon={User}
                 required
-                placeholder="Last Name"
+                placeholder="Last name"
               />
             </div>
 
             <TextField
               control={form.control}
               name="jobTitle"
-              label="Job Title"
+              label="Job title"
               icon={Briefcase}
               required
-              placeholder="e.g. Office Manager"
+              placeholder="For example, Office Manager"
             />
 
             <FormField
@@ -190,14 +201,14 @@ export function InviteTeammate({
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>
-                    Company Access
+                    Company access
                     <span className="text-destructive" aria-hidden>
                       *
                     </span>
                   </FormLabel>
 
                   {/* A dropdown rather than an always-open checklist: this sits
-                      between Email and Job Title, and four companies' worth of
+                      between Email and Job title, and four companies' worth of
                       checkboxes pushes the form's last field and its button off
                       a laptop screen. Collapsed, the row reads like the fields
                       above it and the trigger still says what is granted. */}
@@ -222,8 +233,9 @@ export function InviteTeammate({
                           className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground"
                         />
                         <span
+                          title={summarize(field.value, companies)}
                           className={cn(
-                            "flex-1 truncate",
+                            "min-w-0 flex-1 truncate",
                             field.value.length === 0 && "text-muted-foreground",
                           )}
                         >
@@ -264,7 +276,9 @@ export function InviteTeammate({
                                 )
                               }
                             />
-                            <span className="truncate">{company.name}</span>
+                            <span className="min-w-0 truncate" title={company.name}>
+                              {company.name}
+                            </span>
                           </label>
                         );
                       })}
@@ -272,8 +286,8 @@ export function InviteTeammate({
                   </Popover>
 
                   <FormDescription>
-                    They&apos;ll be able to see every company you select. Invited
-                    people join as team members.
+                    The person you invite will join as a team member and have
+                    access to each company you select.
                   </FormDescription>
                   <FormMessage />
                 </FormItem>
@@ -283,7 +297,7 @@ export function InviteTeammate({
             <FormAlert>{failure}</FormAlert>
 
             <SubmitButton pending={form.formState.isSubmitting}>
-              Send Invite
+              Send invitation
             </SubmitButton>
           </form>
         </Form>

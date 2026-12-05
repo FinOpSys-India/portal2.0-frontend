@@ -34,7 +34,7 @@ export default async function SpecialistConnectPage({
     <section className="rounded-xl border border-border bg-card px-6 py-10">
       <div className="mx-auto max-w-xl text-center">
         <h1 className="text-2xl font-bold tracking-tight">
-          Connect with Your Accounting Manager
+          Connect with your accounting manager
         </h1>
         <p className="mt-2 text-sm text-muted-foreground">
           Chat for quick updates, detailed communication, and document
@@ -46,7 +46,7 @@ export default async function SpecialistConnectPage({
         <ConnectCard
           icon={<MessageSquare className="size-10" aria-hidden />}
           label={`Chat with ${manager.name || "your accounting manager"}`}
-          action="Start Chat"
+          action="Start chat"
           href={scoped("/specialist/connect/chat", company)}
           unread={unread}
         />

@@ -14,7 +14,7 @@ import {
   TextareaField,
 } from "@/components/auth/fields";
 import { FormAlert } from "@/components/auth/form-alert";
-import { tomorrow } from "@/lib/dates";
+import { tomorrow, usDate } from "@/lib/dates";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -25,7 +25,8 @@ import {
 } from "@/components/ui/dialog";
 import { Form } from "@/components/ui/form";
 import { toast } from "@/components/ui/toast";
-import { managerApi } from "@/lib/manager";
+import { ApiError } from "@/lib/http";
+import { managerApi, NAME_TAKEN } from "@/lib/manager";
 import { newTaskSchema, type NewTaskValues } from "@/lib/schemas";
 import { specialistApi } from "@/lib/specialist";
 
@@ -35,13 +36,13 @@ import { specialistApi } from "@/lib/specialist";
  * A task is due before the project it belongs to, so the deadline is the one
  * other fact the person filling this in needs — and it has to read the same
  * whether the field is a chooser over several projects or static text over the
- * one the page is already on. It did not: the chooser said "shubh 2 · due
+ * one the page is already on. It did not: the chooser said "shubh 2, due
  * 10/30/2026" and the project page's own dialog said "shubh 2".
  *
  * A project with no deadline set keeps the bare name.
  */
 const projectLabel = (p: { name: string; deadline: string }) =>
-  p.deadline ? `${p.name} · due ${p.deadline}` : p.name;
+  p.deadline ? `${p.name}, due ${p.deadline}` : p.name;
 
 /**
  * Which portal is adding. Named rather than passed as a function: the callers
@@ -96,13 +97,34 @@ export function AddTask({
       await ADD[from](projectId, task);
       setOpen(false);
       form.reset();
-      toast.success(`Task “${task.name}” added.`);
+      toast.success(`Task “${task.name.trim()}” was added.`);
       // The new row lives on the server; re-fetch rather than guess at it.
       router.refresh();
     } catch (err) {
-      setFailure(
-        err instanceof Error ? err.message : "Couldn't add the task. Try again.",
-      );
+      if (err instanceof ApiError && err.code === NAME_TAKEN) {
+        form.setError(
+          "name",
+          {
+            message: `This company already has a task named “${task.name.trim()}.” Enter a different name.`,
+          },
+          { shouldFocus: true },
+        );
+      } else if (err instanceof ApiError && err.code === "TASK_DEADLINE_AFTER_PROJECT") {
+        const bound = err.details?.projectDeadlineDate;
+        form.setError(
+          "deadline",
+          {
+            message:
+              typeof bound === "string"
+                ? `Choose a date on or before ${usDate(bound)}.`
+                : "Choose a date on or before the project’s due date.",
+          },
+          { shouldFocus: true },
+        );
+      } else {
+        console.error(err);
+        setFailure("We couldn’t add the task. Try again.");
+      }
     }
   }
 
@@ -118,12 +140,12 @@ export function AddTask({
       }}
     >
       <DialogTrigger asChild>
-        <Button size="sm">Add Task</Button>
+        <Button size="sm">Add task</Button>
       </DialogTrigger>
 
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>Add Task</DialogTitle>
+          <DialogTitle>Add a task</DialogTitle>
         </DialogHeader>
 
         {projects.length === 0 ? (
@@ -131,8 +153,7 @@ export function AddTask({
           // against. Said here rather than by disabling the trigger: a dead
           // button is the same dead end without the reason.
           <p className="text-sm text-muted-foreground">
-            You don't have any projects at this company yet. A task belongs to a
-            project, so there's nothing to add one to.
+            Create a project for this company before adding a task.
           </p>
         ) : (
           <Form {...form}>
@@ -144,7 +165,7 @@ export function AddTask({
               <TextField
                 control={form.control}
                 name="name"
-                label="Task Name"
+                label="Task name"
                 required
                 autoFocus
                 placeholder="Task name"
@@ -156,13 +177,13 @@ export function AddTask({
                 label="Description"
                 required
                 rows={3}
-                placeholder="Describe task"
+                placeholder="Describe the task"
               />
 
               <DateField
                 control={form.control}
                 name="deadline"
-                label="Deadline"
+                label="Due date"
                 required
                 // The same floor the project forms use: 1.0 blocks today as
                 // well as the past, so the first selectable day is tomorrow.
@@ -190,7 +211,7 @@ export function AddTask({
               <FormAlert>{failure}</FormAlert>
 
               <SubmitButton pending={form.formState.isSubmitting}>
-                Submit
+                Add task
               </SubmitButton>
             </form>
           </Form>

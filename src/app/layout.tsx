@@ -13,7 +13,7 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "FinOpSys Customer Portal",
+  title: "FinOpSys client portal",
 };
 
 export default function RootLayout({

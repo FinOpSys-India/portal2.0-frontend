@@ -32,32 +32,32 @@ const OUTCOMES: Record<
   paid: {
     icon: CheckCircle2,
     tone: "text-success",
-    title: "You're all set",
-    body: "Payment went through and your subscription is live.",
+    title: "Payment complete",
+    body: "Your payment went through and your subscription is active.",
   },
   processing: {
     icon: Clock,
     tone: "text-amber-500",
-    title: "Payment is processing",
-    body: "Your bank hasn't settled this yet. We'll email you the moment it clears — no need to pay again.",
+    title: "Payment processing",
+    body: "Your payment is still processing. We’ll email you when it clears. You don’t need to pay again.",
   },
   pending: {
     icon: Clock,
     tone: "text-muted-foreground",
-    title: "Checkout not finished",
-    body: "We haven't received a payment for this session yet.",
+    title: "Checkout incomplete",
+    body: "We haven’t received a payment for this checkout session.",
   },
   cancelled: {
     icon: XCircle,
     tone: "text-muted-foreground",
     title: "Checkout canceled",
-    body: "The session was canceled or expired. Pick your services again to retry.",
+    body: "This checkout session was canceled or expired. Select your services again to restart checkout.",
   },
   failed: {
     icon: XCircle,
     tone: "text-destructive",
     title: "Payment failed",
-    body: "The payment didn't go through. Try again with a different card.",
+    body: "We couldn’t process your payment. Try again with a different card.",
   },
 };
 
@@ -95,7 +95,7 @@ export default async function PaymentSuccessPage({
           href={settled ? "/company_select" : "/on_boarding_form_part_2"}
           className="inline-flex h-11 w-full items-center justify-center rounded-lg bg-primary text-sm font-medium text-primary-foreground transition-colors duration-150 hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/30"
         >
-          {settled ? "Go to Your Workspace" : "Back to Plans"}
+          {settled ? "Go to workspace" : "Back to plans"}
         </Link>
 
         {/* The link stays. The redirect is a convenience, and a page whose only
@@ -104,7 +104,7 @@ export default async function PaymentSuccessPage({
         {paid ? (
           <>
             <p className="text-center text-xs text-muted-foreground">
-              Taking you to your workspace&hellip;
+              Opening your workspace…
             </p>
             <RedirectAfter to="/company_select" />
           </>

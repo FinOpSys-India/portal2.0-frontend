@@ -17,7 +17,7 @@ import {
 import { InviteCustomer } from "./invite-customer";
 import { parseFilters } from "@/lib/table-filter";
 
-export const metadata: Metadata = { title: "Customers" };
+export const metadata: Metadata = { title: "Clients" };
 
 export default async function CustomersPage({
   searchParams,
@@ -48,7 +48,7 @@ export default async function CustomersPage({
 
   return (
     <DataTable<Customer>
-      title="Customers"
+      title="Clients"
       page={page}
       size={size}
       sort={sort}
@@ -58,7 +58,7 @@ export default async function CustomersPage({
       action={<InviteCustomer />}
       rows={rows}
       rowHref={(row) => `/admin/customers/${encodeURIComponent(row.email)}`}
-      empty="No customers yet. Invite one to get started."
+      empty="No clients yet. Invite one to get started."
       columns={[
         {
           header: "Name",

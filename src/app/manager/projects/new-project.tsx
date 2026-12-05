@@ -29,7 +29,8 @@ import {
 } from "@/components/ui/dialog";
 import { Form } from "@/components/ui/form";
 import { toast } from "@/components/ui/toast";
-import { managerApi } from "@/lib/manager";
+import { ApiError } from "@/lib/http";
+import { managerApi, NAME_TAKEN } from "@/lib/manager";
 import { managerProjectSchema, type ManagerProjectValues } from "@/lib/schemas";
 
 /**
@@ -96,8 +97,10 @@ export function NewProject({
       .then((rows) => {
         if (live) setServices(rows);
       })
-      .catch(() => {
-        if (live) setServices([]);
+      .catch((err) => {
+        // Not "no active services": nothing came back to say so.
+        console.error(err);
+        if (live) setFailure("We couldn’t load the services. Try again.");
       });
 
     return () => {
@@ -122,12 +125,30 @@ export function NewProject({
       await managerApi.createProject(values.companyId, values);
       setOpen(false);
       reset();
-      toast.success(`Project “${values.name}” created.`);
+      toast.success(`Project “${values.name.trim()}” was created.`);
       router.refresh();
     } catch (err) {
-      setFailure(
-        err instanceof Error ? err.message : "Couldn't create the project. Try again.",
-      );
+      const code = err instanceof ApiError ? err.code : undefined;
+      if (code === NAME_TAKEN) {
+        form.setError(
+          "name",
+          {
+            message: `This company already has a project named “${values.name.trim()}.” Enter a different name.`,
+          },
+          { shouldFocus: true },
+        );
+      } else if (code === "SERVICE_NOT_PURCHASED") {
+        form.setError(
+          "service",
+          { message: `${values.service} isn’t active for this company.` },
+          { shouldFocus: true },
+        );
+      } else if (code === "NO_ACTIVE_SERVICES") {
+        setServices([]);
+      } else {
+        console.error(err);
+        setFailure("We couldn’t create the project. Try again.");
+      }
     }
   }
 
@@ -143,12 +164,12 @@ export function NewProject({
           trigger has to keep its own click target above the row links. */}
       <Button onClick={() => setOpen(true)}>
         <Plus className="size-4" aria-hidden />
-        Add Project
+        Add project
       </Button>
 
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>Add Project</DialogTitle>
+          <DialogTitle>Add a project</DialogTitle>
         </DialogHeader>
 
         <Form {...form}>
@@ -174,11 +195,11 @@ export function NewProject({
             <TextField
               control={form.control}
               name="name"
-              label="Project Name"
+              label="Project name"
               icon={FolderKanban}
               required
               autoFocus
-              placeholder="e.g. August payroll run"
+              placeholder="For example, August payroll run"
             />
 
             {/* Only what the chosen company actually pays for. Offering more
@@ -192,11 +213,11 @@ export function NewProject({
               disabled={!companyId || services === null || services.length === 0}
               placeholder={
                 !companyId
-                  ? "Pick a company first"
+                  ? "Select a company first"
                   : services === null
                     ? "Loading services…"
                     : services.length === 0
-                      ? "No active services on this company"
+                      ? "This company has no active services."
                       : "Select a service"
               }
               options={services ?? []}
@@ -205,7 +226,7 @@ export function NewProject({
             <DateField
               control={form.control}
               name="deadline"
-              label="Deadline"
+              label="Due date"
               icon={CalendarDays}
               required
               // 1.0 blocks today as well as the past; the first selectable day
@@ -216,7 +237,7 @@ export function NewProject({
             <FormAlert>{failure}</FormAlert>
 
             <SubmitButton pending={form.formState.isSubmitting}>
-              Create Project
+              Create project
             </SubmitButton>
           </form>
         </Form>

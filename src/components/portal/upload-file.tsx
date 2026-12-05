@@ -22,6 +22,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { toast } from "@/components/ui/toast";
+import { ApiError } from "@/lib/http";
 import { cn } from "@/lib/utils";
 import {
   ACCEPTED_UPLOAD_EXTENSIONS as ACCEPT,
@@ -32,6 +33,36 @@ import {
 } from "@/lib/manager";
 
 export type UploadMeta = { companyId: string; project: string | null };
+
+const unsupported = (name: string) => `${fileKind(name)} files aren’t supported.`;
+const tooLarge = (size: number) =>
+  `This file is ${formatFileSize(size)}. The limit is ${MAX_UPLOAD_LABEL}.`;
+
+/**
+ * Catalog 16.1's failures. `staff` is the manager's and specialist's dialog,
+ * which has a company picker; the client's has none.
+ */
+function uploadFailure(
+  err: unknown,
+  file: File,
+  project: string | null,
+  staff: boolean,
+): string {
+  if (err instanceof ApiError) {
+    if (err.code === "UNSUPPORTED_MEDIA_TYPE") return unsupported(file.name);
+    if (err.code === "FILE_TOO_LARGE") return tooLarge(file.size);
+    if (err.code === "NO_PROJECTS") {
+      return "Create a project before uploading files for this company.";
+    }
+    if (err.code === "PROJECT_NOT_FOUND" && project) {
+      return staff
+        ? `No project named “${project}” was found for this company.`
+        : `We couldn’t find the project “${project}.”`;
+    }
+  }
+  console.error(err);
+  return `We couldn’t upload ${file.name}. Try again.`;
+}
 
 /**
  * Upload dialog, shared by the three portals that have a file list.
@@ -100,13 +131,11 @@ export function UploadFile({
     if (!next) return setFile(null);
 
     if (!ACCEPT.includes(fileKind(next.name).toLowerCase())) {
-      setFailure(`${fileKind(next.name)} files aren't supported.`);
+      setFailure(unsupported(next.name));
       return setFile(null);
     }
     if (next.size > MAX_UPLOAD_BYTES) {
-      setFailure(
-        `That file is ${formatFileSize(next.size)}. The limit is ${MAX_UPLOAD_LABEL}.`,
-      );
+      setFailure(tooLarge(next.size));
       return setFile(null);
     }
     setFile(next);
@@ -125,11 +154,11 @@ export function UploadFile({
       await upload(file, { companyId, project: project || null });
       setOpen(false);
       reset();
-      toast.success(`${file.name} uploaded.`);
+      toast.success(`${file.name} was uploaded.`);
       // The new row lives on the server; re-fetch rather than guess at it.
       router.refresh();
     } catch (err) {
-      setFailure(err instanceof Error ? err.message : "Couldn't upload. Try again.");
+      setFailure(uploadFailure(err, file, project || null, !!companies));
     } finally {
       setPending(false);
     }
@@ -152,13 +181,13 @@ export function UploadFile({
           }
         >
           <Upload className="size-4" aria-hidden />
-          Upload File
+          Upload file
         </Button>
       </DialogTrigger>
 
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>Upload File</DialogTitle>
+          <DialogTitle>Upload a file</DialogTitle>
         </DialogHeader>
 
         <form onSubmit={submit} className="space-y-4">
@@ -202,7 +231,7 @@ export function UploadFile({
           >
             <UploadCloud className="size-8 text-muted-foreground" aria-hidden />
             {file ? (
-              <span className="text-sm font-medium">
+              <span className="max-w-full text-sm font-medium wrap-anywhere">
                 {file.name}
                 <span className="ml-2 text-muted-foreground tabular-nums">
                   {formatFileSize(file.size)}
@@ -210,13 +239,13 @@ export function UploadFile({
               </span>
             ) : (
               <span className="text-sm text-muted-foreground">
-                Drag and drop your file here or browse
+                Drag a file here or browse for a file.
               </span>
             )}
             {/* The limits belong next to the control they constrain, not in a
                 subheading two elements above it. */}
             <span className="text-xs text-muted-foreground">
-              PDF, Word, Excel, CSV, text or images · up to {MAX_UPLOAD_LABEL}
+              PDF, Word, Excel, CSV, text, or image files up to {MAX_UPLOAD_LABEL}.
             </span>
             <input
               ref={inputRef}
@@ -285,7 +314,7 @@ export function UploadFile({
                       companies && !companyId
                         ? "Select a company first"
                         : forCompany.length === 0
-                          ? "No projects here yet"
+                          ? "No projects yet"
                           : projectRequired
                             ? "Select a project"
                             : "No project selected"

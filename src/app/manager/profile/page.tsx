@@ -39,7 +39,7 @@ export default async function ManagerProfilePage() {
           <AvatarUpload name={profile.fullName} avatarUrl={profile.avatarUrl} />
           <div className="text-center">
             <p className="font-semibold">{profile.fullName}</p>
-            <p className="text-sm text-muted-foreground">Accounting Manager</p>
+            <p className="text-sm text-muted-foreground">Accounting manager</p>
           </div>
         </section>
       </div>

@@ -82,11 +82,11 @@ const VERB: Record<Exclude<MeetingEvent, "scheduled" | "requested">, string> = {
   declined: "declined",
   canceled: "canceled",
   withdrawn: "withdrew the request for",
-  updated: "changed the request for",
-  reschedule: "asked for a new time for",
-  rescheduled: "moved",
-  rescheduleDeclined: "kept the time for",
-  rescheduleWithdrawn: "withdrew the new time request for",
+  updated: "updated the request for",
+  reschedule: "requested a new time for",
+  rescheduled: "rescheduled",
+  rescheduleDeclined: "kept the current time for",
+  rescheduleWithdrawn: "withdrew the reschedule request for",
 };
 
 /**
@@ -114,7 +114,10 @@ export function MeetingNote({
 
   if (!note) return null;
   const meeting = meetings.byId.get(note.meetingId);
-  const who = message.mine ? "You" : otherName;
+  // The client's thread is with their manager, who may have no name on file.
+  const who = message.mine
+    ? "You"
+    : otherName.trim() || (viewer === "customer" ? "Your accounting manager" : otherName);
 
   // A new-time ask stays a live card, with its answer buttons, until answered;
   // after that it reads as the status line below.
@@ -122,17 +125,18 @@ export function MeetingNote({
   if (note.event === "scheduled" || note.event === "requested" || pendingAsk) {
     if (!meeting) return <Fallback message={message} text={note.text} />;
     const label = pendingAsk
-      ? `${who} asked for a new time`
+      ? `${who} requested a new meeting time.`
       : note.event === "requested"
-        ? `${who} requested a meeting`
+        ? `${who} requested a meeting.`
         : viewer === "customer" && !message.mine
-          ? `${who} invited you to a meeting`
-          : `${who} scheduled a meeting`;
+          ? `${who} invited you to a meeting.`
+          : `${who} scheduled a meeting.`;
     return (
       <div className={cn("flex", message.mine && "justify-end")}>
         <div className={cn("grid w-full max-w-sm gap-1", message.mine && "justify-items-end")}>
-          <span className="text-xs text-muted-foreground">
-            {label} · {messageTime(message.sentAt)}
+          <span className="flex flex-wrap gap-x-2 text-xs text-muted-foreground">
+            <span>{label}</span>
+            <span>{messageTime(message.sentAt)}</span>
           </span>
           <MeetingCard meeting={meeting} viewer={viewer} onDone={meetings.reload} />
         </div>
@@ -156,10 +160,10 @@ export function MeetingNote({
         className={cn("size-3.5 shrink-0", ask ? "" : good ? "text-[#166534]" : "text-destructive")}
         aria-hidden
       />
-      <span>
-        {who} {VERB[note.event]} “{meeting.title}” ·{" "}
-        {messageTime(message.sentAt)}
+      <span className="min-w-0 break-words">
+        {who} {VERB[note.event]} “{meeting.title}.”
       </span>
+      <span className="shrink-0">{messageTime(message.sentAt)}</span>
     </p>
   );
 }
@@ -188,7 +192,7 @@ function standing(m: Meeting, viewer: Viewer): string {
   }
   if (m.status === "REQUESTED") {
     return viewer === "customer"
-      ? `Waiting for ${m.organizer.name} to accept.`
+      ? `Waiting for ${m.organizer.name || "your accounting manager"} to accept.`
       : "Accept to create the meeting and send the invitation.";
   }
   if (m.status === "SCHEDULED" && viewer === "manager") {
@@ -196,7 +200,7 @@ function standing(m: Meeting, viewer: Viewer): string {
     const answer = m.participants.find((p) => p.userId === person.userId)?.response;
     if (answer === "ACCEPTED") return `Accepted by ${person.name}`;
     if (answer === "DECLINED") return `${person.name} declined`;
-    return `${person.name} hasn't replied yet`;
+    return `${person.name} hasn’t replied yet`;
   }
   if (m.canRespond && answerable(m)) return "Join shows here once you accept.";
   return m.teams ? "Teams meeting" : "";

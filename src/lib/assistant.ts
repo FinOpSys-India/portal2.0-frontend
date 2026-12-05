@@ -1,8 +1,8 @@
+import { shortDate } from "@/lib/dates";
 import { del, get, patch, post } from "@/lib/http";
 import {
   documentProjectId,
   personName,
-  usDate,
   type BackendDocument,
 } from "@/lib/portal";
 
@@ -103,7 +103,7 @@ const toAssistantDocument = (d: BackendAssistantDocument): AssistantDocument => 
   // The assistant never names the uploader (by design), so this stays empty
   // and the card leaves it out.
   owner: personName(d.uploadedBy),
-  uploadedAt: usDate(d.createdAt),
+  uploadedAt: shortDate(d.createdAt),
   size: d.sizeBytes,
 });
 
@@ -179,7 +179,7 @@ export const assistantApi = {
 
 /* --------------------------------------------------------------- history -- */
 
-export type HistoryGroup = "Today" | "Yesterday" | "Previous 7 Days" | "Older";
+export type HistoryGroup = "Today" | "Yesterday" | "Previous 7 days" | "Older";
 
 /** Whole local calendar days between two instants: 0 today, 1 yesterday. */
 function daysAgo(iso: string, now: Date): number {
@@ -198,12 +198,12 @@ export function historyGroups(
   conversations: Conversation[],
   now: Date = new Date(),
 ): { group: HistoryGroup; conversations: Conversation[] }[] {
-  const order: HistoryGroup[] = ["Today", "Yesterday", "Previous 7 Days", "Older"];
+  const order: HistoryGroup[] = ["Today", "Yesterday", "Previous 7 days", "Older"];
   const groupOf = (c: Conversation): HistoryGroup => {
     const days = daysAgo(c.updatedAt, now);
     if (days <= 0) return "Today";
     if (days === 1) return "Yesterday";
-    return days <= 7 ? "Previous 7 Days" : "Older";
+    return days <= 7 ? "Previous 7 days" : "Older";
   };
   const sorted = [...conversations].sort(
     (a, b) => Date.parse(b.updatedAt) - Date.parse(a.updatedAt),
@@ -216,15 +216,11 @@ export function historyGroups(
     .filter((g) => g.conversations.length > 0);
 }
 
-/** A row's time: the clock today, else the day ("Nov 24"), with the year once it differs. */
+/** A row's time: the clock today, else the day ("Nov 24, 2026"). */
 export function historyWhen(iso: string, now: Date = new Date()): string {
   const at = new Date(iso);
   if (daysAgo(iso, now) <= 0) {
     return at.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
   }
-  return at.toLocaleDateString("en-US", {
-    month: "short",
-    day: "numeric",
-    ...(at.getFullYear() === now.getFullYear() ? {} : { year: "numeric" }),
-  });
+  return shortDate(at);
 }

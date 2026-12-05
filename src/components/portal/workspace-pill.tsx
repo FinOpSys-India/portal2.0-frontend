@@ -29,7 +29,7 @@ export type PillOption = { id: string; name: string };
 export function SwitchLabel() {
   return (
     <span className="hidden text-sm text-muted-foreground sm:inline">
-      Switch Company <span aria-hidden>&rarr;</span>
+      Switch company <span aria-hidden>&rarr;</span>
     </span>
   );
 }
@@ -47,7 +47,7 @@ export function WorkspacePill({
   options,
   onSelect,
   label = "Workspace",
-  menuLabel = "Switch Company",
+  menuLabel = "Switch company",
   variant = "default",
   unpaid = [],
 }: {
@@ -89,7 +89,7 @@ export function WorkspacePill({
           >
             <span className="flex-1 truncate">{option.name}</span>
             {unpaid.includes(option.id) ? (
-              <Badge variant="destructive">Payment Pending</Badge>
+              <Badge variant="destructive">Payment pending</Badge>
             ) : null}
             {option.id === current.id ? (
               <Check className="size-4" aria-hidden />

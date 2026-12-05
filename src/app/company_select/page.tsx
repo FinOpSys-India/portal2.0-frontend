@@ -13,7 +13,7 @@ import { api, unpaidCompanyIds } from "@/lib/api";
 import { customerApi } from "@/lib/customer";
 import { myProfile } from "@/lib/portal";
 
-export const metadata: Metadata = { title: "Select Workspace – FinOpSys" };
+export const metadata: Metadata = { title: "Select workspace – FinOpSys" };
 
 /**
  * Workspace picker, the landing route after a verified OTP.
@@ -41,6 +41,12 @@ export default async function WorkspaceSelectPage() {
     api.onboardingStatus(),
   ]);
   const unpaid = unpaidCompanyIds(status);
+
+  // Every company Inactive: nothing here would open, so sign out with the
+  // reason rather than offer a picker of dead ends. Same as the portal layout.
+  if (workspaces.length && workspaces.every((w) => w.inactive)) {
+    redirect("/login/inactive?reason=company");
+  }
 
   /*
    * NOTHING TO PICK MEANS TWO DIFFERENT THINGS, and only one of them is
@@ -77,9 +83,9 @@ export default async function WorkspaceSelectPage() {
     return (
       <AuthShell>
         <AuthCard>
-          <AuthHeading title="No Workspaces Yet">
-            Your account isn't linked to a company yet. Ask whoever invited you to
-            give you access, then log in again.
+          <AuthHeading title="No workspaces available">
+            Your account doesn’t have access to a company yet. Ask the person who
+            invited you to grant access, then sign in again.
           </AuthHeading>
         </AuthCard>
       </AuthShell>
@@ -92,7 +98,7 @@ export default async function WorkspaceSelectPage() {
           set by an admin shows up without a reload. */}
       <LiveRefresh />
       <AuthCard>
-        <AuthHeading title="Select Workspace">
+        <AuthHeading title="Select workspace">
           Choose a company to continue.
         </AuthHeading>
 
@@ -123,13 +129,13 @@ export default async function WorkspaceSelectPage() {
                   className="flex items-center gap-3 rounded-lg border border-border bg-card p-3 transition-colors duration-150 hover:border-primary/25 hover:bg-accent focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/30"
                 >
                   <InitialsAvatar name={workspace.name} />
-                  <span className="flex-1 text-sm font-medium">
+                  <span className="min-w-0 flex-1 text-sm font-medium break-words">
                     {workspace.name}
                   </span>
                   {workspace.inactive && <Badge variant="secondary">Inactive</Badge>}
-                  {owes && <Badge variant="destructive">Payment Pending</Badge>}
+                  {owes && <Badge variant="destructive">Payment pending</Badge>}
                   <ChevronRight
-                    className="size-4 text-muted-foreground"
+                    className="size-4 shrink-0 text-muted-foreground"
                     aria-hidden
                   />
                 </Link>

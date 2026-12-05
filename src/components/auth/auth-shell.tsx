@@ -14,19 +14,19 @@ import { cn } from "@/lib/utils";
  */
 export const AUTH_PANELS = {
   login: {
-    title: "Streamline Your Financial Operations",
+    title: "Streamline your financial operations",
     body: "Manage bookkeeping, payroll, and taxes all in one place. Get real-time insights and stay compliant with automated workflows.",
   },
   signup: {
-    title: "Join Thousands of Growing Businesses",
+    title: "Join thousands of growing businesses",
     body: "Simplify your financial management with our comprehensive suite of tools. From bookkeeping to tax filing, we've got you covered.",
   },
   otp: {
-    title: "Almost There!",
+    title: "Almost there!",
     body: "Verify your email to unlock all features and start managing your finances with confidence. Your security is our priority.",
   },
   forgotPassword: {
-    title: "Secure Account Recovery",
+    title: "Secure account recovery",
     body: "Your account security matters to us. We'll help you regain access quickly and safely with our verified recovery process.",
   },
 } as const;
@@ -45,9 +45,9 @@ export type Step = { title: string; description: string };
  * payment — so the tracker under-promises how much is left. Counted honestly.
  */
 export const ONBOARDING_STEPS: Step[] = [
-  { title: "Your Details", description: "Who you are and how to reach you." },
-  { title: "Your Company", description: "The business we'll be working on." },
-  { title: "Your Plan", description: "Pick the services you need." },
+  { title: "Your details", description: "Who you are and how to reach you." },
+  { title: "Your company", description: "The business we'll be working on." },
+  { title: "Your plan", description: "Pick the services you need." },
 ];
 
 /**
@@ -319,7 +319,7 @@ export function BackLink({
 
 /** The same chip, pointed at login. Named because five screens want exactly it. */
 export function BackToLogin() {
-  return <BackLink href="/login">Back to Log In</BackLink>;
+  return <BackLink href="/login">Back to sign-in</BackLink>;
 }
 
 /** Text link. Same treatment everywhere so nothing looks hand-placed. */

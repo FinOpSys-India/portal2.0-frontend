@@ -12,11 +12,11 @@ import { PortalShell, type NavItem } from "@/components/portal/portal-shell";
  * name is used everywhere, and it is the one the rest of the product uses.
  */
 const NAV: NavItem[] = [
-  { href: "/admin/customers", label: "Customers", icon: Users },
+  { href: "/admin/customers", label: "Clients", icon: Users },
   { href: "/admin/specialists", label: "Specialists", icon: Wrench },
   {
     href: "/admin/accounting-managers",
-    label: "Accounting Managers",
+    label: "Accounting managers",
     icon: UserCog,
   },
   { href: "/admin/companies", label: "Companies", icon: Building2 },

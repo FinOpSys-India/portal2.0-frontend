@@ -6,7 +6,7 @@
  *   - Company Type is misaligned in 1.0 — picking "S-Corp" stores
  *     `bookkeping_specialist`, "Partnership" stores
  *     `limited_liability_partnership`, and so on down the list. Only
- *     "Sole Proprietor" maps correctly. See docs/customer-onboarding.md.
+ *     "Sole proprietor" maps correctly. See docs/customer-onboarding.md.
  *   - Revenue keys are stale: the label "≤ $500K" stores
  *     `businesses_with_revenue_up_to__250k_year`, from an older price band.
  *
@@ -29,16 +29,16 @@ import type { CompanyValues } from "@/lib/schemas";
  * C_CORPORATION, S_CORPORATION, NON_PROFIT, OTHER — and anything else is a 400,
  * so the label cannot be posted as typed.
  *
- * "Limited Liability Partnership" is the odd one: 1.0 offers it, the backend
+ * "Limited liability partnership" is the odd one: 1.0 offers it, the backend
  * has no such member, and it maps to OTHER rather than being quietly folded
  * into LIMITED_LIABILITY_COMPANY, which is a different legal form.
  */
 export const COMPANY_TYPE_OPTIONS = [
-  { label: "Sole Proprietor", value: "SOLE_PROPRIETORSHIP" },
+  { label: "Sole proprietor", value: "SOLE_PROPRIETORSHIP" },
   { label: "Partnership", value: "PARTNERSHIP" },
-  { label: "Limited Liability Partnership", value: "OTHER" },
+  { label: "Limited liability partnership", value: "OTHER" },
   {
-    label: "Limited Liability Corporation",
+    label: "Limited liability corporation",
     value: "LIMITED_LIABILITY_COMPANY",
   },
   { label: "S-Corp", value: "S_CORPORATION" },
@@ -50,7 +50,9 @@ export const COMPANY_TYPES = COMPANY_TYPE_OPTIONS.map((t) => t.label);
 
 /** Label -> enum. Returns OTHER for anything unrecognized rather than failing the post. */
 export function companyTypeValue(label: string): string {
-  return COMPANY_TYPE_OPTIONS.find((t) => t.label === label)?.value ?? "OTHER";
+  // Case-blind, so a draft typed under the old Title Case labels still maps.
+  const key = label.toLowerCase();
+  return COMPANY_TYPE_OPTIONS.find((t) => t.label.toLowerCase() === key)?.value ?? "OTHER";
 }
 
 /**
@@ -187,15 +189,17 @@ export function companyValues(company: CompanyRecord): CompanyValues {
  *
  * `countryCode` is derived from the country the user picked, so it points at
  * the picker rather than at a box that does not exist. `revenueCurrency` is
- * deliberately absent: it is hard-coded to USD, so nothing on the form can fix
- * it and pinning it to a field would send the user to correct something they
- * did not choose — it stays on the form-level alert instead.
+ * hard-coded to USD, so it lands on the revenue picker beside it under the
+ * catalog's own line rather than the validator's. `company_email` is the
+ * snake_case key 409 COMPANY_EMAIL_IN_USE reports the duplicate under.
  */
 const COMPANY_FIELD_OF: Record<string, keyof CompanyValues> = {
   companyName: "name",
   enNumber: "enNumber",
   companyType: "type",
   companyEmail: "email",
+  company_email: "email",
+  revenueCurrency: "revenue",
   companyPhone: "phone",
   employeeCount: "employees",
   lastYearRevenue: "revenue",
@@ -228,8 +232,12 @@ export function applyCompanyFieldErrors(
   if (!(err instanceof ApiError) || !err.fields) return [];
 
   const unplaced: string[] = [];
-  for (const [name, message] of Object.entries(err.fields)) {
+  for (const [name, raw] of Object.entries(err.fields)) {
     const field = COMPANY_FIELD_OF[name];
+    const message =
+      name === "revenueCurrency"
+        ? "Select a currency for last year’s revenue."
+        : raw;
     if (field) setError(field, { message });
     else unplaced.push(`${name}: ${message}`);
   }

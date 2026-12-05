@@ -227,12 +227,20 @@ export function dayGroups(
 }
 
 /**
- * The short name a reader knows for their zone at that instant: IST, EST, PST,
+ * The short name a reader knows for their zone at that instant: IST, ET, PT,
  * GST, GMT, UTC. US English names the American zones but only offers
  * "GMT+5:30" for India, so other English locales are tried for a real name
  * before falling back to the offset.
  */
 export function zoneName(at: Date, timeZone: string): string {
+  // The US zones read as "ET", "CT", "PT" whatever the season, which is how
+  // the style guide writes them ("2:30 PM ET").
+  const generic =
+    new Intl.DateTimeFormat("en-US", { timeZone, timeZoneName: "shortGeneric" })
+      .formatToParts(at)
+      .find((p) => p.type === "timeZoneName")?.value ?? "";
+  if (/^[A-Z]{2,4}$/.test(generic)) return generic;
+
   let fallback = "";
   for (const locale of ["en-US", "en-IN", "en-GB"]) {
     const name =
@@ -372,14 +380,15 @@ const EVENT_LINE: Record<MeetingEvent, string> = {
   scheduled: "Meeting scheduled",
   requested: "Meeting requested",
   accepted: "Meeting accepted",
-  declined: "Meeting declined",
+  // A declined invitation; a declined request is worded in meetingNote.
+  declined: "Meeting invitation declined",
   canceled: "Meeting canceled",
-  withdrawn: "Request withdrawn",
-  updated: "Request updated",
+  withdrawn: "Meeting request withdrawn",
+  updated: "Meeting request updated",
   reschedule: "New time requested",
-  rescheduled: "Meeting moved",
-  rescheduleDeclined: "New time declined",
-  rescheduleWithdrawn: "New time request withdrawn",
+  rescheduled: "Meeting rescheduled",
+  rescheduleDeclined: "Reschedule request declined",
+  rescheduleWithdrawn: "Reschedule request withdrawn",
 };
 
 /**
@@ -396,10 +405,23 @@ export function meetingNote(
   timeZone: string,
   reason?: string,
 ): string {
-  const why = reason?.trim() ? ` · Reason: ${reason.trim()}` : "";
+  const why = reason?.trim() ? `. Reason: ${reason.trim()}` : "";
   // An ask names the time asked for; everything else, the meeting's own.
   const at = event === "reschedule" && m.reschedule ? m.reschedule : m;
-  return `${EVENT_LINE[event]}: ${m.title} · ${formatWhen(at.startAt, at.endAt, timeZone)}${why} [[meeting:${m.id}:${event}]]`;
+  // A declined REQUEST ends canceled; a declined invitation stays scheduled.
+  // An invitation is the manager's own meeting; a request, the client's.
+  const line =
+    event === "declined" && m.status === "CANCELLED"
+      ? "Meeting request declined"
+      : event === "accepted" && m.createdBy.userId === m.organizer.userId
+        ? "Meeting invitation accepted"
+        : EVENT_LINE[event];
+  return `${line}: ${m.title}, ${formatWhen(at.startAt, at.endAt, timeZone)}${why} [[meeting:${m.id}:${event}]]`;
+}
+
+/** The manager's name mid-sentence, or who they are when none is on file. */
+export function managerName(m: Meeting): string {
+  return m.organizer.name.trim() || "your accounting manager";
 }
 
 /** The customer-side person on a meeting: who asked, or who was invited. */
@@ -427,16 +449,16 @@ export function answerable(m: Meeting, now: Date = new Date()): boolean {
 
 export type MeetingLabel =
   | "Expired"
-  | "Reply Needed"
+  | "Reply needed"
   | "Requested"
-  | "New Time Requested"
+  | "New time requested"
   | "Scheduled"
   | "Declined"
   | "Canceled"
   | "Completed";
 
 /**
- * The status a row shows. Not the API's status word: "Reply Needed" is a
+ * The status a row shows. Not the API's status word: "Reply needed" is a
  * request or invitation that waits on THIS reader, and "Declined" is a
  * scheduled meeting the customer said no to, which stands until the manager
  * cancels it.
@@ -450,14 +472,14 @@ export function meetingLabel(
   if (m.status === "COMPLETED") return "Completed";
   if (lapsed(m, now)) return "Expired";
   if (m.status === "REQUESTED")
-    return viewer === "manager" && m.canEdit ? "Reply Needed" : "Requested";
+    return viewer === "manager" && m.canEdit ? "Reply needed" : "Requested";
   const customer = m.participants.find(
     (p) => p.userId === counterpart(m).userId,
   );
   if (customer?.response === "DECLINED") return "Declined";
-  if (m.reschedule) return m.canAnswerReschedule ? "Reply Needed" : "New Time Requested";
+  if (m.reschedule) return m.canAnswerReschedule ? "Reply needed" : "New time requested";
   return viewer === "customer" && m.canRespond && answerable(m, now)
-    ? "Reply Needed"
+    ? "Reply needed"
     : "Scheduled";
 }
 
@@ -543,6 +565,18 @@ export function settleMeetings(results: PromiseSettledResult<Meeting[]>[]): {
         r.reason.status === 404,
     );
   return { meetings, unavailable };
+}
+
+/**
+ * A refusal that means meetings are off where the portal runs, not that this
+ * call went wrong: the route is missing (404 without a meeting behind it) or
+ * the server says it is not set up (503, e.g. MICROSOFT_NOT_CONFIGURED).
+ */
+export function meetingsOff(err: unknown): boolean {
+  return (
+    err instanceof ApiError &&
+    (err.status === 503 || (err.status === 404 && err.code !== "MEETING_NOT_FOUND"))
+  );
 }
 
 /* ------------------------------------------------------------------- api -- */
@@ -720,7 +754,7 @@ export const meetingsApi = {
       "/integrations/microsoft/connect",
     );
     const safe = httpsOnly(url);
-    if (!safe) throw new Error("Microsoft sign-in isn't available right now.");
+    if (!safe) throw new Error("Microsoft sign-in is currently unavailable. Try again later.");
     return safe;
   },
 

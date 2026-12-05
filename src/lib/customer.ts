@@ -8,6 +8,7 @@
 import { cache } from "react";
 
 import {
+  ApiError,
   get,
   getOrNull,
   post,
@@ -166,14 +167,16 @@ export function toTeamRoster(
     ...teammates.map((t) => ({
       name: fullName(t),
       avatarUrl: t.avatarUrl ?? null,
-      role: t.specificRoleName ?? "Team Member",
+      // Every teammate holds the same CUSTOMER / TEAM seat, so the catalog's
+      // "Team Member" adds nothing and would clash with the label beside it.
+      role: "Team member",
       title: t.jobTitle ?? "",
       company: companyName,
       email: t.email,
     })),
     // Ours.
     ...(team?.accountingManager
-      ? [row(team.accountingManager, "Accounting Manager", "", FINOPSYS)]
+      ? [row(team.accountingManager, "Accounting manager", "", FINOPSYS)]
       : []),
     ...(team?.specialists ?? []).map((p) =>
       row(p, specialistTitle(p) || "Specialist", "", FINOPSYS),
@@ -382,7 +385,9 @@ export const customerApi = {
       `/projects?companyId=${encodeURIComponent(workspaceId)}&limit=100`,
     );
     const target = data.projects.find((p) => p.projectName === meta.project);
-    if (!target) throw new Error(`No project named ${meta.project}.`);
+    if (!target) {
+      throw new ApiError(`We couldn’t find the project “${meta.project}.”`, 404, "PROJECT_NOT_FOUND");
+    }
 
     const result = await uploadViaSignedUrls<{ documents: BackendDocument[] }>(
       `/projects/${target.id}/documents/upload-url`,

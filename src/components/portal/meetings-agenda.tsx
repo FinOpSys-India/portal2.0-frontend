@@ -23,9 +23,9 @@ export type AgendaTab = "upcoming" | "past";
 /** Status colors. The word is always printed too: color is never the only signal. */
 const TONE: Record<MeetingLabel, string> = {
   Expired: "bg-muted text-muted-foreground",
-  "Reply Needed": "bg-[#fef3c7] text-[#92400e]",
+  "Reply needed": "bg-[#fef3c7] text-[#92400e]",
   Requested: "bg-[#fef3c7] text-[#92400e]",
-  "New Time Requested": "bg-[#fef3c7] text-[#92400e]",
+  "New time requested": "bg-[#fef3c7] text-[#92400e]",
   Scheduled: "bg-[#dcfce7] text-[#166534]",
   Declined: "bg-destructive/10 text-destructive",
   Canceled: "bg-destructive/10 text-destructive",
@@ -72,7 +72,7 @@ function detail(m: Meeting, viewer: Viewer, showCompany: boolean): string {
     if (m.cancelReason) parts.push(m.cancelReason);
   } else if (m.status === "REQUESTED" && viewer === "customer") {
     parts.push("Waiting for them to accept");
-  } else if (label === "Reply Needed" && viewer === "manager") {
+  } else if (label === "Reply needed" && viewer === "manager") {
     parts.push(`Requested by ${m.createdBy.name}`);
   }
   return parts.join(" · ");
@@ -127,7 +127,7 @@ export function NextMeeting({ meetings }: { meetings: Meeting[] }) {
     >
       <DateBlock iso={next.startAt} timeZone={timeZone} />
       <div className="grid min-w-0 flex-[1_1_16rem] gap-0.5">
-        <span className="text-xs font-semibold text-primary">Next Meeting</span>
+        <span className="text-xs font-semibold text-primary">Next meeting</span>
         <h2 id="next-meeting" className="truncate text-lg font-semibold">
           {next.title}
         </h2>
@@ -184,7 +184,7 @@ export function MeetingsAgenda({
         <section aria-labelledby="needs-reply" className="grid grid-cols-1 gap-3">
           <div className="flex items-center gap-2">
             <h2 id="needs-reply" className="text-base font-semibold">
-              Needs Your Reply
+              Needs your reply
             </h2>
             <Badge variant="secondary" className="border-transparent bg-[#fef3c7] text-[#92400e]">
               {needsReply.length}

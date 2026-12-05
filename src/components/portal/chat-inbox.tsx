@@ -115,8 +115,14 @@ export function ChatInbox({
           contact={open.name}
           contactAvatarUrl={open.avatarUrl}
           badge={
-            <Badge variant="secondary" className="capitalize">
-              {open.roleLabel || role}
+            // A specialist's label is every specialization joined, which can
+            // outrun the header; capped and truncated, with the whole on hover.
+            <Badge
+              variant="secondary"
+              title={open.roleLabel || role}
+              className="max-w-48"
+            >
+              <span className="truncate">{open.roleLabel || role}</span>
             </Badge>
           }
           conversationId={open.conversationId}
@@ -189,11 +195,8 @@ function ContactList({
               <InitialsAvatar name={contact.name} src={contact.avatarUrl} />
               <span className="min-w-0 flex-1">
                 <span className="flex items-center gap-2">
-                  {/* The badge says it, so the name drops its " (inactive)". */}
-                  <span className="truncate text-sm font-medium">
-                    {contact.readOnly
-                      ? splitInactive(contact.name).name
-                      : contact.name}
+                  <span title={shownName(contact)} className="truncate text-sm font-medium">
+                    {shownName(contact)}
                   </span>
                   {contact.readOnly ? (
                     <Badge variant="outline" className="shrink-0">
@@ -204,7 +207,10 @@ function ContactList({
                 {/* Someone never messaged has no last line to show. Saying so
                     is what makes the row read as "startable" rather than as a
                     thread that failed to load. */}
-                <span className="block truncate text-xs text-muted-foreground">
+                <span
+                  title={contact.lastMessage || undefined}
+                  className="block truncate text-xs text-muted-foreground"
+                >
                   {contact.lastMessage || "No messages yet"}
                 </span>
               </span>
@@ -228,3 +234,7 @@ function ContactList({
     </div>
   );
 }
+
+/** The badge says it, so a read-only row's name drops its " (inactive)". */
+const shownName = (contact: ChatContact) =>
+  contact.readOnly ? splitInactive(contact.name).name : contact.name;

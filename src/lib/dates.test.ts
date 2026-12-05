@@ -9,7 +9,7 @@
  */
 import assert from "node:assert/strict";
 
-import { isoDate, tomorrow } from "./dates";
+import { isoDate, longDate, shortDate, tomorrow, usDate } from "./dates";
 
 const value = tomorrow();
 
@@ -34,4 +34,13 @@ console.log("dates: all checks passed");
 /* Edit Project pre-fills the date input from the table's M/D/YYYY. */
 assert.equal(isoDate("11/27/2026"), "2026-11-27");
 assert.equal(isoDate("3/5/2026"), "2026-03-05");
+assert.equal(isoDate("09/30/2026"), "2026-09-30");
 assert.equal(isoDate(""), "");
+
+// The three display shapes. A date-only string is a calendar day, never UTC
+// midnight, so none of them can slip to the day before west of Greenwich.
+assert.equal(usDate("2026-12-02"), "12/02/2026");
+assert.equal(usDate("2026-09-30"), "09/30/2026");
+assert.equal(shortDate("2026-12-02"), "Dec 2, 2026");
+assert.equal(longDate("2026-12-02"), "December 2, 2026");
+assert.equal(longDate(new Date(2026, 0, 5)), "January 5, 2026");

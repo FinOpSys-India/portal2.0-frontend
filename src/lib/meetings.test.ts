@@ -19,6 +19,7 @@ import {
   httpsOnly,
   meetingLabel,
   meetingNote,
+  meetingsOff,
   meetingStart,
   noteFits,
   noteTarget,
@@ -214,7 +215,7 @@ assert.equal(
     "2026-11-24T09:00:00.000Z",
     "America/New_York",
   ),
-  "Tue, Nov 24, 2026 · 3:30 – 4:00 AM EST",
+  "Tue, Nov 24, 2026 · 3:30 – 4:00 AM ET",
   "a US reader sees the same instant in their own time",
 );
 assert.equal(zoneName(new Date("2026-11-24T08:30:00Z"), "Asia/Dubai"), "GST");
@@ -336,6 +337,29 @@ const declined = meetingNote(m, "declined", "Asia/Kolkata", "Out of office");
 assert.ok(declined.includes("Out of office"));
 assert.ok(declined.includes("Need help with GST"));
 assert.equal(parseMeetingNote(declined)?.event, "declined");
+assert.match(declined, /^Meeting invitation declined: Need help with GST, .+\. Reason: Out of office \[\[/);
+assert.match(
+  meetingNote(meeting({ status: "CANCELLED" }), "declined", "UTC"),
+  /^Meeting request declined: /,
+  "a declined request says so",
+);
+assert.match(meetingNote(m, "rescheduled", "UTC"), /^Meeting rescheduled: /);
+assert.match(meetingNote(m, "accepted", "UTC"), /^Meeting accepted: /, "the manager accepts a request");
+assert.match(
+  meetingNote(meeting({ createdBy: AM }), "accepted", "UTC"),
+  /^Meeting invitation accepted: /,
+  "the client accepts an invitation",
+);
+assert.match(meetingNote(m, "withdrawn", "UTC"), /^Meeting request withdrawn: /);
+assert.match(meetingNote(m, "rescheduleWithdrawn", "UTC"), /^Reschedule request withdrawn: /);
+assert.match(meetingNote(m, "rescheduleDeclined", "UTC"), /^Reschedule request declined: /);
+
+// Meetings switched off where the portal runs, versus a call that failed.
+assert.equal(meetingsOff(new ApiError("Route not found", 404, "ERROR")), true);
+assert.equal(meetingsOff(new ApiError("x", 503, "MICROSOFT_NOT_CONFIGURED")), true);
+assert.equal(meetingsOff(new ApiError("Meeting not found.", 404, "MEETING_NOT_FOUND")), false);
+assert.equal(meetingsOff(new ApiError("x", 409, "SLOT_UNAVAILABLE")), false);
+assert.equal(meetingsOff(new Error("x")), false);
 
 assert.equal(
   parseMeetingNote("hello [[meeting:abc]]"),
@@ -373,7 +397,7 @@ assert.deepEqual(noteTarget(m, "customer"), {
 
 /* ---------------------------------------------------------- meetingLabel -- */
 
-assert.equal(meetingLabel(meeting({ status: "REQUESTED" }), "manager"), "Reply Needed");
+assert.equal(meetingLabel(meeting({ status: "REQUESTED" }), "manager"), "Reply needed");
 assert.equal(
   meetingLabel(meeting({ status: "REQUESTED", canEdit: false }), "customer"),
   "Requested",
@@ -392,14 +416,14 @@ const movePending = {
 };
 assert.equal(meeting(movePending).reschedule?.reason, "Clash");
 assert.equal(meeting(movePending).reschedule?.by, CUSTOMER.name ?? CUSTOMER.email);
-assert.equal(meetingLabel(meeting({ ...movePending, canRespondToReschedule: true }), "manager"), "Reply Needed");
-assert.equal(meetingLabel(meeting({ ...movePending, canWithdrawReschedule: true }), "customer"), "New Time Requested");
+assert.equal(meetingLabel(meeting({ ...movePending, canRespondToReschedule: true }), "manager"), "Reply needed");
+assert.equal(meetingLabel(meeting({ ...movePending, canWithdrawReschedule: true }), "customer"), "New time requested");
 assert.equal(meeting({ status: "SCHEDULED" }).reschedule, null);
 assert.equal(parseMeetingNote("x [[meeting:12:rescheduleDeclined]]")?.event, "rescheduleDeclined");
 assert.equal(parseMeetingNote("x [[meeting:12:reschedule]]")?.event, "reschedule");
 assert.equal(
   meetingLabel(meeting({ status: "SCHEDULED", canRespond: true }), "customer"),
-  "Reply Needed",
+  "Reply needed",
 );
 assert.equal(
   meetingLabel(
@@ -467,7 +491,7 @@ assert.deepEqual(
 );
 assert.deepEqual(lapsedGroups.past.map((x) => x.id), ["30"]);
 assert.equal(meetingLabel(lapsed, "manager", now), "Expired");
-assert.equal(meetingLabel(stillOpen, "manager", now), "Reply Needed");
+assert.equal(meetingLabel(stillOpen, "manager", now), "Reply needed");
 
 /* ------------------------------------------- does a note fit its meeting? -- */
 
@@ -537,7 +561,7 @@ assert.deepEqual(settleMeetings([]), { meetings: [], unavailable: false });
 /* ------------------------------------------------------- edit request -- */
 
 const edited = meetingNote(m, "updated", "UTC");
-assert.match(edited, /^Request updated: Need help with GST/);
+assert.match(edited, /^Meeting request updated: Need help with GST, /);
 assert.equal(parseMeetingNote(edited)?.event, "updated");
 // An edit note never makes a canceled meeting read as live, or the reverse.
 assert.equal(noteFits(m, "updated"), true);

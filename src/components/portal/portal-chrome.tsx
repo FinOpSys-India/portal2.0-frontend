@@ -23,7 +23,7 @@ export interface Notification {
   href: string;
   /**
    * Dispatched on `window` INSTEAD of navigating, for a row whose target is a
-   * popup on the current page rather than another page (Needs Reassignment).
+   * popup on the current page rather than another page (Needs reassignment).
    */
   event?: string;
   /** Which account this arrived on. Every row is tagged, because the list merges companies. */
@@ -239,7 +239,7 @@ export function AccountMenu({
         ) : null}
         <DropdownMenuItem onSelect={onLogout}>
           <LogOut className="size-4" aria-hidden />
-          Log Out
+          Sign out
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
