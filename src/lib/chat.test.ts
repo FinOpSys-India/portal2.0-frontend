@@ -11,7 +11,7 @@
  */
 import assert from "node:assert/strict";
 
-import { toContact, withClosedThreads } from "./chat";
+import { toContact, withClosedThreads, withInactiveStaff } from "./chat";
 
 const fresh = toContact({
   id: 13,
@@ -110,5 +110,15 @@ const merged = withClosedThreads(
 assert.deepEqual(merged.map((c) => c.userId), [13, 40]);
 assert.equal(merged[1].conversationId, "31");
 assert.ok(merged[1].readOnly, "a deactivated specialist's thread opens read-only");
+
+// Made Inactive before anyone wrote to them: no thread, but still listed, from
+// the company's team, read-only and with nothing to open.
+const staffed = withInactiveStaff(merged, [
+  { userId: 40, name: "Spec 40 (inactive)", avatarUrl: null }, // has a thread: not twice
+  { userId: 41, name: "AP Specialist (inactive)", avatarUrl: null },
+]);
+assert.deepEqual(staffed.map((c) => c.userId), [13, 40, 41]);
+assert.equal(staffed[2].conversationId, null);
+assert.ok(staffed[2].readOnly);
 
 console.log("chat api: all checks passed");
