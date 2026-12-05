@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
-import { chatApi } from "@/lib/chat";
-import { companyScope, scoped, type Party } from "@/lib/manager";
+import { chatApi, withInactiveStaff } from "@/lib/chat";
+import { companyScope, managerApi, scoped, type Party } from "@/lib/manager";
 
 import { ManagerInbox } from "./manager-inbox";
 
@@ -32,7 +32,15 @@ export default async function ManagerChatPage({
    * is the same reason `companyId` is required everywhere else in chat.
    */
   const companyId = await companyScope(company);
-  const contacts = companyId ? await chatApi.contacts(companyId, forParty) : [];
+  const [roster, companies] = await Promise.all([
+    companyId ? chatApi.contacts(companyId, forParty) : [],
+    // Request-cached: the layout's Reassign Specialists notice reads the same list.
+    forParty === "specialist" ? managerApi.companies() : [],
+  ]);
+  const contacts = withInactiveStaff(
+    roster,
+    companies.find((c) => c.id === companyId)?.inactivePeople ?? [],
+  );
 
   return (
     <ManagerInbox

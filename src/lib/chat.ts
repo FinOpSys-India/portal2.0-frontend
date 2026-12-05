@@ -23,6 +23,7 @@ import {
   toChatMessage,
   type BackendConversation,
   type BackendMessage,
+  type PortalPerson,
 } from "@/lib/portal";
 import type { ChatMessage } from "@/lib/manager";
 import { previewText } from "@/lib/meeting-note";
@@ -152,6 +153,36 @@ export function withClosedThreads(
     .map((row) => toThreadRow(row, ""))
     .filter((row) => row.readOnly && !listed.has(row.userId));
   return [...contacts, ...closed];
+}
+
+/**
+ * Inactive specialists the manager never opened a thread with.
+ *
+ * `withClosedThreads` can only bring back someone who has a thread; one made
+ * Inactive before anyone wrote to them still vanished. The company record
+ * keeps them on its team, so they are listed from there: Inactive, read-only,
+ * and with no thread to open, since the backend refuses to start one with them.
+ */
+export function withInactiveStaff(
+  contacts: ChatContact[],
+  people: (PortalPerson & { userId: number })[],
+): ChatContact[] {
+  const listed = new Set(contacts.map((c) => c.userId));
+  const unstarted = people
+    .filter((p) => p.userId && !listed.has(p.userId))
+    .map((p) => ({
+      userId: p.userId,
+      name: p.name,
+      avatarUrl: p.avatarUrl,
+      email: null,
+      roleLabel: "",
+      conversationId: null,
+      lastMessage: "",
+      lastMessageAt: "",
+      unread: 0,
+      readOnly: cannotSendText("PARTICIPANT_INACTIVE"),
+    }));
+  return [...contacts, ...unstarted];
 }
 
 /* --------------------------------------------------------------- unread -- */

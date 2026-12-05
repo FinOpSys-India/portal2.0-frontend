@@ -1093,7 +1093,7 @@ export function toClientCompany(c: BackendCompany): ClientCompany {
     inactiveSpecialists: inactiveSpecialists(c),
     inactivePeople: (c.teamMembers ?? c.members)?.specialists
       .filter(isInactive)
-      .map(toPortalPerson) ?? [],
+      .map((p) => ({ ...toPortalPerson(p), userId: p.userId ?? p.id ?? 0 })) ?? [],
   };
 }
 

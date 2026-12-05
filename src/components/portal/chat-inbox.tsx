@@ -74,7 +74,9 @@ export function ChatInbox({
 
   async function select(contact: ChatContact) {
     setOpenUserId(contact.userId);
-    if (contact.conversationId || !companyId) return;
+    // An Inactive person with no thread has nothing to read, and the backend
+    // will not start one with them.
+    if (contact.conversationId || contact.readOnly || !companyId) return;
 
     // No thread yet. Create it now rather than on the first send, so the
     // composer has somewhere to post to the moment the pane appears.
@@ -142,9 +144,11 @@ export function ChatInbox({
         <p className="m-auto text-sm text-muted-foreground">
           {opening
             ? "Opening…"
-            : open
-              ? "Starting a conversation…"
-              : "Select someone to open a chat."}
+            : open?.readOnly
+              ? `No messages with ${shownName(open)}. ${open.readOnly}`
+              : open
+                ? "Starting a conversation…"
+                : "Select someone to open a chat."}
         </p>
       )}
     </div>

@@ -79,8 +79,8 @@ export interface ClientCompany {
   specialists: string[];
   /** Specialists made Inactive, as `inactiveSpecialists` words them. Any at all: Needs Reassignment. */
   inactiveSpecialists: string[];
-  /** The same people, as faces for the Reassign Specialists popup. */
-  inactivePeople: PortalPerson[];
+  /** The same people, as faces for the Reassign Specialists popup and rows for the chat inbox. */
+  inactivePeople: (PortalPerson & { userId: number })[];
 }
 
 /** Everything the Company Details screen shows. */
